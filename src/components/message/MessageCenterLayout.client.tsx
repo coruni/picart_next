@@ -165,8 +165,8 @@ export function MessageCenterLayoutClient({
       type: "private",
       title: pendingPrivateTarget.title,
       content: "",
-      createdAt: "",
-      isRead: true,
+      created_at: "",
+      is_read: true,
       href: buildMessageHrefFromItem(
         {
           id: -pendingPrivateTarget.counterpartId,

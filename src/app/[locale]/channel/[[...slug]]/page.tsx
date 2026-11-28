@@ -47,7 +47,7 @@ export default async function ChannelPage({
   }
 
   const pid = slug[0];
-  const currentChannel = channels.find((item) => item.id === Number(pid));
+  const currentChannel = channels.find((item) => item.id === pid);
 
   if (!currentChannel) {
     const firstChannel = channels[0];
@@ -75,7 +75,7 @@ export default async function ChannelPage({
 
   const childId = slug[1];
   const childCategory = currentChannel?.children?.find(
-    (item) => item.id === Number(childId),
+    (item) => item.id === childId,
   );
 
   if (!childCategory) {
@@ -96,13 +96,13 @@ export default async function ChannelPage({
     query: {
       page: 1,
       limit: 20,
-      categoryId: Number(childId),
+      category_id: String(childId),
       type: sortType,
     },
   });
 
-  const articles = data?.data.data || [];
-  const total = data?.data.meta.total || 0;
+  const articles = data?.data?.list || [];
+  const total = data?.data?.meta?.total || 0;
 
   return (
     <ChannelArticleListClient

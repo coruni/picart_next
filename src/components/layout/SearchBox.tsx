@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { articleControllerFindHotSearch } from "@/api";
+import { articleControllerGetHotSearches } from "@/api";
 import menuPng from "@/assets/images/placeholder/menu.png";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -143,7 +143,7 @@ export function SearchBox({
 
   const fetchHotSearches = useCallback(
     async (keyword?: string, signal?: AbortSignal) => {
-      const response = await articleControllerFindHotSearch({
+      const response = await articleControllerGetHotSearches({
         query: {
           limit: 8,
           ...(keyword ? { keyword } : {}),
@@ -151,7 +151,7 @@ export function SearchBox({
         signal,
       });
 
-      const items = response.data?.data?.data;
+      const items = response.data?.data;
       if (!Array.isArray(items)) {
         return [];
       }
@@ -409,7 +409,7 @@ export function SearchBox({
                     src={currentCategory.avatar || ""}
                     width={28}
                     height={28}
-                    alt={currentCategory.name}
+                    alt={(currentCategory.name ?? "")}
                     className="rounded-full"
                   />
                 )}
@@ -418,7 +418,7 @@ export function SearchBox({
                   src={currentCategory.avatar || ""}
                   width={28}
                   height={28}
-                  alt={currentCategory.name}
+                  alt={(currentCategory.name ?? "")}
                   className="rounded-full"
                 />
               )}
@@ -676,7 +676,7 @@ export function SearchBox({
                       <ImageWithFallback
                         src={category.avatar}
                         fill
-                        alt={category.name}
+                        alt={(category.name ?? "")}
                         className="rounded-full object-cover"
                       />
                     )}

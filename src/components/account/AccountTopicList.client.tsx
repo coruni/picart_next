@@ -1,6 +1,6 @@
 "use client";
 
-import { tagControllerFollowedList } from "@/api";
+import { tagControllerGetFollowedTags } from "@/api";
 import { InfiniteScrollStatus } from "@/components/shared";
 import { TopicCard } from "@/components/topic/TopicCard";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
@@ -39,15 +39,15 @@ export function AccountTopicListClient({
     setError(null);
 
     try {
-      const response = await tagControllerFollowedList({
+      const response = await tagControllerGetFollowedTags({
         query: {
           page,
           limit: pageSize,
-          userId,
+          user_id: String(userId),
         },
       });
 
-      const newTags = ((response.data?.data?.data as TagList | undefined) || []);
+      const newTags = ((response.data?.data?.list as TagList | undefined) || []);
 
       if (newTags.length === 0) {
         setHasMore(false);

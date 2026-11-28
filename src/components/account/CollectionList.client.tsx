@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   collectionControllerCreate,
@@ -19,7 +19,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CollectionEditDialog } from "./CollectionEditDialog";
 
 type CollectionListItem = NonNullable<
-  CollectionControllerFindAllResponse["data"]["data"]
+  NonNullable<CollectionControllerFindAllResponse["data"]>["list"]
 >[number];
 
 export type AccountCollectionItem = CollectionListItem & {
@@ -72,11 +72,11 @@ export function CollectionListClient({
       query: {
         page: 1,
         limit: pageSize,
-        userId,
+        user_id: String(userId),
       },
     });
     const firstPageCollections =
-      (response.data?.data?.data as AccountCollectionItem[] | undefined) || [];
+      (response.data?.data?.list as AccountCollectionItem[] | undefined) || [];
     const responseTotal = response.data?.data?.meta?.total || 0;
 
     setCollections(firstPageCollections);
@@ -98,12 +98,12 @@ export function CollectionListClient({
         query: {
           page,
           limit: pageSize,
-          userId,
+          user_id: String(userId),
         },
       });
 
       const newCollections =
-        (response.data?.data?.data as AccountCollectionItem[] | undefined) ||
+        (response.data?.data?.list as AccountCollectionItem[] | undefined) ||
         [];
 
       if (newCollections.length === 0) {
@@ -160,12 +160,12 @@ export function CollectionListClient({
           query: {
             page: 1,
             limit: pageSize,
-            userId,
+            user_id: String(userId),
           },
         });
 
         const firstPageCollections =
-          (response.data?.data?.data as AccountCollectionItem[] | undefined) ||
+          (response.data?.data?.list as AccountCollectionItem[] | undefined) ||
           [];
         const responseTotal = response.data?.data?.meta?.total || 0;
 
@@ -199,7 +199,7 @@ export function CollectionListClient({
         body: {
           name: values.name,
           description: values.description || undefined,
-          isPublic: values.isPublic,
+          is_public: values.isPublic,
           avatar: values.avatar || undefined,
           cover: values.cover || undefined,
         },
@@ -296,12 +296,12 @@ export function CollectionListClient({
                     </div>
 
                     <div className="pt-2 text-xs text-secondary">
-                      {formatCompactNumber(collection.itemCount || 0, {
+                      {formatCompactNumber(collection.item_count || 0, {
                         locale,
                         labels: compactNumberLabels,
                       })}{" "}
                       {t("posts")} /{" "}
-                      {formatCompactNumber(collection.user?.followerCount || 0, {
+                      {formatCompactNumber(collection.user?.follower_count || 0, {
                         locale,
                         labels: compactNumberLabels,
                       })}{" "}

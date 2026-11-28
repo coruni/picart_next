@@ -12,7 +12,7 @@ import { ImageWithFallback } from "../shared/ImageWithFallback";
 type DecorationType = "AVATAR_FRAME" | "EMOJI" | "COMMENT_BUBBLE";
 
 type Decoration =
-  DecorationControllerGetMyDecorationsResponse["data"]["data"][0];
+  NonNullable<NonNullable<DecorationControllerGetMyDecorationsResponse["data"]>["list"]>[number];
 
 interface DecorationListProps {
   type: DecorationType;
@@ -58,7 +58,7 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
         });
 
         if (response.data?.data) {
-          setDecorations(response.data.data.data as Decoration[]);
+          setDecorations(response.data.data.list as Decoration[]);
         }
       } catch (error) {
         console.error("Failed to fetch decorations:", error);
@@ -119,11 +119,11 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
                 <div className="flex items-center justify-center aspect-square rounded-xl bg-background relative shrink-0 relative">
                   <ImageWithFallback
                     fill
-                    src={decoration.decoration.imageUrl}
-                    alt={decoration.decoration.name}
+                    src={(decoration.decoration?.image_url ?? "")}
+                    alt={(decoration.decoration?.name ?? "")}
                     className="object-cover p-4"
                   />
-                  {decoration.isUsing && (
+                  {decoration.is_using && (
                     <div className=" absolute top-2 right-2">
                       <CheckCircle2Icon size={16} className="text-primary" />
                     </div>
@@ -131,13 +131,13 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
                 </div>
                 <div className="flex-1 p-2 relative flex flex-col">
                   <h3 className="text-sm group-hover:text-primary">
-                    {decoration.decoration.name}
+                    {decoration.decoration?.name}
                   </h3>
                   <div className="flex items-center mt-auto text-secondary  text-xs gap-1">
                     <Clock size={12} />
                     <span>
-                      {decoration.expiresAt
-                        ? formatDate(decoration.expiresAt, locale)
+                      {decoration.expires_at
+                        ? formatDate(decoration.expires_at, locale)
                         : t("permanent")}
                     </span>
                   </div>
@@ -158,10 +158,10 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
             key={decoration.id}
             className={cn(
               "relative rounded-xl p-4 cursor-pointer transition-all",
-              decoration.isUsing ? "bg-primary/10" : "bg-muted hover:bg-muted/80",
+              decoration.is_using ? "bg-primary/10" : "bg-muted hover:bg-muted/80",
             )}
           >
-            {decoration.isUsing && (
+            {decoration.is_using && (
               <div className="absolute top-3 left-3 size-6 bg-primary rounded-full flex items-center justify-center">
                 <svg
                   className="size-4 text-white"
@@ -183,18 +183,18 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
               <div className="relative size-20 shrink-0">
                 <ImageWithFallback
                   fill
-                  src={decoration.decoration.imageUrl}
-                  alt={decoration.decoration.name}
+                  src={(decoration.decoration?.image_url ?? "")}
+                  alt={(decoration.decoration?.name ?? "")}
                   className="w-full h-full object-contain"
                 />
               </div>
 
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-base mb-1 truncate">
-                  {decoration.decoration.name}
+                  {decoration.decoration?.name}
                 </div>
                 <div className="text-xs text-secondary mb-2">
-                  {getRarityName(decoration.decoration.rarity)} {t("series")}
+                  {getRarityName(decoration.decoration?.rarity)} {t("series")}
                 </div>
                 <div className="flex items-center gap-1 text-xs text-secondary">
                   <svg
@@ -210,11 +210,11 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
                       d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  {decoration.isPermanent ? (
+                  {decoration.is_permanent ? (
                     <span>{t("permanent")}</span>
-                  ) : decoration.expiresAt ? (
+                  ) : decoration.expires_at ? (
                     <span>
-                      {formatDate(decoration.expiresAt, locale)} {t("expireAt")}
+                      {formatDate(decoration.expires_at, locale)} {t("expireAt")}
                     </span>
                   ) : (
                     <span>{t("permanent")}</span>

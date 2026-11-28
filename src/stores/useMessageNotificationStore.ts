@@ -1,4 +1,4 @@
-import {
+﻿import {
   messageControllerGetPrivateConversations,
   messageControllerGetUnreadCount,
   messageControllerMarkAllAsRead,
@@ -30,7 +30,7 @@ type LoadedMessageTabMap = Record<MessageTab, boolean>;
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
 type SearchMessageList = NonNullable<
-  NonNullable<MessageControllerSearchResponse["data"]>["data"]
+  NonNullable<MessageControllerSearchResponse["data"]>["list"]
 >;
 type SearchMessageItem = SearchMessageList[number];
 type PrivateConversationList = NonNullable<
@@ -43,8 +43,8 @@ export interface MessageDropdownItem {
   type: Exclude<MessageTab, "all">;
   title: string;
   content: string;
-  createdAt: string;
-  isRead: boolean;
+  created_at: string;
+  is_read: boolean;
   href: string;
   avatarUrl?: string;
   counterpartId?: number;
@@ -129,7 +129,7 @@ function markMessagesAsRead(
 
     return {
       ...message,
-      isRead: true,
+      is_read: true,
       unreadCount: 0,
     };
   });
@@ -240,8 +240,8 @@ function applyPrivateMessagePreview(
   const nextConversation: MessageDropdownItem = {
     ...existingConversation,
     content: message.content || existingConversation.content,
-    createdAt: message.createdAt || existingConversation.createdAt,
-    isRead: !isIncoming,
+    created_at: String((message as { createdAt?: string }).createdAt ?? (message as { created_at?: string }).created_at ?? existingConversation.created_at ?? ""),
+    is_read: !isIncoming,
     unreadCount: isIncoming
       ? Math.max(1, Number(existingConversation.unreadCount || 0) + 1)
       : 0,
@@ -279,12 +279,12 @@ function normalizeSocketPrivateConversation(
     Date.now();
 
   return {
-    id: itemId,
+    id: Number(itemId),
     type: "private",
     title: counterpartName,
     content: latestMessage?.content || "",
-    createdAt: conversation.lastMessageAt || latestMessage?.createdAt || "",
-    isRead: (conversation.unreadCount || 0) <= 0,
+    created_at: conversation.lastMessageAt || latestMessage?.createdAt || "",
+    is_read: (conversation.unreadCount || 0) <= 0,
     href: buildMessageCenterHref(
       "private",
       conversation.counterpart?.id || itemId,
@@ -320,15 +320,23 @@ function normalizeMessageItem(
   const articleId = metadata?.articleId;
   const href = articleId
     ? `/article/${articleId}`
-    : buildMessageCenterHref(type, message.id);
+    : buildMessageCenterHref(type, Number(message.id ?? 0));
+  const createdAt =
+    (message as { created_at?: string }).created_at ||
+    (message as { createdAt?: string }).createdAt ||
+    "";
+  const isRead =
+    (message as { is_read?: boolean }).is_read ??
+    (message as { isRead?: boolean }).isRead ??
+    false;
 
   return {
-    id: message.id,
+    id: Number(message.id ?? 0),
     type,
     title: message.title || "",
     content: message.content || "",
-    createdAt: message.createdAt || "",
-    isRead: Boolean(message.isRead),
+    created_at: createdAt,
+    is_read: isRead,
     href,
     messageKind: "messageKind" in message ? message.messageKind : undefined,
     payload:
@@ -349,31 +357,31 @@ function normalizePrivateConversation(
     conversation.counterpart?.nickname ||
     conversation.counterpart?.username ||
     "Private Chat";
-  const latestMessage = conversation.latestMessage;
+  const latestMessage = conversation.latest_message;
   const itemId =
-    conversation.conversationId ||
+    conversation.conversation_id ||
     latestMessage?.id ||
     conversation.counterpart?.id ||
     Date.now();
 
   return {
-    id: itemId,
+    id: Number(itemId),
     type: "private",
     title: counterpartName,
     content: latestMessage?.content || "",
-    createdAt: conversation.lastMessageAt || latestMessage?.createdAt || "",
-    isRead: (conversation.unreadCount || 0) <= 0,
+    created_at: conversation.last_message_at || latestMessage?.created_at || "",
+    is_read: (conversation.unread_count || 0) <= 0,
     href: buildMessageCenterHref(
       "private",
       conversation.counterpart?.id || itemId,
     ),
     avatarUrl: conversation.counterpart?.avatar,
-    counterpartId: conversation.counterpart?.id,
-    unreadCount: conversation.unreadCount || 0,
-    messageKind: latestMessage?.messageKind,
+    counterpartId: Number(conversation.counterpart?.id ?? 0) || undefined,
+    unreadCount: conversation.unread_count || 0,
+    messageKind: latestMessage?.message_kind,
     payload: (latestMessage?.payload as Record<string, unknown> | null) || null,
-    recalledAt: latestMessage?.recalledAt || undefined,
-    isRecalled: Boolean(latestMessage?.isRecalled),
+    recalledAt: latestMessage?.recalled_at || undefined,
+    isRecalled: Boolean(latestMessage?.is_recalled),
   };
 }
 
@@ -413,7 +421,7 @@ async function fetchMessageList(
     },
   });
 
-  return (data?.data?.data || []).map(normalizeMessageItem);
+  return (data?.data?.list || []).map(normalizeMessageItem);
 }
 
 export const useMessageNotificationStore = create<MessageNotificationState>()(

@@ -46,3 +46,5 @@ next-env.d.ts
 package-lock.json
 
 pnpm-lock.yaml
+# 补丁后的 openapi 副本（scripts/patch-openapi.mjs 产物）
+.openapi.patched.json

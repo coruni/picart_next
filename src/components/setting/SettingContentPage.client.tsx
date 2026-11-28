@@ -19,7 +19,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type DislikedArticleItem =
-  ArticleControllerGetDislikedArticlesResponse["data"]["data"][number];
+  NonNullable<NonNullable<ArticleControllerGetDislikedArticlesResponse["data"]>["list"]>[number];
 
 function SettingContentItem({
   article,
@@ -39,7 +39,7 @@ function SettingContentItem({
       confirmDialog: {
         enabled: true,
         title: t("confirmTitle"),
-        description: t("confirmDescription", { title: article.title }),
+        description: t("confirmDescription", { title: String(article.title ?? "") }),
         confirmText: t("actions.confirm"),
         cancelText: t("actions.cancel"),
       },
@@ -50,14 +50,14 @@ function SettingContentItem({
   return (
     <div className="border-b border-border px-3 py-4 last:border-b-0">
       <div className="flex items-start gap-3">
-        <Link href={`/account/${article.author.id}`} className="shrink-0">
+        <Link href={`/account/${article.author?.id}`} className="shrink-0">
           <Avatar
-            url={article.author.avatar}
+            url={article.author?.avatar}
             frameUrl={
-              article.author.equippedDecorations?.AVATAR_FRAME?.imageUrl
+              article.author?.equipped_decorations?.AVATAR_FRAME?.image_url
             }
             className="size-10"
-            alt={article.author.nickname || article.author.username}
+            alt={article.author?.nickname || article.author?.username}
           />
         </Link>
 
@@ -72,14 +72,14 @@ function SettingContentItem({
               </Link>
               <div className="mt-1 text-xs text-muted-foreground">
                 <Link
-                  href={`/account/${article.author.id}`}
+                  href={`/account/${article.author?.id}`}
                   className="transition-colors hover:text-primary"
                 >
-                  {article.author.nickname || article.author.username}
+                  {article.author?.nickname || article.author?.username}
                 </Link>
                 <span className="mx-1">·</span>
                 <span>
-                  {formatDate(article.createdAt, locale)}
+                  {formatDate(article.created_at, locale)}
                 </span>
               </div>
             </div>
@@ -109,8 +109,8 @@ function SettingContentItem({
               <ThumbsDown size={12} />
               {t("disliked")}
             </span>
-            <span>{t("stats.views", { count: article.views })}</span>
-            <span>{t("stats.comments", { count: article.commentCount })}</span>
+            <span>{t("stats.views", { count: article.views ?? 0 })}</span>
+            <span>{t("stats.comments", { count: article.comment_count ?? 0 })}</span>
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ export default function SettingContentPage() {
         });
 
         const payload = response.data?.data;
-        const nextArticles = payload?.data || [];
+        const nextArticles = payload?.list || [];
         const total = payload?.meta?.total || 0;
 
         setArticles((current) =>
@@ -196,7 +196,7 @@ export default function SettingContentPage() {
         }
 
         const payload = response.data?.data;
-        const nextArticles = payload?.data || [];
+        const nextArticles = payload?.list || [];
         const total = payload?.meta?.total || 0;
 
         setArticles(nextArticles);
@@ -236,11 +236,11 @@ export default function SettingContentPage() {
   });
 
   const handleRemove = async (article: DislikedArticleItem) => {
-    if (removingId === article.id) {
+    if (String(removingId) === article.id) {
       return;
     }
 
-    setRemovingId(article.id);
+    setRemovingId(Number(article.id ?? 0));
 
     try {
       await articleControllerCancelDislikeArticle({

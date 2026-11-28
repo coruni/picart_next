@@ -1,5 +1,5 @@
-
-import { articleControllerFindHotSearch } from "@/api";
+﻿
+import { articleControllerGetHotSearches } from "@/api";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { unstable_cache } from "next/cache";
 
@@ -8,13 +8,13 @@ import { unstable_cache } from "next/cache";
  */
 async function fetchHotSearchKeywords() {
   try {
-    const response = await articleControllerFindHotSearch({
+    const response = await articleControllerGetHotSearches({
       query: {
         limit: 8,
       },
     });
 
-    const items = response.data?.data?.data;
+    const items = response.data?.data;
     if (!Array.isArray(items)) {
       return [];
     }

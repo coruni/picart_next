@@ -53,7 +53,7 @@ function sortActivities(items: DashboardPointsActivityItem[]) {
       return sortDiff;
     }
 
-    return (right.id ?? 0) - (left.id ?? 0);
+    return Number(right.id ?? 0) - Number(left.id ?? 0);
   });
 }
 
@@ -236,10 +236,10 @@ export function DashboardPointsPage() {
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
             <div>
-              {copy.columns.rewardPoints}: {item.rewardPoints ?? 0}
+              {copy.columns.rewardPoints}: {item.reward_points ?? 0}
             </div>
             <div className="text-muted-foreground">
-              {copy.columns.targetCount}: {item.targetCount ?? 0}
+              {copy.columns.targetCount}: {item.target_count ?? 0}
             </div>
           </div>
         ),
@@ -251,13 +251,13 @@ export function DashboardPointsPage() {
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
             <div>
-              {copy.columns.dailyLimit}: {item.dailyLimit ?? 0}
+              {copy.columns.dailyLimit}: {item.daily_limit ?? 0}
             </div>
             <div className="text-muted-foreground">
-              {copy.columns.totalLimit}: {item.totalLimit ?? 0}
+              {copy.columns.totalLimit}: {item.total_limit ?? 0}
             </div>
             <div className="text-muted-foreground">
-              {copy.columns.validDays}: {item.validDays ?? 0}
+              {copy.columns.validDays}: {item.valid_days ?? 0}
             </div>
           </div>
         ),
@@ -270,9 +270,9 @@ export function DashboardPointsPage() {
         valueEnum: activeValueEnum,
         render: (item) => (
           <div className="space-y-1">
-            <DashboardStatusBadge value={item.isActive ? "active" : "inactive"} />
+            <DashboardStatusBadge value={item.is_active ? "active" : "inactive"} />
             <div className="text-xs text-muted-foreground">
-              {formatDashboardDate(item.updatedAt)}
+              {formatDashboardDate(item.updated_at)}
             </div>
           </div>
         ),
@@ -328,14 +328,14 @@ export function DashboardPointsPage() {
           name: values.name as string,
           description: values.description as string | undefined,
           type: values.type as "INSTANT" | "DAILY" | "WEEKLY" | "MONTHLY" | "ONCE",
-          rewardPoints: (values.rewardPoints as number | undefined) ?? 0,
-          targetCount: values.targetCount as number | undefined,
-          dailyLimit: values.dailyLimit as number | undefined,
-          totalLimit: values.totalLimit as number | undefined,
-          validDays: values.validDays as number | undefined,
+          reward_points: (values.rewardPoints as number | undefined) ?? 0,
+          target_count: values.targetCount as number | undefined,
+          daily_limit: values.dailyLimit as number | undefined,
+          total_limit: values.totalLimit as number | undefined,
+          valid_days: values.validDays as number | undefined,
           icon: values.icon as string | undefined,
           link: values.link as string | undefined,
-          isActive: values.isActive as boolean | undefined,
+          is_active: values.isActive as boolean | undefined,
           sort: values.sort as number | undefined,
         },
       });
@@ -367,14 +367,14 @@ export function DashboardPointsPage() {
             | "MONTHLY"
             | "ONCE"
             | undefined,
-          rewardPoints: values.rewardPoints as number | undefined,
-          targetCount: values.targetCount as number | undefined,
-          dailyLimit: values.dailyLimit as number | undefined,
-          totalLimit: values.totalLimit as number | undefined,
-          validDays: values.validDays as number | undefined,
+          reward_points: values.rewardPoints as number | undefined,
+          target_count: values.targetCount as number | undefined,
+          daily_limit: values.dailyLimit as number | undefined,
+          total_limit: values.totalLimit as number | undefined,
+          valid_days: values.validDays as number | undefined,
           icon: values.icon as string | undefined,
           link: values.link as string | undefined,
-          isActive: values.isActive as boolean | undefined,
+          is_active: values.isActive as boolean | undefined,
           sort: values.sort as number | undefined,
         },
       });
@@ -433,11 +433,11 @@ export function DashboardPointsPage() {
 
           const rows = sortActivities(response?.data?.data || []).filter((item) => {
             if (isActive === "true") {
-              return item.isActive;
+              return item.is_active;
             }
 
             if (isActive === "false") {
-              return !item.isActive;
+              return !item.is_active;
             }
 
             return true;
@@ -450,7 +450,7 @@ export function DashboardPointsPage() {
             totalPages: Math.max(1, Math.ceil(rows.length / pageSize)),
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => Number(item.id ?? 0)}
         emptyText={copy.common.noData}
         className="h-full"
       />
@@ -468,7 +468,7 @@ export function DashboardPointsPage() {
           targetCount: 1,
           dailyLimit: 1,
           totalLimit: 0,
-          validDays: 0,
+          valid_days: 0,
           icon: "",
           link: "",
           isActive: true,
@@ -492,14 +492,14 @@ export function DashboardPointsPage() {
           name: editingItem?.name,
           description: editingItem?.description,
           type: editingItem?.type,
-          rewardPoints: editingItem?.rewardPoints,
-          targetCount: editingItem?.targetCount,
-          dailyLimit: editingItem?.dailyLimit,
-          totalLimit: editingItem?.totalLimit,
-          validDays: editingItem?.validDays,
+          rewardPoints: editingItem?.reward_points,
+          targetCount: editingItem?.target_count,
+          dailyLimit: editingItem?.daily_limit,
+          totalLimit: editingItem?.total_limit,
+          valid_days: editingItem?.valid_days,
           icon: editingItem?.icon,
           link: editingItem?.link || "",
-          isActive: editingItem?.isActive,
+          isActive: editingItem?.is_active,
           sort: editingItem?.sort,
         }}
         loading={submitting}

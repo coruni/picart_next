@@ -1,4 +1,4 @@
-import { ArticleListClient } from "@/components/home/ArticleList.client";
+﻿import { ArticleListClient } from "@/components/home/ArticleList.client";
 import { serverApi } from "@/lib/server-api";
 
 export default async function HomePage() {
@@ -14,8 +14,8 @@ export default async function HomePage() {
     next: { revalidate: 0 },
   });
 
-  const articles = initialData?.data?.data?.data || [];
-  const total = initialData?.data?.data.meta.total || 0;
+  const articles = initialData?.data?.data?.list || [];
+  const total = initialData?.data?.data?.meta?.total || 0;
 
   return (
     <ArticleListClient

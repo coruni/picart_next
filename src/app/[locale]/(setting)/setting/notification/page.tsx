@@ -66,14 +66,14 @@ export default function SettingNotificationPage() {
   const t = useTranslations("notificationSettingPage");
   const user = useUserStore((state) => state.user);
   const updateUser = useUserStore((state) => state.updateUser);
-  const initialConfig = normalizeNotificationConfig(user?.config);
+  const initialConfig = normalizeNotificationConfig(user?.config as Parameters<typeof normalizeNotificationConfig>[0]);
   const [config, setConfig] = useState<NotificationConfigState>(initialConfig);
   const [savingKey, setSavingKey] = useState<
     keyof NotificationConfigState | null
   >(null);
 
   useEffect(() => {
-    const storeConfig = normalizeNotificationConfig(user?.config);
+    const storeConfig = normalizeNotificationConfig(user?.config as Parameters<typeof normalizeNotificationConfig>[0]);
     const hasStoreConfig = Object.values(storeConfig).some(Boolean);
 
     setConfig(storeConfig);

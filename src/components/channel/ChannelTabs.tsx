@@ -17,8 +17,8 @@ export function ChannelTabs({ children, parentId }: ChannelTabsProps) {
   const [canScrollRight, setCanScrollRight] = useState(false);
 
   const tabs: TabItem[] = (children || []).map((child) => ({
-    label: child.name,
-    value: child.id.toString(),
+    label: child.name ?? "",
+    value: String(child.id ?? ""),
     href: `/channel/${parentId}/${child.id}`,
   }));
 

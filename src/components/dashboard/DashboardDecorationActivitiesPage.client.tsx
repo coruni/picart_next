@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   decorationControllerCreateActivity,
@@ -41,14 +41,14 @@ const ACTIVITY_TYPE_OPTIONS = [
 
 function sortActivities(items: DashboardDecorationActivityItem[]) {
   return [...items].sort((left, right) => {
-    const leftStart = left.startTime ? new Date(left.startTime).getTime() : 0;
-    const rightStart = right.startTime ? new Date(right.startTime).getTime() : 0;
+    const leftStart = left.start_time ? new Date(left.start_time).getTime() : 0;
+    const rightStart = right.start_time ? new Date(right.start_time).getTime() : 0;
 
     if (rightStart !== leftStart) {
       return rightStart - leftStart;
     }
 
-    return (right.id ?? 0) - (left.id ?? 0);
+    return Number(right.id ?? 0) - Number(left.id ?? 0);
   });
 }
 
@@ -111,14 +111,14 @@ export function DashboardDecorationActivitiesPage() {
         searchable: true,
         searchPlaceholder: copy.filters.decorationPlaceholder,
         options:
-          editingItem?.decorationId == null
+          editingItem?.decoration_id == null
             ? [{ value: "", label: "-" }]
             : [
                 {
-                  value: String(editingItem.decorationId),
+                  value: String(editingItem.decoration_id),
                   label:
                     editingItem.decoration?.name ||
-                    String(editingItem.decorationId),
+                    String(editingItem.decoration_id),
                 },
               ],
         loadOptions: async (keyword) => {
@@ -130,7 +130,7 @@ export function DashboardDecorationActivitiesPage() {
             },
           });
 
-          const rows = response?.data?.data?.data || [];
+          const rows = response?.data?.data?.list || [];
 
           return [
             { value: "", label: "-" },
@@ -245,9 +245,9 @@ export function DashboardDecorationActivitiesPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-card">
-              {item.decoration?.imageUrl ? (
+              {item.decoration?.image_url ? (
                 <ImageWithFallback
-                  src={item.decoration.imageUrl}
+                  src={item.decoration.image_url}
                   alt={item.decoration.name || item.name || "decoration"}
                   fill
                   className="object-contain p-1"
@@ -259,7 +259,7 @@ export function DashboardDecorationActivitiesPage() {
                 {item.name || "-"}
               </div>
               <div className="truncate text-xs text-muted-foreground">
-                {item.decoration?.name || `#${item.decorationId ?? "-"}`}
+                {item.decoration?.name || `#${item.decoration_id ?? "-"}`}
               </div>
             </div>
           </div>
@@ -286,15 +286,15 @@ export function DashboardDecorationActivitiesPage() {
         hideInSearch: true,
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
-            <div>{copy.fields.requiredLikes}: {item.requiredLikes ?? 0}</div>
+            <div>{copy.fields.requiredLikes}: {item.required_likes ?? 0}</div>
             <div className="text-muted-foreground">
-              {copy.fields.requiredComments}: {item.requiredComments ?? 0}
+              {copy.fields.requiredComments}: {item.required_comments ?? 0}
             </div>
             <div className="text-muted-foreground">
-              {copy.pages.decorationActivities.fields.requiredShares}: {item.requiredShares ?? 0}
+              {copy.pages.decorationActivities.fields.requiredShares}: {item.required_shares ?? 0}
             </div>
             <div className="text-muted-foreground">
-              {copy.pages.decorationActivities.fields.requiredSignInDays}: {item.requiredSignInDays ?? 0}
+              {copy.pages.decorationActivities.fields.requiredSignInDays}: {item.required_sign_in_days ?? 0}
             </div>
           </div>
         ),
@@ -306,12 +306,12 @@ export function DashboardDecorationActivitiesPage() {
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
             <div>
-              {formatDashboardDate(item.startTime)} - {formatDashboardDate(item.endTime)}
+              {formatDashboardDate(item.start_time)} - {formatDashboardDate(item.end_time)}
             </div>
             <div className="text-muted-foreground">
-              {item.isPermanent
+              {item.is_permanent
                 ? copy.fields.isPermanent
-                : `${copy.fields.validDays}: ${item.validDays ?? 0}`}
+                : `${copy.fields.validDays}: ${item.valid_days ?? 0}`}
             </div>
           </div>
         ),
@@ -326,7 +326,7 @@ export function DashboardDecorationActivitiesPage() {
           <div className="space-y-1">
             <DashboardStatusBadge value={item.status} />
             <div className="text-xs text-muted-foreground">
-              {formatDashboardDate(item.updatedAt)}
+              {formatDashboardDate(item.updated_at)}
             </div>
           </div>
         ),
@@ -526,15 +526,15 @@ export function DashboardDecorationActivitiesPage() {
           });
 
           const payload = response?.data?.data;
-          const rows = sortActivities(payload?.data || []);
+          const rows = sortActivities(payload?.list || []);
 
           return {
             data: rows,
             total: payload?.meta?.total || rows.length,
-            totalPages: payload?.meta?.totalPages || 1,
+            totalPages: payload?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id || `${item.name}-${item.startTime}`}
+        getRowKey={(item) => item.id || `${item.name}-${item.start_time}`}
         emptyText={copy.empty.decorationActivities}
         className="h-full"
       />
@@ -577,20 +577,20 @@ export function DashboardDecorationActivitiesPage() {
           description: editingItem?.description,
           type: editingItem?.type,
           decorationId:
-            editingItem?.decorationId == null ? "" : String(editingItem.decorationId),
-          articleId: editingItem?.articleId ?? "",
-          requiredLikes: editingItem?.requiredLikes,
-          requiredComments: editingItem?.requiredComments,
-          requiredShares: editingItem?.requiredShares,
+            editingItem?.decoration_id == null ? "" : String(editingItem.decoration_id),
+          articleId: editingItem?.article_id ?? "",
+          requiredLikes: editingItem?.required_likes,
+          requiredComments: editingItem?.required_comments,
+          requiredShares: editingItem?.required_shares,
           requiredRecharge:
-            editingItem?.requiredRecharge == null
+            editingItem?.required_recharge == null
               ? ""
-              : Number(editingItem.requiredRecharge),
-          requiredSignInDays: editingItem?.requiredSignInDays,
-          isPermanent: editingItem?.isPermanent,
-          validDays: editingItem?.validDays,
-          startTime: editingItem?.startTime,
-          endTime: editingItem?.endTime,
+              : Number(editingItem.required_recharge),
+          requiredSignInDays: editingItem?.required_sign_in_days,
+          isPermanent: editingItem?.is_permanent,
+          validDays: editingItem?.valid_days,
+          startTime: editingItem?.start_time,
+          endTime: editingItem?.end_time,
         }}
         loading={submitting || detailLoading}
         onOpenChange={(open) => {

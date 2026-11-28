@@ -10,13 +10,13 @@ export default async function AccountCommentPage({
     const { id } = await params;
     // 加载首屏评论数据 
     const { data } = await serverApi.commentControllerGetUserComments({
-        path: { userId: id }
+        path: { user_id: id }
     })
     return (
         <CommentListClient
             initPage={2}
             initTotal={data?.data?.meta?.total || 0}
-            initComments={data?.data?.data || []}
+            initComments={data?.data?.list || []}
             id={id}
         />
     )

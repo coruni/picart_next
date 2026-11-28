@@ -1,4 +1,4 @@
-import { SearchUserListClient } from "@/components/search/SearchUserList.client";
+﻿import { SearchUserListClient } from "@/components/search/SearchUserList.client";
 import { serverApi } from "@/lib/server-api";
 import { getTranslations } from "next-intl/server";
 
@@ -26,7 +26,7 @@ export default async function SearchUserPage(props: SearchUserPageProps) {
       })
     : null;
 
-  const users = response?.data?.data?.data || [];
+  const users = response?.data?.data?.list || [];
   const total = response?.data?.data?.meta?.total || 0;
 
   return (

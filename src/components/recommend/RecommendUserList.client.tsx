@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { userControllerFindAll } from "@/api";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
@@ -99,7 +99,7 @@ export function RecommendUserListClient({
       });
 
       return {
-        users: response.data?.data?.data || [],
+        users: response.data?.data?.list || [],
         total: response.data?.data?.meta?.total || 0,
       };
     },

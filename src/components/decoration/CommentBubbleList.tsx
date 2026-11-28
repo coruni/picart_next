@@ -12,7 +12,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 type Decoration =
-  DecorationControllerGetMyDecorationsResponse["data"]["data"][0];
+  NonNullable<NonNullable<DecorationControllerGetMyDecorationsResponse["data"]>["list"]>[number];
 
 export function CommentBubbleList() {
   const t = useTranslations("decorationPage");
@@ -32,7 +32,7 @@ export function CommentBubbleList() {
         });
 
         if (response.data?.data) {
-          setDecorations(response.data.data.data as Decoration[]);
+          setDecorations(response.data.data.list as Decoration[]);
         }
       } catch (error) {
         console.error("Failed to fetch decorations:", error);
@@ -47,7 +47,7 @@ export function CommentBubbleList() {
 
   const handleItemClick = (decoration: Decoration) => {
     openModal(MODAL_IDS.COMMENT_BUBBLE, {
-      commentBubbleId: decoration.decorationId,
+      commentBubbleId: Number(decoration.decoration_id ?? 0),
     });
   };
 
@@ -55,7 +55,7 @@ export function CommentBubbleList() {
     // 打开第一个装饰品的对话框，如果没有则打开空对话框
     if (decorations.length > 0) {
       openModal(MODAL_IDS.COMMENT_BUBBLE, {
-        commentBubbleId: decorations[0].decorationId,
+        commentBubbleId: Number(decorations[0]?.decoration_id ?? 0),
       });
     } else {
       openModal(MODAL_IDS.COMMENT_BUBBLE, {});
@@ -116,23 +116,23 @@ export function CommentBubbleList() {
               <div className="flex items-stretch gap-2">
                 {/* 左侧预览图 */}
                 <div className="w-41.5 shrink-0 rounded-xl overflow-hidden border border-border p-3 relative">
-                  {decoration.decoration?.imageUrl && (
+                  {decoration.decoration?.image_url && (
                     <div className="pt-6 w-full relative">
                       <div
                         className="h-11 w-full text-center leading-11 rounded-lg text-sm text-muted-foreground"
                         style={{
                           backgroundColor:
-                            decoration?.decoration?.bubbleColor || "",
+                            decoration?.decoration?.bubble_color || "",
                         }}
                       >
                         Hello~
                       </div>
                       {/* 定位图片 */}
-                      {decoration.decoration?.imageUrl && (
+                      {decoration.decoration?.image_url && (
                         <div className="w-full h-9 absolute top-0 overflow-hidden right-0">
                           <Image
-                            src={decoration.decoration?.imageUrl}
-                            alt={decoration.decoration?.name}
+                            src={decoration.decoration?.image_url}
+                            alt={(decoration.decoration?.name ?? "")}
                             fill
                             className="object-contain"
                           />
@@ -140,7 +140,7 @@ export function CommentBubbleList() {
                       )}
                     </div>
                   )}
-                  {decoration.isUsing && (
+                  {decoration.is_using && (
                     <div className="absolute top-2 right-2">
                       <CheckCircle2Icon size={16} className="text-primary" />
                     </div>
@@ -158,7 +158,7 @@ export function CommentBubbleList() {
                   <div className="flex  items-center gap-1 mt-auto text-secondary">
                     <Clock size={12} />
                     <span className="text-xs">
-                      {decoration.isPermanent ? t("permanent") : t("limited")}
+                      {decoration.is_permanent ? t("permanent") : t("limited")}
                     </span>
                   </div>
                 </div>

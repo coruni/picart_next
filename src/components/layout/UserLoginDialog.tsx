@@ -110,7 +110,7 @@ export function UserLoginDialog() {
   const login = useUserStore((state) => state.login);
 
   // 是否需要邮箱验证
-  const needEmailVerification = siteConfig?.user_email_verification === true;
+  const needEmailVerification = String(siteConfig?.user_email_verification) === "true";
 
   const getLoginErrorMessage = (error: { message: string }) => {
     const message = extractApiMessage(error);
@@ -152,11 +152,11 @@ export function UserLoginDialog() {
         const { data } = await userControllerLogin({
           body: values,
         });
-        const { token, refreshToken, ...userData } =
-          data?.data as UserControllerLoginResponse["data"];
+        const { token, refresh_token: refreshToken, ...userData } =
+          (data?.data ?? {}) as NonNullable<UserControllerLoginResponse["data"]>;
         // 登录/注册的 schema 落后于 /user/profile：config 缺隐私开关字段、
         // remark 未定类型，且登录响应不带 certification，后端对齐后可去掉这里的双重断言
-        login(userData as unknown as UserProfile, token, refreshToken || "");
+        login(userData as unknown as UserProfile, token || "", refreshToken || "");
         window.location.reload();
       } catch (error) {
         const message = getLoginErrorMessage(error as { message: string });
@@ -235,8 +235,8 @@ export function UserLoginDialog() {
             username,
             email: email || undefined,
             password,
-            inviteCode: inviteCode || undefined,
-            verificationCode: needEmailVerification
+            invite_code: inviteCode || undefined,
+            verification_code: needEmailVerification
               ? verificationCode
               : undefined,
           },
@@ -245,12 +245,12 @@ export function UserLoginDialog() {
         if (data?.data) {
           const {
             token: regToken,
-            refreshToken: regRefreshToken,
+            refresh_token: regRefreshToken,
             ...regUserData
           } = data.data;
           login(
             regUserData as unknown as Parameters<typeof login>[0],
-            regToken,
+            (regToken ?? ""),
             regRefreshToken || "",
           );
           window.location.reload();

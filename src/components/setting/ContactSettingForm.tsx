@@ -3,7 +3,7 @@
 import {
   userControllerSendVerificationCode,
   userControllerUpdate,
-  userControllerUpdateProfileContact,
+  userControllerUpdateContact,
 } from "@/api";
 import { Button } from "@/components/ui/Button";
 import {
@@ -268,10 +268,10 @@ export function ContactSettingForm({
     setSubmitting(true);
 
     try {
-      await userControllerUpdateProfileContact({
+      await userControllerUpdateContact({
         body: {
           email: trimmedValue,
-          verificationCode: trimmedCode,
+          verification_code: trimmedCode,
         },
       });
 

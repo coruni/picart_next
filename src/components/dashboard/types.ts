@@ -24,24 +24,24 @@ export type DashboardUserItem = UserList[number];
 export type DashboardArticleItem = ArticleList[number];
 export type DashboardTagItem = TagList[number];
 export type DashboardCategoryItem =
-  NonNullable<CategoryControllerFindAllResponse["data"]>["data"][number];
+  NonNullable<NonNullable<CategoryControllerFindAllResponse["data"]>["list"]>[number];
 export type DashboardRoleItem = RolePaginated[number];
 export type DashboardPermissionItem =
-  NonNullable<PermissionControllerFindAllResponse["data"]["data"]>[number];
+  NonNullable<NonNullable<PermissionControllerFindAllResponse["data"]>>[number];
 export type DashboardBannerItem = BannerList[number];
 export type DashboardCommentItem =
-  NonNullable<CommentControllerFindAllCommentsResponse["data"]>["data"][number];
+  NonNullable<NonNullable<CommentControllerFindAllCommentsResponse["data"]>["list"]>[number];
 export type DashboardOrderItem =
-  NonNullable<OrderControllerGetAllOrdersResponse["data"]>["data"][number];
+  NonNullable<NonNullable<OrderControllerGetAllOrdersResponse["data"]>["list"]>[number];
 export type DashboardConfigItem = ConfigList[number];
 export type DashboardDecorationItem = DecorationList[number];
 export type DashboardReportItem = Record<string, unknown>;
 export type DashboardAchievementItem =
-  NonNullable<AchievementControllerFindAllResponse["data"]>[number];
+  NonNullable<NonNullable<AchievementControllerFindAllResponse["data"]> extends { list?: infer L } ? L : never>[number];
 export type DashboardPointsActivityItem =
-  PointsControllerFindAllActivitiesResponse["data"][number];
+  NonNullable<PointsControllerFindAllActivitiesResponse["data"]>[number];
 export type DashboardDecorationActivityItem =
-  NonNullable<DecorationControllerFindAllActivitiesResponse["data"]["data"]>[number];
+  NonNullable<NonNullable<DecorationControllerFindAllActivitiesResponse["data"]>["list"]>[number];
 export type DashboardPublicConfig = NonNullable<
   ConfigControllerGetPublicConfigsResponse["data"]
 >;

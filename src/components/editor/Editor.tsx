@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import "@/components/article/ql-editor-content.css";
 import QuillBlotFormatter2, {
@@ -201,10 +201,10 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
     const [articleSearchQuery, setArticleSearchQuery] = useState("");
 
     interface ArticleItem {
-      id: number;
+      id: string;
       title: string;
       cover?: string;
-      images?: string | ImageInfo[];
+      images?: Array<string | ImageInfo>;
       author: ArticleList[number]["author"];
       views: number;
     }
@@ -888,7 +888,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
         // 预填充选中文章（转换为 ArticleItem 格式）
         if (articles && articles.length > 0) {
           const preSelectedArticles = articles.map((article) => ({
-            id: parseInt(article.id, 10),
+            id: String(article.id),
             title: article.title || `文章 #${article.id}`,
             cover: article.cover,
             images: article.cover
@@ -1059,16 +1059,16 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
               keyword: keyword || undefined,
             },
           });
-          const data = response.data?.data?.data || [];
+          const data = response.data?.data?.list || [];
           const total = response.data?.data?.meta?.total || 0;
 
           const newArticles = data.map((article) => ({
-            id: article.id,
-            title: article.title,
+            id: String(article.id ?? ""),
+            title: article.title ?? "",
             cover: article.cover,
             images: article.images,
             author: article.author,
-            views: article.views,
+            views: article.views ?? 0,
           }));
 
           if (page === 1) {
@@ -1079,7 +1079,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
               // 去重：只添加不存在的新文章
               const existingIds = new Set(prev.map((a) => a.id));
               const uniqueNewArticles = newArticles.filter(
-                (a) => !existingIds.has(a.id),
+                (a) => !existingIds.has(String(a.id ?? "")),
               );
               const updatedArticles = [...prev, ...uniqueNewArticles];
               setArticleHasMore(updatedArticles.length < total);
@@ -1132,14 +1132,14 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
             path: { id: String(id) },
           });
           const article = response.data?.data;
-          if (article && article.authorId === user?.id) {
+          if (article && article.author_id === user?.id) {
             setArticles([
               {
-                id: article.id,
-                title: article.title,
+                id: String(article.id ?? ""),
+                title: (article.title ?? ""),
                 images: article.images,
                 author: article.author,
-                views: article.views,
+                views: article.views ?? 0,
               },
             ]);
           } else {

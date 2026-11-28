@@ -1,4 +1,4 @@
-import {
+﻿import {
   CollectionAddArticlesButton,
   CollectionArticleListClient,
   CollectionDetailEditButton,
@@ -17,7 +17,7 @@ import { cache } from "react";
 
 const getCollectionDetail = cache(async (collectionId: string) => {
   const response = await serverApi.collectionControllerFindOne({
-    path: { id: Number(collectionId) },
+    path: { id: String(collectionId) },
   });
 
   return response.data?.data ?? null;
@@ -46,8 +46,8 @@ export default async function CollectionDetailPage({
       getLocale(),
       getCurrentUserId(),
       getCollectionDetail(collectionId),
-      serverApi.collectionControllerGetCollectionItems({
-        path: { id: Number(collectionId) },
+      serverApi.collectionControllerFindItems({
+        path: { id: String(collectionId) },
         query: {
           page: 1,
           limit: 20,
@@ -72,18 +72,18 @@ export default async function CollectionDetailPage({
       <div className="rounded-t-xl bg-card sticky top-header z-10">
         <div className="flex items-center h-14 justify-between gap-3 border-b border-border px-4 py-4 font-semibold">
           <span>{collection.name}</span>
-          {currentUserId === String(collection.userId) ? (
+          {currentUserId === String(collection.user_id) ? (
             <div className="flex items-center gap-3">
               <CollectionAddArticlesButton
-                collectionId={collection.id}
-                currentUserId={String(collection.userId)}
+                collectionId={String(collection.id ?? "")}
+                currentUserId={String(collection.user_id)}
               />
               <CollectionDetailEditButton
                 collection={{
-                  id: collection.id,
-                  name: collection.name,
+                  id: String(collection.id ?? ""),
+                  name: (collection.name ?? ""),
                   description: collection.description || "",
-                  isPublic: collection.isPublic,
+                  isPublic: collection.is_public,
                   avatar:
                     typeof collection.avatar === "string"
                       ? collection.avatar
@@ -102,7 +102,7 @@ export default async function CollectionDetailPage({
               fill
               quality={95}
               src={collection.cover}
-              alt={collection.name}
+              alt={(collection.name ?? "")}
               className="object-cover"
             />
 
@@ -127,14 +127,14 @@ export default async function CollectionDetailPage({
                 <ImageWithFallback
                   fill
                   quality={95}
-                  src={(collection.avatar as string) || collection.cover}
-                  alt={collection.name}
+                  src={String(collection.avatar ?? collection.cover ?? "")}
+                  alt={(collection.name ?? "")}
                   className="object-cover"
                 />
               ) : (
                 <div className="flex size-full items-center justify-center bg-muted text-primary">
                   <span className="text-xl font-semibold">
-                    {collection.name.slice(0, 1)}
+                    {collection.name?.slice(0, 1)}
                   </span>
                 </div>
               )}
@@ -145,12 +145,12 @@ export default async function CollectionDetailPage({
                 {collection.name}
               </h1>
               <div className="mt-2 text-xs text-secondary">
-                {formatCompactNumber(collection.itemCount || 0, {
+                {formatCompactNumber(collection.item_count || 0, {
                   locale,
                   labels: compactNumberLabels,
                 })}{" "}
                 {tCollection("posts")} /{" "}
-                {formatCompactNumber(collection.user?.followerCount || 0, {
+                {formatCompactNumber(collection.user?.follower_count || 0, {
                   locale,
                   labels: compactNumberLabels,
                 })}{" "}
@@ -166,23 +166,23 @@ export default async function CollectionDetailPage({
           ) : null}
           <div className="mt-4 flex justify-end">
             <Link
-              href={`/account/${collection.user.id}`}
+              href={`/account/${collection.user?.id}`}
               className="inline-flex items-center justify-self-end gap-3 rounded-xl bg-muted/80 px-3 py-2 transition-colors hover:bg-primary/10"
             >
               <Avatar
-                url={collection.user.avatar}
+                url={collection.user?.avatar}
                 frameUrl={
-                  collection.user.equippedDecorations?.AVATAR_FRAME?.imageUrl
+                  collection.user?.equipped_decorations?.AVATAR_FRAME?.image_url
                 }
                 className="size-9 shrink-0"
-                alt={collection.user.nickname || collection.user.username}
+                alt={collection.user?.nickname || collection.user?.username}
               />
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium text-foreground">
-                  {collection.user.nickname || collection.user.username}
+                  {collection.user?.nickname || collection.user?.username}
                 </div>
                 <div className="truncate text-xs text-muted-foreground">
-                  @{collection.user.username}
+                  @{collection.user?.username}
                 </div>
               </div>
             </Link>
@@ -191,10 +191,10 @@ export default async function CollectionDetailPage({
       </section>
 
       <CollectionArticleListClient
-        initItems={itemsResponse.data?.data?.data || []}
+        initItems={itemsResponse.data?.data?.list || []}
         initPage={2}
         initTotal={itemsResponse.data?.data?.meta?.total || 0}
-        collectionId={collection.id}
+        collectionId={String(collection.id ?? "")}
       />
     </>
   );

@@ -19,8 +19,8 @@ import { Avatar } from "../ui/Avatar";
 
 interface CommentCardProps {
   comment: UserCommentList[number];
-  onLike?: (commentId: number) => void;
-  onReply?: (commentId: number) => void;
+  onLike?: (commentId: string) => void;
+  onReply?: (commentId: string) => void;
   showReplies?: boolean;
   isReply?: boolean;
   className?: string;
@@ -91,11 +91,11 @@ export function CommentCard({
       const newIsLiked = !prev;
       return newIsLiked ? prev + 1 : prev - 1;
     });
-    onLike?.(commentIdRef.current || 0);
+    onLike?.(String(commentIdRef.current ?? ""));
   }, [onLike]);
 
   const handleReply = useCallback(() => {
-    onReply?.(commentIdRef.current || 0);
+    onReply?.(String(commentIdRef.current ?? ""));
   }, [onReply]);
 
   return (
@@ -108,7 +108,7 @@ export function CommentCard({
               {user?.nickname || user?.username || ""}
             </span>
             <span className="mt-1 text-xs leading-3.5 text-secondary">
-              {formatRelativeTime(comment?.createdAt || "", t, locale)}
+              {formatRelativeTime(comment?.created_at || "", t, locale)}
             </span>
           </div>
           {!contentMatchesLocale && (

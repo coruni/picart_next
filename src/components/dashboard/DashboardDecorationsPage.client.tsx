@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
     decorationControllerCreate,
@@ -146,10 +146,10 @@ export function DashboardDecorationsPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
-              {item.imageUrl ? (
+              {item.image_url ? (
                 <ImageWithFallback
-                  src={item.imageUrl}
-                  alt={item.name}
+                  src={item.image_url}
+                  alt={(item.name ?? "")}
                   fill
                   className="object-cover"
                 />
@@ -160,7 +160,7 @@ export function DashboardDecorationsPage() {
                 {item.name}
               </div>
               <div className="text-xs text-muted-foreground">
-                {formatDashboardDate(item.updatedAt)}
+                {formatDashboardDate(item.updated_at)}
               </div>
             </div>
           </div>
@@ -181,7 +181,7 @@ export function DashboardDecorationsPage() {
           <div className="space-y-1 text-sm text-foreground">
             <div>{item.type || "-"}</div>
             <div className="text-muted-foreground">
-              {item.obtainMethod || "-"}
+              {item.obtain_method || "-"}
             </div>
           </div>
         ),
@@ -292,10 +292,10 @@ export function DashboardDecorationsPage() {
       | undefined,
     isPurchasable: values.isPurchasable as boolean | undefined,
     price: values.price as number | undefined,
-    isPermanent: values.isPermanent as boolean | undefined,
+    is_permanent: values.isPermanent as boolean | undefined,
     validDays: values.validDays as number | undefined,
     sort: values.sort as number | undefined,
-    requiredLikes: values.requiredLikes as number | undefined,
+    required_likes: values.requiredLikes ? Number(values.requiredLikes) : undefined,
     requiredComments: values.requiredComments as number | undefined,
     bubbleColor: values.bubbleColor as string | undefined,
   });
@@ -312,29 +312,27 @@ export function DashboardDecorationsPage() {
               | "COMMENT_BUBBLE"
               | "ACHIEVEMENT_BADGE") || "AVATAR_FRAME",
           description: values.description as string | undefined,
-          imageUrl: (values.imageUrl as string) || "",
-          previewUrl: values.previewUrl as string | undefined,
+          image_url: (values.imageUrl as string) || "",
+          preview_url: values.previewUrl as string | undefined,
           rarity: values.rarity as
             | "COMMON"
             | "RARE"
             | "EPIC"
             | "LEGENDARY"
             | undefined,
-          obtainMethod:
+          obtain_method:
             (values.obtainMethod as
               | "PURCHASE"
               | "ACTIVITY"
               | "GIFT"
               | "ACHIEVEMENT"
               | "DEFAULT") || "DEFAULT",
-          isPurchasable: values.isPurchasable as boolean | undefined,
+          is_purchasable: values.isPurchasable as boolean | undefined,
           price: values.price as number | undefined,
-          isPermanent: values.isPermanent as boolean | undefined,
-          validDays: values.validDays as number | undefined,
+          is_permanent: values.isPermanent as boolean | undefined,
+          valid_days: values.validDays as number | undefined,
           sort: values.sort as number | undefined,
-          requiredLikes: values.requiredLikes as number | undefined,
-          requiredComments: values.requiredComments as number | undefined,
-          bubbleColor: values.bubbleColor as string | undefined,
+          bubble_color: values.bubbleColor as string | undefined,
         },
       });
       setCreating(false);
@@ -398,12 +396,12 @@ export function DashboardDecorationsPage() {
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => (item.id ?? 0)}
         emptyText={copy.empty.decorations}
         className="h-full"
       />
@@ -421,10 +419,10 @@ export function DashboardDecorationsPage() {
           obtainMethod: "DEFAULT",
           isPurchasable: false,
           price: 0,
-          isPermanent: true,
+          is_permanent: true,
           validDays: 999,
           sort: 0,
-          requiredLikes: 0,
+          required_likes: 0,
           requiredComments: 0,
           bubbleColor: "",
         }}
@@ -444,18 +442,18 @@ export function DashboardDecorationsPage() {
           name: editingItem?.name,
           type: editingItem?.type,
           description: editingItem?.description,
-          imageUrl: editingItem?.imageUrl,
-          previewUrl: editingItem?.previewUrl,
+          imageUrl: editingItem?.image_url,
+          previewUrl: editingItem?.preview_url,
           rarity: editingItem?.rarity,
-          obtainMethod: editingItem?.obtainMethod,
-          isPurchasable: editingItem?.isPurchasable,
+          obtainMethod: editingItem?.obtain_method,
+          isPurchasable: editingItem?.is_purchasable,
           price: editingItem?.price ? Number(editingItem.price) : undefined,
-          isPermanent: editingItem?.isPermanent,
-          validDays: editingItem?.validDays,
+          is_permanent: editingItem?.is_permanent,
+          validDays: editingItem?.valid_days,
           sort: editingItem?.sort,
-          requiredLikes: editingItem?.requiredLikes,
-          requiredComments: editingItem?.requiredComments,
-          bubbleColor: editingItem?.bubbleColor,
+          required_likes: editingItem?.required_likes,
+          requiredComments: editingItem?.required_comments,
+          bubbleColor: editingItem?.bubble_color,
         }}
         loading={submitting}
         onOpenChange={(open) => {

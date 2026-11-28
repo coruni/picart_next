@@ -34,7 +34,7 @@ type ReactionType =
   | "angry"
   | "dislike";
 
-type ReactionStats = {
+export type ReactionStats = {
   like: number;
   love: number;
   haha: number;

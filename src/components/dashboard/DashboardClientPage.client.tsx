@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   articleControllerFindAll,
@@ -151,13 +151,13 @@ export function DashboardClientPage() {
           commentsTotal: overviewData?.content?.comments || 0,
           ordersTotal: ordersResponse?.data?.data?.meta?.total || 0,
           pendingOrdersTotal: pendingOrdersResponse?.data?.data?.length || 0,
-          configsTotal: configsResponse?.data?.data?.data?.length || 0,
+          configsTotal: configsResponse?.data?.data?.length || 0,
         },
-        users: usersResponse?.data?.data?.data || [],
-        articles: articlesResponse?.data?.data?.data || [],
-        comments: commentsResponse?.data?.data?.data || [],
-        orders: ordersResponse?.data?.data?.data || [],
-        configs: (configsResponse?.data?.data?.data || []).slice(0, 6),
+        users: usersResponse?.data?.data?.list || [],
+        articles: articlesResponse?.data?.data?.list || [],
+        comments: commentsResponse?.data?.data?.list || [],
+        orders: ordersResponse?.data?.data?.list || [],
+        configs: (configsResponse?.data?.data || []).slice(0, 6),
         publicConfig: publicConfigResponse?.data?.data || null,
         advertisementConfig: advertisementConfigResponse?.data?.data || null,
         pendingOrderNos: (pendingOrdersResponse?.data?.data || []).map((item: unknown) =>
@@ -316,7 +316,7 @@ export function DashboardClientPage() {
           >
             <DashboardTable
               rows={data.users}
-              getRowKey={(item) => item.id}
+              getRowKey={(item) => (item.id ?? 0)}
               emptyText={copy.empty.users}
               columns={[
                 {
@@ -329,7 +329,7 @@ export function DashboardClientPage() {
                     >
                       <Avatar
                         url={item.avatar}
-                        frameUrl={item.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+                        frameUrl={item.equipped_decorations?.AVATAR_FRAME?.image_url}
                         className="size-9 shrink-0"
                         alt={item.nickname || item.username}
                       />
@@ -378,7 +378,7 @@ export function DashboardClientPage() {
           >
             <DashboardTable
               rows={data.articles}
-              getRowKey={(item) => item.id}
+              getRowKey={(item) => (item.id ?? 0)}
               emptyText={copy.empty.articles}
               columns={[
                 {
@@ -446,7 +446,7 @@ export function DashboardClientPage() {
                         {item.author?.nickname || item.author?.username || "-"}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {formatDashboardDate(item.createdAt)}
+                        {formatDashboardDate(item.created_at)}
                       </span>
                     </div>
                     <div
@@ -491,7 +491,7 @@ export function DashboardClientPage() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium text-foreground">
-                        {item.orderNo}
+                        {item.order_no}
                       </div>
                       <div className="mt-0.5 truncate text-xs text-muted-foreground">
                         {item.title}
@@ -500,7 +500,7 @@ export function DashboardClientPage() {
                     <div className="text-right">
                       <DashboardStatusBadge value={item.status} size="sm" />
                       <div className="mt-1 text-xs text-muted-foreground">
-                        {formatDashboardDate(item.createdAt)}
+                        {formatDashboardDate(item.created_at)}
                       </div>
                     </div>
                   </article>
@@ -534,7 +534,7 @@ export function DashboardClientPage() {
                   <div className="mt-2 space-y-1 text-xs text-muted-foreground">
                     <div className="flex justify-between">
                       <span>{overviewText.site}</span>
-                      <span className="text-foreground">{data.publicConfig.site_name || "-"}</span>
+                      <span className="text-foreground">{String(data.publicConfig.site_name ?? "-")}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>{overviewText.maintenance}</span>
@@ -557,7 +557,7 @@ export function DashboardClientPage() {
                       { key: "global", label: overviewText.globalAd },
                     ].map(({ key, label }) => {
                       const config = data.advertisementConfig?.[key as keyof typeof data.advertisementConfig];
-                      const enabled = config?.enabled ?? false;
+                      const enabled = Boolean((config as { enabled?: boolean } | undefined)?.enabled);
                       return (
                         <div key={key} className="flex items-center justify-between">
                           <span className="text-muted-foreground">{label}</span>

@@ -48,7 +48,7 @@ export const TopicCard = memo(function TopicCard({
                 fill
                 quality={95}
                 src={tag.avatar || noTag}
-                alt={tag.name}
+                alt={(tag.name ?? "")}
                 loading={loading}
                 className="object-cover rounded-lg"
               />
@@ -72,12 +72,12 @@ export const TopicCard = memo(function TopicCard({
                 </span>
               </div>
               <span className="text-xs text-secondary">
-                {formatCompactNumber(tag.articleCount, {
+                {formatCompactNumber(tag.article_count, {
                   locale,
                   labels: compactNumberLabels,
                 })}{" "}
                 {t("posts")} /{" "}
-                {formatCompactNumber(tag.followCount, {
+                {formatCompactNumber(tag.follow_count, {
                   locale,
                   labels: compactNumberLabels,
                 })}{" "}

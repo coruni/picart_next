@@ -18,7 +18,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 type UserDecorationItem =
-  DecorationControllerGetMyDecorationsResponse["data"]["data"][number];
+  NonNullable<NonNullable<DecorationControllerGetMyDecorationsResponse["data"]>["list"]>[number];
 
 // Type for non-owned decoration details from API
 type DecorationDetail = {
@@ -53,7 +53,7 @@ function resolveBadgeDescription(item: SelectedAchievement | null): string {
 function resolveBadgeImage(item: SelectedAchievement | null): string {
   if (!item) return "";
   if (item.isOwned) {
-    return item.decoration?.imageUrl || "";
+    return item.decoration?.image_url || "";
   }
   return item.decoration?.imageUrl || "";
 }
@@ -61,7 +61,7 @@ function resolveBadgeImage(item: SelectedAchievement | null): string {
 function resolveBadgeEarnedAt(item: SelectedAchievement | null): string | undefined {
   if (!item) return undefined;
   if (item.isOwned) {
-    return item.createdAt;
+    return item.created_at;
   }
   return undefined;
 }
@@ -69,7 +69,7 @@ function resolveBadgeEarnedAt(item: SelectedAchievement | null): string | undefi
 function isItemUsing(item: SelectedAchievement | null): boolean {
   if (!item) return false;
   if (item.isOwned) {
-    return item.isUsing;
+    return Boolean(item.is_using);
   }
   return false;
 }
@@ -104,7 +104,7 @@ export function UserAchievementDialog() {
   useEffect(() => {
     if (!initialItemId || items.length === 0) return;
 
-    const targetItem = items.find((item) => item.decorationId === initialItemId);
+    const targetItem = items.find((item) => item.decoration_id === String(initialItemId));
     if (targetItem && !selectedItem) {
       setSelectedItem({ ...targetItem, isOwned: true });
     }
@@ -138,7 +138,7 @@ export function UserAchievementDialog() {
       // 如果有 initialItemId，先尝试在已拥有列表中查找
       if (initialItemId) {
         const targetItem = newItems.find(
-          (item) => item.decorationId === initialItemId,
+          (item) => item.decoration_id === String(initialItemId),
         );
         if (targetItem) {
           setSelectedItem({ ...targetItem, isOwned: true });
@@ -169,7 +169,7 @@ export function UserAchievementDialog() {
       if (decoration) {
         setSelectedItem({
           isOwned: false,
-          decoration: decoration as DecorationDetail,
+          decoration: decoration as unknown as DecorationDetail,
         });
       }
     } catch (error) {
@@ -187,15 +187,15 @@ export function UserAchievementDialog() {
 
     setIsLoading(true);
     try {
-      if (!selectedItem.isUsing) {
+      if (!selectedItem.is_using) {
         await decorationControllerUseDecoration({
           path: {
-            decorationId: String(selectedItem.decorationId),
+            decoration_id: String(selectedItem.decoration_id),
           },
         });
       } else {
         await decorationControllerUnuseDecoration({
-          path: { decorationId: String(selectedItem.decorationId) },
+          path: { decoration_id: String(selectedItem.decoration_id) },
         });
       }
       // 刷新数据

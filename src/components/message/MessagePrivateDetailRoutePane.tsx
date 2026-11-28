@@ -870,7 +870,7 @@ export function MessagePrivateDetailRoutePane({
                   {selectedItem.title || tMsg("untitled")}
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  {formatRelativeTime(selectedItem.createdAt || "", tTime, locale)}
+                  {formatRelativeTime(selectedItem.created_at || "", tTime, locale)}
                 </p>
               </div>
             </div>
@@ -897,7 +897,7 @@ export function MessagePrivateDetailRoutePane({
                   }}
                 />
                 <div className="mt-6 text-xs text-muted-foreground">
-                  {formatRelativeTime(selectedItem.createdAt || "", tTime, locale)}
+                  {formatRelativeTime(selectedItem.created_at || "", tTime, locale)}
                 </div>
               </div>
             </div>

@@ -2,8 +2,8 @@
 
 import {
   uploadControllerUploadFile,
-  userCertificationControllerApply,
-  type UserCertificationControllerGetMyCertificationStatusResponses,
+  userControllerApply,
+  type UserControllerGetMyCertificationResponses,
 } from "@/api";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { Button } from "@/components/ui/Button";
@@ -17,10 +17,10 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 /**
- * 我的认证状态类型（来自 userCertificationControllerGetMyCertificationStatus）
+ * 我的认证状态类型（来自 userControllerGetMyCertification）
  */
 export type CertificationRecord = NonNullable<
-  UserCertificationControllerGetMyCertificationStatusResponses[200]["data"]
+  UserControllerGetMyCertificationResponses[200]["data"]
 >;
 
 /** 认证申请状态 */
@@ -104,11 +104,11 @@ export const CertificationForm = ({
 
     setSubmitting(true);
     try {
-      await userCertificationControllerApply({
+      await userControllerApply({
         body: {
           type,
-          realName: realName.trim() || undefined,
-          organizationName: organizationName.trim() || undefined,
+          real_name: realName.trim() || undefined,
+          organization_name: organizationName.trim() || undefined,
           description: description.trim() || undefined,
           slogan: slogan.trim() || undefined,
           materials: materials.length ? materials.map((m) => m.url) : undefined,

@@ -10,7 +10,7 @@ import { CollectionEditDialog } from "./CollectionEditDialog";
 
 type CollectionDetailEditButtonProps = {
   collection: {
-    id: number;
+    id: string;
     name: string;
     description?: string;
     isPublic?: boolean;
@@ -40,11 +40,11 @@ export function CollectionDetailEditButton({
 
     try {
       await collectionControllerUpdate({
-        path: { id: collection.id },
+        path: { id: String(collection.id) },
         body: {
           name: values.name,
           description: values.description || undefined,
-          isPublic: values.isPublic,
+          is_public: values.isPublic,
           avatar: values.avatar || undefined,
           cover: values.cover || undefined,
         },

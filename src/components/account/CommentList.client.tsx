@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { commentControllerGetUserComments } from "@/api";
 import { CommentCard } from "@/components/comment";
@@ -21,11 +21,11 @@ type CommentListClientProps = {
   /**
    * 点赞评论的回调
    */
-  onLikeComment?: (commentId: number) => void;
+  onLikeComment?: (commentId: string) => void;
   /**
    * 回复评论的回调
    */
-  onReplyComment?: (commentId: number) => void;
+  onReplyComment?: (commentId: string) => void;
 };
 
 export const CommentListClient = ({
@@ -59,7 +59,7 @@ export const CommentListClient = ({
     try {
       const response = await commentControllerGetUserComments({
         path: {
-          userId: id,
+          user_id: id,
         },
         query: {
           limit: pageSize,
@@ -67,8 +67,8 @@ export const CommentListClient = ({
         },
       });
 
-      if (response.data?.data?.data) {
-        const newComments = response.data.data.data;
+      if (response.data?.data?.list) {
+        const newComments = response.data.data.list;
 
         if (newComments.length === 0) {
           setHasMore(false);
@@ -105,12 +105,12 @@ export const CommentListClient = ({
   });
 
   // Handle comment like
-  const handleLikeComment = (commentId: number) => {
+  const handleLikeComment = (commentId: string) => {
     onLikeComment?.(commentId);
   };
 
   // Handle comment reply
-  const handleReplyComment = (commentId: number) => {
+  const handleReplyComment = (commentId: string) => {
     onReplyComment?.(commentId);
   };
 

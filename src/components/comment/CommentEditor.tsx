@@ -525,8 +525,8 @@ export function CommentEditor({
         await commentControllerCreate({
           body: {
             content: editorHtml,
-            articleId: articleIdValue,
-            parentId: parentIdValue,
+            article_id: String(articleIdValue),
+            parent_id: parentIdValue ? String(parentIdValue) : undefined,
             images,
           },
         });

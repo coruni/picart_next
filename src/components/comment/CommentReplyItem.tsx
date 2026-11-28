@@ -33,11 +33,11 @@ export type CommentReply = NonNullable<CommentList[number]["replies"]>[number];
 type CommentReplyItemProps = {
   articleId: string;
   articleAuthorId?: string | number;
-  rootCommentId: number;
+  rootCommentId: string;
   reply: CommentReply & { images?: (string | ImageInfo)[] };
   isReplyEditorOpen: boolean;
-  onToggleReplyEditor: (parentId: number | undefined) => void;
-  onToggleLike: (commentId: number | undefined) => void | Promise<void>;
+  onToggleReplyEditor: (parentId: string | undefined) => void;
+  onToggleLike: (commentId: string | undefined) => void | Promise<void>;
   onReplySubmitted: () => void | Promise<void>;
   onOpenImageViewer: (
     images: string[],
@@ -148,7 +148,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
 
       // 如果提供了外部 onReplyClick，优先使用它（用于在 Dialog 中打开回复）
       if (onReplyClick) {
-        onReplyClick(reply.id);
+        onReplyClick(Number(reply.id ?? 0));
         return;
       }
       onToggleReplyEditor(reply.id);
@@ -189,7 +189,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <GuardedLink
-              href={`/account/${reply.author.id}`}
+              href={`/account/${reply.author?.id}`}
               onClick={(e) => e.stopPropagation()}
             >
               <Avatar
@@ -206,18 +206,18 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                 <CertificationBadge certification={replyAuthorCertification} />
               )}
 
-              {reply.author?.equippedDecorations?.ACHIEVEMENT_BADGE && (
+              {reply.author?.equipped_decorations?.ACHIEVEMENT_BADGE && (
                 <span className="relative size-4 inline-flex items-center justify-center">
                   <ImageWithFallback
                     src={
-                      reply.author.equippedDecorations.ACHIEVEMENT_BADGE
-                        .imageUrl
+                      reply.author.equipped_decorations.ACHIEVEMENT_BADGE
+                        .image_url ?? ""
                     }
                     alt={
-                      reply.author.equippedDecorations.ACHIEVEMENT_BADGE.name
+                      reply.author.equipped_decorations.ACHIEVEMENT_BADGE.name ?? ""
                     }
                     title={
-                      reply.author.equippedDecorations.ACHIEVEMENT_BADGE.name
+                      reply.author.equipped_decorations.ACHIEVEMENT_BADGE.name ?? ""
                     }
                     width={16}
                     height={16}
@@ -228,7 +228,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
               )}
 
               {articleAuthorId &&
-                reply.author?.id === Number(articleAuthorId) && (
+                String(reply.author?.id) === String(articleAuthorId) && (
                   <span
                     className="truncate leading-3 inline-flex items-center gap-1 px-1 py-0.5 text-xs border border-[#12adb3] rounded-full text-[#12adb3]"
                     title={tComment("originalPoster")}
@@ -273,9 +273,9 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                 <span>{tComment("replyToSuffix")}</span>
               </div>
               {showBubble &&
-              reply.author?.equippedDecorations?.COMMENT_BUBBLE ? (
+              reply.author?.equipped_decorations?.COMMENT_BUBBLE ? (
                 <div className="relative mt-5 inline-block max-w-full">
-                  {reply.author.equippedDecorations.COMMENT_BUBBLE.imageUrl && (
+                  {reply.author.equipped_decorations.COMMENT_BUBBLE.image_url && (
                     <div className="absolute -top-5 right-0 w-40 h-10 overflow-hidden cursor-pointer">
                       <ImageWithFallback
                         onClick={(e) => {
@@ -283,16 +283,16 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                           e.stopPropagation();
                           openModal(MODAL_IDS.COMMENT_BUBBLE, {
                             commentBubbleId:
-                              reply.author?.equippedDecorations?.COMMENT_BUBBLE
+                              reply.author?.equipped_decorations?.COMMENT_BUBBLE
                                 ?.id,
                           });
                         }}
                         src={
-                          reply.author.equippedDecorations.COMMENT_BUBBLE
-                            .imageUrl
+                          reply.author.equipped_decorations.COMMENT_BUBBLE
+                            .image_url ?? ""
                         }
                         alt={
-                          reply.author.equippedDecorations.COMMENT_BUBBLE.name
+                          reply.author.equipped_decorations.COMMENT_BUBBLE.name ?? ""
                         }
                         fill
                         className="object-contain object-right"
@@ -303,8 +303,8 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                     className="min-w-40 p-4 pt-6 rounded-lg text-sm wrap-break-word"
                     style={{
                       backgroundColor:
-                        reply.author?.equippedDecorations?.COMMENT_BUBBLE
-                          ?.bubbleColor || "",
+                        reply.author?.equipped_decorations?.COMMENT_BUBBLE
+                          ?.bubble_color || "",
                     }}
                   >
                     <span
@@ -335,9 +335,9 @@ export const CommentReplyItem = memo(function CommentReplyItem({
           ) : (
             <div>
               {showBubble &&
-              reply.author?.equippedDecorations?.COMMENT_BUBBLE ? (
+              reply.author?.equipped_decorations?.COMMENT_BUBBLE ? (
                 <div className="relative mt-5 inline-block max-w-full">
-                  {reply.author.equippedDecorations.COMMENT_BUBBLE.imageUrl && (
+                  {reply.author.equipped_decorations.COMMENT_BUBBLE.image_url && (
                     <div className="absolute -top-5 right-0 w-40 h-10 overflow-hidden cursor-pointer">
                       <ImageWithFallback
                         onClick={(e) => {
@@ -345,16 +345,16 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                           e.stopPropagation();
                           openModal(MODAL_IDS.COMMENT_BUBBLE, {
                             commentBubbleId:
-                              reply.author?.equippedDecorations?.COMMENT_BUBBLE
+                              reply.author?.equipped_decorations?.COMMENT_BUBBLE
                                 ?.id,
                           });
                         }}
                         src={
-                          reply.author.equippedDecorations.COMMENT_BUBBLE
-                            .imageUrl
+                          reply.author.equipped_decorations.COMMENT_BUBBLE
+                            .image_url ?? ""
                         }
                         alt={
-                          reply.author.equippedDecorations.COMMENT_BUBBLE.name
+                          reply.author.equipped_decorations.COMMENT_BUBBLE.name ?? ""
                         }
                         fill
                         className="object-contain object-right"
@@ -365,8 +365,8 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                     className="min-w-40 p-4 pt-6 rounded-lg text-sm wrap-break-word"
                     style={{
                       backgroundColor:
-                        reply.author?.equippedDecorations?.COMMENT_BUBBLE
-                          ?.bubbleColor || "",
+                        reply.author?.equipped_decorations?.COMMENT_BUBBLE
+                          ?.bubble_color || "",
                     }}
                   >
                     <div
@@ -422,7 +422,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
 
       <div className="mt-2 flex items-center justify-between text-secondary text-sm">
         <span className="text-xs">
-          {formatRelativeTime(reply?.createdAt, tTime)}
+          {formatRelativeTime(reply?.created_at, tTime)}
         </span>
         <div className="flex items-center space-x-4">
           <button
@@ -441,7 +441,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
             className={cn(
               "flex items-center space-x-1 focus:outline-0 focus:border-0 border-0 outline-0",
               "cursor-pointer hover:text-primary",
-              reply.isLiked && "text-primary",
+              reply.is_liked && "text-primary",
             )}
             onClick={handleToggleLike}
           >

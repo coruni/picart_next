@@ -209,7 +209,7 @@ export function DashboardEmojisPage() {
           code: values.code,
           category: values.category,
           tags: values.tags,
-          isPublic: values.isPublic,
+          is_public: values.isPublic,
         },
       });
       setEditingItem(null);
@@ -270,12 +270,12 @@ export function DashboardEmojisPage() {
           });
 
           const data = response?.data?.data;
-          const items = data?.groups?.flatMap((g) => g.items || []) || (data as unknown as EmojiItem[]) || [];
+          const items = data?.list || [];
 
           return {
-            data: items as EmojiItem[],
-            total: data?.total || 0,
-            totalPages: Math.ceil((data?.total || 0) / pageSize) || 1,
+            data: items as unknown as EmojiItem[],
+            total: data?.meta?.total || 0,
+            totalPages: Math.ceil((data?.meta?.total || 0) / pageSize) || 1,
           };
         }}
         getRowKey={(item) => item.id}

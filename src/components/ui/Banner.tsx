@@ -9,7 +9,7 @@ type BannerProps = {
   probability?: number;
 };
 
-type BannerItem = ActiveBanners[number];
+type BannerItem = NonNullable<ActiveBanners>[number];
 export type BannerHrefType = "internal" | "external";
 
 export type ResolvedBannerItem = {
@@ -25,13 +25,13 @@ function resolveBannerData(banner: unknown): ResolvedBannerItem | null {
   }
 
   const record = banner as BannerItem;
-  const image = (record as Record<string, unknown>).imageUrl as string;
+  const image = (record as Record<string, unknown>).image_url as string;
 
   if (!image || typeof image !== "string" || !image.trim()) {
     return null;
   }
 
-  const rawHref = (record as Record<string, unknown>).linkUrl as string;
+  const rawHref = (record as Record<string, unknown>).link_url as string;
   const hrefType = rawHref
     ? /^https?:\/\//i.test(rawHref) || rawHref.startsWith("//")
       ? "external"

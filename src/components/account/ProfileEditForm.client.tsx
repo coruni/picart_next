@@ -361,7 +361,7 @@ export const ProfileEditForm = ({ user, locale }: ProfileEditFormProps) => {
             </label>
             <button
               type="button"
-              onClick={() => openModal(MODAL_IDS.AVATAR_FRAME, { avatarFrameId: user.equippedDecorations?.AVATAR_FRAME?.id })}
+              onClick={() => openModal(MODAL_IDS.AVATAR_FRAME, { avatarFrameId: Number(user.equipped_decorations?.AVATAR_FRAME?.id ?? 0) })}
               className="text-sm bg-[#EDF1F7] hover:bg-[#8592A3] text-black/60 hover:text-white leading-7 rounded-full cursor-pointer px-4"
             >
               {t("changeAvatarFrame")}

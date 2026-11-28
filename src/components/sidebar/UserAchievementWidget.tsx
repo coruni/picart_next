@@ -11,7 +11,7 @@ import { GuardedLink } from "../shared";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 
 type UserDecoration = NonNullable<
-  DecorationControllerGetUserDecorationsResponse["data"]["data"]
+  NonNullable<DecorationControllerGetUserDecorationsResponse["data"]>["list"]
 >[number];
 
 type UserAchievementWidgetProps = {
@@ -54,15 +54,15 @@ const UserAchievementWidgetComponent = ({
           ?.slice(0, 11)
           ?.filter(
             (achievement) =>
-              achievement?.decoration?.imageUrl &&
-              !achievement?.decoration?.imageUrl.includes(
+              achievement?.decoration?.image_url &&
+              !achievement?.decoration?.image_url.includes(
                 "default-achievement-badge.png",
               ),
           )
           .map((achievement) => (
             <div
               key={achievement.id}
-              onClick={() => handleAchievementClick(achievement.decorationId)}
+              onClick={() => handleAchievementClick(Number(achievement.decoration_id ?? 0))}
               className={cn(
                 "w-full size-17.5 inline-flex items-center justify-center cursor-pointer",
                 "overflow-hidden relative transition-transform duration-300 hover:scale-110",
@@ -71,12 +71,12 @@ const UserAchievementWidgetComponent = ({
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
-                  handleAchievementClick(achievement.decorationId);
+                  handleAchievementClick(Number(achievement.decoration_id ?? 0));
                 }
               }}
             >
               <ImageWithFallback
-                src={achievement?.decoration?.imageUrl || ""}
+                src={achievement?.decoration?.image_url || ""}
                 alt={achievement.decoration?.name || ""}
                 fill
                 className="size-17.5"

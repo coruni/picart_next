@@ -44,17 +44,17 @@ export default async function AccountCertificationPage({
   const t = await getTranslations("profile.certification");
 
   // 认证状态来自当前用户的认证状态接口（serverApi 自动附加登录态，未申请时为 null）
-  const response = await serverApi.userCertificationControllerGetMyCertificationStatus();
+  const response = await serverApi.userControllerGetMyCertification();
   const certification = response.data?.data ?? null;
 
   // 后端 schema 未声明 review* 字段类型，SDK 生成为 unknown；运行时是字符串或 null
   const reviewReason =
-    typeof certification?.reviewReason === "string" && certification.reviewReason
-      ? certification.reviewReason
+    typeof certification?.review_reason === "string" && certification.review_reason
+      ? certification.review_reason
       : undefined;
   const reviewedAt =
-    typeof certification?.reviewedAt === "string" && certification.reviewedAt
-      ? certification.reviewedAt
+    typeof certification?.reviewed_at === "string" && certification.reviewed_at
+      ? certification.reviewed_at
       : undefined;
 
   // 有状态时直接展示状态卡片；驳回/撤销允许重新申请，仍展示申请表单
@@ -124,13 +124,13 @@ export default async function AccountCertificationPage({
                   {t("statusApproved")}
                 </p>
                 <div className="mx-auto mt-5 max-w-sm space-y-3 text-left text-sm">
-                  {certification.organizationName && (
+                  {certification.organization_name && (
                     <div className="flex items-center justify-between gap-6">
                       <span className="shrink-0 text-muted-foreground">
                         {t("organizationNameLabel")}
                       </span>
                       <span className="text-right">
-                        {certification.organizationName}
+                        {certification.organization_name}
                       </span>
                     </div>
                   )}
@@ -222,7 +222,7 @@ export default async function AccountCertificationPage({
           </div>
           {certification.status === "APPROVED" && (
             <div className="flex items-stretch justify-stretch gap-8">
-              <Link href={`/account/${certification.userId}`} aria-label={t("back")}>
+              <Link href={`/account/${certification.user_id}`} aria-label={t("back")}>
                 <Button
                   variant="outline"
                   className="flex-1 rounded-full h-8 min-w-20"

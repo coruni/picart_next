@@ -1,4 +1,4 @@
-import { configControllerGetPublicConfigs } from "@/api";
+﻿import { configControllerGetPublicConfigs } from "@/api";
 import { categoryControllerFindAll } from "@/api";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { APP_NAME } from "@/constants";
@@ -46,7 +46,7 @@ function splitKeywords(values: Array<string | null | undefined>) {
 async function fetchPublicConfig() {
   try {
     const response = await configControllerGetPublicConfigs();
-    return response.data?.data ?? null;
+    return (response.data?.data ?? null) as Record<string, string | undefined> | null;
   } catch (error) {
     console.error("Failed to fetch public config:", error);
     return null;
@@ -76,7 +76,7 @@ async function fetchPublicCategories() {
     const response = await categoryControllerFindAll({
       query: { limit: 100 },
     });
-    return response.data?.data?.data ?? [];
+    return response.data?.data?.list ?? [];
   } catch (error) {
     console.error("Failed to fetch public categories:", error);
     return [];
@@ -272,7 +272,7 @@ export async function generateArticleMetadata(
             },
           ]
         : undefined,
-      publishedTime: article.createdAt,
+      publishedTime: article.created_at,
     },
     twitter: {
       card: "summary_large_image",
@@ -393,7 +393,8 @@ export async function generateTagMetadata(
   ]);
   const title = `#${tag.name}`;
   const description =
-    tag.description || `${tag.articleCount || 0} articles · ${tag.followCount || 0} followers`;
+    tag.description || `${tag.article_count || 0} articles · ${tag.follow_count || 0} followers`;
+  const coverImage = tag.cover || tag.avatar || undefined;
 
   return {
     title,
@@ -407,10 +408,10 @@ export async function generateTagMetadata(
       url: getLocalizedPath(locale, path),
       title,
       description,
-      images: tag.cover || tag.avatar
+      images: coverImage
         ? [
             {
-              url: tag.cover || tag.avatar,
+              url: coverImage,
               width: 1200,
               height: 630,
               alt: tag.name,
@@ -422,7 +423,7 @@ export async function generateTagMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: tag.cover || tag.avatar ? [tag.cover || tag.avatar] : undefined,
+      images: coverImage ? [coverImage] : undefined,
     },
   };
 }
@@ -441,11 +442,11 @@ export async function generateCollectionMetadata(
     return generateSiteMetadata(locale);
   }
 
-  const path = `/account/${collection.userId}/collection/${collection.id}`;
+  const path = `/account/${collection.user_id}/collection/${collection.id}`;
   const title = collection.name;
   const description =
     collection.description ||
-    `${collection.itemCount || 0} ${
+    `${collection.item_count || 0} ${
       locale === "zh" ? "篇内容" : "items"
     } · ${collection.user?.nickname || collection.user?.username || siteName}`;
   const keywords = splitKeywords([

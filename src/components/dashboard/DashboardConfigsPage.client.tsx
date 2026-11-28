@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   configControllerFindAll,
@@ -44,7 +44,7 @@ const CONFIG_TYPES = [
 
 function getConfigEditorKind(item: DashboardConfigItem): ConfigEditorKind {
   // 直接使用 API 返回的 type，不再根据关键词推断
-  const type = item.type.toLowerCase();
+  const type = item.type?.toLowerCase();
   const value = (item.value ?? "").trim().toLowerCase();
 
   // 布尔值判断（根据值内容）
@@ -53,15 +53,15 @@ function getConfigEditorKind(item: DashboardConfigItem): ConfigEditorKind {
   }
 
   // 根据 type 字段直接映射
-  if (["number", "int", "integer", "float", "double", "decimal"].includes(type)) {
+  if (["number", "int", "integer", "float", "double", "decimal"].includes((type ?? ""))) {
     return "number";
   }
 
-  if (["image", "img", "upload", "file", "picture"].includes(type)) {
+  if (["image", "img", "upload", "file", "picture"].includes((type ?? ""))) {
     return "image";
   }
 
-  if (["textarea", "text", "longtext", "editor", "json", "html", "css"].includes(type)) {
+  if (["textarea", "text", "longtext", "editor", "json", "html", "css"].includes((type ?? ""))) {
     return "textarea";
   }
 
@@ -70,8 +70,8 @@ function getConfigEditorKind(item: DashboardConfigItem): ConfigEditorKind {
 }
 
 function createDraftMap(items: DashboardConfigItem[]) {
-  return items.reduce<Record<number, string>>((result, item) => {
-    result[item.id] = item.value ?? "";
+  return items.reduce<Record<string, string>>((result, item) => {
+    result[item.id ?? ""] = item.value ?? "";
     return result;
   }, {});
 }
@@ -231,18 +231,18 @@ const ConfigCard = React.memo(function ConfigCard({
   error?: string;
   text: DashboardCopy["pages"]["configs"];
   onValueChange: (id: number, value: string) => void;
-  onImageSelect: (id: number, file: File) => void;
+  onImageSelect: (id: string, file: File) => void;
 }) {
   const editorKind = useMemo(() => getConfigEditorKind(item), [item]);
   const inputId = `dashboard-config-upload-${item.id}`;
 
   const handleChange = useCallback(
-    (value: string) => onValueChange(item.id, value),
+    (value: string) => onValueChange(Number(item.id ?? 0), value),
     [item.id, onValueChange]
   );
 
   const handleImageSelect = useCallback(
-    (file: File) => onImageSelect(item.id, file),
+    (file: File) => onImageSelect(item.id ?? "", file),
     [item.id, onImageSelect]
   );
 
@@ -261,7 +261,7 @@ const ConfigCard = React.memo(function ConfigCard({
               {text.typeLabel}: {item.type || "-"}
             </span>
             <span>
-              {text.updatedLabel}: {formatDashboardDate(item.updatedAt)}
+              {text.updatedLabel}: {formatDashboardDate(item.updated_at)}
             </span>
           </div>
         </div>
@@ -298,13 +298,13 @@ export function DashboardConfigsPage() {
   const { compressImage } = useImageCompression();
   const [configs, setConfigs] = useState<DashboardConfigItem[]>([]);
   const [allConfigs, setAllConfigs] = useState<DashboardConfigItem[]>([]);
-  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [keyword, setKeyword] = useState("");
   const [activeGroup, setActiveGroup] = useState(ALL_GROUP_VALUE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [uploadingId, setUploadingId] = useState<number | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<number, string>>({});
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 
   // 使用 ref 来跟踪是否有未保存的更改
@@ -319,7 +319,7 @@ export function DashboardConfigsPage() {
 
       try {
         const response = await configControllerFindAll();
-        const nextConfigs = response?.data?.data?.data || [];
+        const nextConfigs = response?.data?.data || [];
         setAllConfigs(nextConfigs);
         setDrafts(createDraftMap(nextConfigs));
         setFieldErrors({});
@@ -382,7 +382,7 @@ export function DashboardConfigsPage() {
     return configs.filter((item) => {
       const matchesKeyword =
         !normalizedKeyword ||
-        item.key.toLowerCase().includes(normalizedKeyword) ||
+        item.key?.toLowerCase().includes(normalizedKeyword) ||
         item.description?.toLowerCase().includes(normalizedKeyword);
       return matchesKeyword;
     });
@@ -391,7 +391,7 @@ export function DashboardConfigsPage() {
   // 计算是否有未保存的更改
   const hasUnsavedChanges = useMemo(() => {
     return visibleConfigs.some((item) => {
-      const draftValue = drafts[item.id];
+      const draftValue = drafts[item.id ?? ""];
       return draftValue !== undefined && draftValue !== (item.value ?? "");
     });
   }, [visibleConfigs, drafts]);
@@ -399,13 +399,13 @@ export function DashboardConfigsPage() {
   // 获取已修改的配置项
   const modifiedConfigs = useMemo(() => {
     return visibleConfigs.filter((item) => {
-      const draftValue = drafts[item.id];
+      const draftValue = drafts[item.id ?? ""];
       return draftValue !== undefined && draftValue !== (item.value ?? "");
     });
   }, [visibleConfigs, drafts]);
 
   const handleImageUpload = useCallback(
-    async (id: number, file: File) => {
+    async (id: string, file: File) => {
       setUploadingId(id);
       setFieldErrors((prev) => {
         const next = { ...prev };
@@ -455,9 +455,9 @@ export function DashboardConfigsPage() {
     try {
       // 准备包含 id、key、value 的更新数据
       const configsToUpdate = modifiedConfigs.map((item) => ({
-        id: item.id,
-        key: item.key,
-        value: drafts[item.id] ?? "",
+        id: item.id ?? "",
+        key: item.key ?? "",
+        value: drafts[item.id ?? ""] ?? "",
       }));
 
       await configControllerUpdateAll({
@@ -468,7 +468,7 @@ export function DashboardConfigsPage() {
       // 更新本地状态
       setConfigs((prev) =>
         prev.map((item) => {
-          const draftValue = drafts[item.id];
+          const draftValue = drafts[item.id ?? ""];
           if (draftValue !== undefined && draftValue !== (item.value ?? "")) {
             return {
               ...item,
@@ -482,7 +482,7 @@ export function DashboardConfigsPage() {
 
       setAllConfigs((prev) =>
         prev.map((item) => {
-          const draftValue = drafts[item.id];
+          const draftValue = drafts[item.id ?? ""];
           if (draftValue !== undefined && draftValue !== (item.value ?? "")) {
             return {
               ...item,
@@ -498,9 +498,9 @@ export function DashboardConfigsPage() {
     } catch {
       setFieldErrors(
         modifiedConfigs.reduce((acc, item) => {
-          acc[item.id] = text.saveFailed;
+          acc[item.id ?? ""] = text.saveFailed;
           return acc;
-        }, {} as Record<number, string>)
+        }, {} as Record<string, string>)
       );
       alert(text.saveFailed);
     } finally {
@@ -586,7 +586,7 @@ export function DashboardConfigsPage() {
               <Tabs value={activeGroup} onValueChange={setActiveGroup}>
                 <TabsList className="min-w-max gap-4">
                   {groups.map((group) => (
-                    <TabsTrigger key={group.value} value={group.value}>
+                    <TabsTrigger key={group.value} value={(group.value ?? "")}>
                       {group.label}
                     </TabsTrigger>
                   ))}
@@ -603,9 +603,9 @@ export function DashboardConfigsPage() {
                 <ConfigCard
                   key={item.id}
                   item={item}
-                  draftValue={drafts[item.id] ?? ""}
+                  draftValue={drafts[item.id ?? ""] ?? ""}
                   uploading={uploadingId === item.id}
-                  error={fieldErrors[item.id]}
+                  error={fieldErrors[item.id ?? ""]}
                   text={text}
                   onValueChange={handleValueChange}
                   onImageSelect={handleImageUpload}

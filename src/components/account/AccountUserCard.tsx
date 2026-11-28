@@ -29,7 +29,7 @@ export const AccountUserCard = memo(function AccountUserCard({ user, border }: A
       >
         <Avatar
           url={user.avatar}
-          frameUrl={user.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+          frameUrl={user.equipped_decorations?.AVATAR_FRAME?.image_url}
           className="mt-1 size-12 shrink-0"
           alt={displayName}
         />
@@ -38,7 +38,7 @@ export const AccountUserCard = memo(function AccountUserCard({ user, border }: A
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h2 className={cn("truncate font-semibold text-foreground", user.isMember )}>
+                <h2 className={cn("truncate font-semibold text-foreground", user.is_member )}>
                   {displayName}
                 </h2>
                 <span className="truncate text-xs text-muted-foreground">

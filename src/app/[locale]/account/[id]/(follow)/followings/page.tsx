@@ -37,7 +37,7 @@ export default async function AccountFollowingsPage({
     },
   });
 
-  const users = ((response.data?.data?.data as UserList | undefined) || []);
+  const users = ((response.data?.data?.list as UserList | undefined) || []);
   const total = response.data?.data?.meta?.total || 0;
 
   return (

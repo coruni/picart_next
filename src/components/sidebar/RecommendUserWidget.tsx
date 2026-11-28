@@ -20,7 +20,7 @@ const getUserSlogan = (
   user: UserList[number],
   t: (key: string) => string,
 ): string => {
-  const articleCount = user.articleCount || 0;
+  const articleCount = user.article_count || 0;
   const followerCount = (user as any).followerCount || 0;
 
   // 高文章数 + 高粉丝数
@@ -58,7 +58,7 @@ export const RecommendUserWidget = async () => {
         limit: 3,
       },
     });
-    users = data?.data?.data || [];
+    users = data?.data?.list || [];
   } catch (error) {
     console.error("Failed to fetch users:", error);
     return (
@@ -74,7 +74,7 @@ export const RecommendUserWidget = async () => {
   }
 
   const userCard = (user: UserList[number]) => {
-    const isFollowed = Boolean(user.isFollowed);
+    const isFollowed = Boolean(user.is_followed);
 
     return (
       <GuardedLink
@@ -88,7 +88,7 @@ export const RecommendUserWidget = async () => {
             <span
               className={cn(
                 "font-bold text-base leading-5 text-foreground/90 hover:text-primary",
-                user?.isMember ,
+                user?.is_member ,
               )}
             >
               {user?.nickname || user?.username}
@@ -96,9 +96,9 @@ export const RecommendUserWidget = async () => {
             {user?.certification && (
               <CertificationBadge certification={user.certification} />
             )}
-            {user?.equippedDecorations?.ACHIEVEMENT_BADGE && (
+            {user?.equipped_decorations?.ACHIEVEMENT_BADGE && (
               <AchievementBadge
-                achievement={user.equippedDecorations.ACHIEVEMENT_BADGE}
+                achievement={user.equipped_decorations?.ACHIEVEMENT_BADGE}
               />
             )}
           </div>
@@ -115,7 +115,7 @@ export const RecommendUserWidget = async () => {
               key={article.id}
             >
               <ImageWithFallback
-                src={article.cover || article.images || ""}
+                src={article.cover || (article.images?.[0] ?? "")}
                 fill
                 sizes="96px"
                 className="object-cover rounded-lg"

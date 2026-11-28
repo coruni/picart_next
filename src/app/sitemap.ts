@@ -1,4 +1,4 @@
-import {
+﻿import {
   articleControllerGetPublishedArticleIds,
   categoryControllerFindAll,
   tagControllerFindAll,
@@ -22,9 +22,8 @@ type SitemapItem = {
 
 type PagedApiResponse<T> = {
   data?: {
-    data?: {
-      data?: T[];
-    };
+    list?: T[];
+    meta?: { total?: number };
   };
 };
 
@@ -39,7 +38,7 @@ async function collectPagedItems<T>(
 
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const response = (await fetchPage(page, PAGE_SIZE)) as PagedApiResponse<T>;
-    const pageItems = response.data?.data?.data ?? [];
+    const pageItems = response.data?.list ?? [];
 
     if (!Array.isArray(pageItems) || pageItems.length === 0) {
       break;
@@ -70,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     articleControllerGetPublishedArticleIds({
       next: { revalidate: 3600 },
-    }).then((response) => response.data?.data ?? []),
+    }).then((response) => (response.data?.data ?? []).map((id) => ({ id }))),
     collectPagedItems<SitemapItem>((page, limit) =>
       userControllerFindAll({ query: { page, limit } }),
     ),
@@ -121,7 +120,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     addPath(`/article/${article.id}`, {
       changeFrequency: "weekly",
       priority: 0.9,
-      lastModified: article.updatedAt,
     });
   });
 

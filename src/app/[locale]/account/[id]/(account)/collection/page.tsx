@@ -1,4 +1,4 @@
-import { CollectionListClient } from "@/components/account";
+﻿import { CollectionListClient } from "@/components/account";
 import { serverApi } from "@/lib/server-api";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -23,14 +23,14 @@ export default async function AccountCollectionPage({
     query: {
       page: 1,
       limit: 10,
-      userId: Number(id),
+      user_id: String(id),
     },
   });
 
   return (
     <div className=" px-2">
       <CollectionListClient
-        initCollections={response.data?.data?.data || []}
+        initCollections={response.data?.data?.list || []}
         initPage={2}
         initTotal={response.data?.data?.meta?.total || 0}
         userId={Number(id)}

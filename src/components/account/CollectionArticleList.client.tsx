@@ -1,23 +1,23 @@
 "use client";
 
-import { collectionControllerGetCollectionItems } from "@/api";
+import { collectionControllerFindItems } from "@/api";
 import { ArticleCard } from "@/components/article";
 import { InfiniteScrollStatus } from "@/components/shared";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
-import type { CollectionControllerGetCollectionItemsResponse } from "@/api";
+import type { CollectionControllerFindItemsResponse } from "@/api";
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 type CollectionItem = NonNullable<
-  CollectionControllerGetCollectionItemsResponse["data"]["data"]
+  NonNullable<CollectionControllerFindItemsResponse["data"]>["list"]
 >[number];
 
 type CollectionArticleListClientProps = {
   initItems: CollectionItem[];
   initPage: number;
   initTotal: number;
-  collectionId: number;
+  collectionId: string;
   pageSize?: number;
 };
 
@@ -55,8 +55,8 @@ export function CollectionArticleListClient({
     setError(null);
 
     try {
-      const response = await collectionControllerGetCollectionItems({
-        path: { id: collectionId },
+      const response = await collectionControllerFindItems({
+        path: { id: String(collectionId) },
         query: {
           page,
           limit: pageSize,
@@ -64,7 +64,7 @@ export function CollectionArticleListClient({
       });
 
       const newItems =
-        (response.data?.data?.data as CollectionItem[] | undefined) || [];
+        (response.data?.data?.list as CollectionItem[] | undefined) || [];
 
       if (newItems.length === 0) {
         setHasMore(false);

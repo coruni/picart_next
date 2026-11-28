@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { commentControllerFindAllComments, commentControllerRemove, commentControllerUpdate } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
@@ -53,7 +53,7 @@ export function DashboardCommentsPage() {
                 dangerouslySetInnerHTML={{ __html: contentHtml }}
               />
               <div className="mt-1 text-xs text-muted-foreground">
-                {formatDashboardDate(item.createdAt)}
+                {formatDashboardDate(item.created_at)}
               </div>
             </div>
           );
@@ -96,7 +96,7 @@ export function DashboardCommentsPage() {
             </div>
             <div className="text-muted-foreground">
               {copy.columns.replies}:{" "}
-              {formatDashboardCount(item.replyCount || 0, locale)}
+              {formatDashboardCount(item.reply_count || 0, locale)}
             </div>
           </div>
         ),
@@ -185,12 +185,12 @@ export function DashboardCommentsPage() {
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => (item.id ?? 0)}
         emptyText={copy.empty.comments}
         className="h-full"
       />

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ArticleCard } from "@/components/article";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
@@ -242,8 +242,8 @@ export const ArticleListClient = ({
         },
       });
 
-      if (response.data?.data?.data) {
-        const newArticles = response.data.data.data;
+      if (response.data?.data?.list) {
+        const newArticles = response.data.data.list;
 
         if (newArticles.length === 0) {
           setHasMore(false);

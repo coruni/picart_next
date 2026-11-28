@@ -1,4 +1,4 @@
-import { serverApi } from "@/lib/server-api";
+﻿import { serverApi } from "@/lib/server-api";
 import { ActivityList } from "@/components/home/ActivityList.client";
 
 export default async function ActivityPage() {
@@ -10,9 +10,9 @@ export default async function ActivityPage() {
     },
     cache: "no-store",
     next: { revalidate: 0 },
-  }).catch(() => ({ data: { data: { data: [], meta: { total: 0 } } } }));
+  }).catch(() => ({ data: { data: { list: [], meta: { total: 0 } } } }));
 
-  const activities = initialData?.data?.data?.data || [];
+  const activities = initialData?.data?.data?.list || [];
   const total = initialData?.data?.data?.meta?.total || 0;
 
   return (

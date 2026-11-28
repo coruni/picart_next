@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { articleControllerSearch } from "@/api";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
@@ -128,12 +128,12 @@ export function SearchArticleListClient({
           ...(normalizedCategoryId && {
             categoryId: Number(normalizedCategoryId),
           }),
-          sortBy: sort,
+          sort_by: sort,
         },
       });
 
       return {
-        articles: response.data?.data?.data || [],
+        articles: response.data?.data?.list || [],
         total: response.data?.data?.meta?.total || 0,
       };
     },

@@ -13,9 +13,9 @@ import type { KeyboardEvent, MouseEvent } from "react";
  */
 type AchievementBadgeProps = {
   achievement?: {
-    id?: number;
+    id?: string;
     name?: string;
-    imageUrl?: string;
+    image_url?: string;
   } | null;
   className?: string;
 };
@@ -24,7 +24,7 @@ export const AchievementBadge = ({
   achievement,
   className,
 }: AchievementBadgeProps) => {
-  if (!achievement?.imageUrl) return null;
+  if (!achievement?.image_url) return null;
 
   const stop = (e: MouseEvent | KeyboardEvent) => {
     e.preventDefault();
@@ -62,7 +62,7 @@ export const AchievementBadge = ({
       tabIndex={0}
     >
       <ImageWithFallback
-        src={achievement.imageUrl}
+        src={achievement.image_url}
         alt={achievement.name || "achievement badge"}
         title={achievement.name}
         width={16}

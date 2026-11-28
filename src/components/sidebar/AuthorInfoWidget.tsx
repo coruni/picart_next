@@ -33,7 +33,7 @@ export const AuthorInfoWidget = async ({ author }: AuthorInfoWidgetProps) => {
           </span>
         </div>
         <FollowButtonWithStatus author={author!} forceShow>
-          {author?.isFollowed ? (
+          {author?.is_followed ? (
             <>
               <Check size={16} strokeWidth={3} />
             </>

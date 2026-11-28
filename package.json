@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "openapi": "openapi-ts",
+    "openapi": "node scripts/patch-openapi.mjs && openapi-ts",
     "prepare": "husky"
   },
   "lint-staged": {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { TagList } from "@/types";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -154,8 +154,8 @@ export const TagListClient = ({
                 },
             });
 
-            if (response.data?.data?.data) {
-                const newTags = response.data.data.data;
+            if (response.data?.data?.list) {
+                const newTags = response.data.data.list;
 
                 if (newTags.length === 0) {
                     setHasMore(false);

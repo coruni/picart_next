@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   articleControllerCreate,
@@ -154,12 +154,12 @@ export default function CreateImagePage() {
   const { config: uploadConfig } = useUploadConfig();
   const sharedCategories = useCategories();
   const currentUser = useUserStore((state) => state.user);
-  const canRequirePayment = currentUser?.isMember === true;
+  const canRequirePayment = currentUser?.is_member === true;
 
   // 使用 SSR 获取的配置初始化 maxImages，避免默认值跳动
   const maxImages = useMemo(() => {
-    if (uploadConfig?.limits?.maxFileCount) {
-      return parseInt(uploadConfig.limits.maxFileCount, 10);
+    if (uploadConfig?.limits?.max_file_count) {
+      return parseInt(String(uploadConfig.limits.max_file_count), 10);
     }
     return 9; // 默认值
   }, [uploadConfig]);
@@ -268,7 +268,7 @@ export default function CreateImagePage() {
             path: { id: articleId },
             body: body as Parameters<typeof articleControllerUpdate>[0]["body"],
           });
-          newArticleId = String(response.data?.data?.data?.id ?? articleId);
+          newArticleId = String(response.data?.data?.id ?? articleId);
         } else {
           response = await articleControllerCreate({ body });
           newArticleId = (response as any)?.data?.data?.id;
@@ -339,18 +339,18 @@ export default function CreateImagePage() {
           setFieldValues({
             title: article.title || "",
             content: article.content || "",
-            categoryId: String(article.category.id || ""),
+            categoryId: String(article.category?.id || ""),
             tagIds: article.tags?.map((tag) => String(tag.id)) || [],
             tagNames: [],
             images: imageList,
-            requireLogin: article.requireLogin || false,
-            requireFollow: article.requireFollow || false,
-            requirePayment: article.requirePayment || false,
-            requireMembership: article.requireMembership || false,
-            listRequireLogin: article.listRequireLogin || false,
+            requireLogin: article.require_login || false,
+            requireFollow: article.require_follow || false,
+            requirePayment: article.require_payment || false,
+            requireMembership: article.require_membership || false,
+            listRequireLogin: article.list_require_login || false,
             downloads:
               (article.downloads as CreateImageFormData["downloads"]) || [],
-            viewPrice: Number(article.viewPrice) || 0,
+            viewPrice: Number(article.view_price) || 0,
             sort: article.sort || 0,
             type: "image",
           });
@@ -366,22 +366,22 @@ export default function CreateImagePage() {
           );
 
           setInitialTagOptions(
-            article.tags?.map((tag) => ({
+            (article.tags ?? []).map((tag) => ({
               value: String(tag.id),
-              label: tag.name,
+              label: tag.name ?? "",
             })) || [],
           );
 
           const category = article.category;
-          const parentIdNum = category.parentId;
-          const categoryIdStr = String(category.id);
+          const parentIdNum = category?.parentId;
+          const categoryIdStr = String(category?.id);
 
           if (parentIdNum && parentIdNum !== 0) {
             const parentOption: CategoryOption = {
               value: String(parentIdNum),
-              label: category.parent?.name || "",
-              ...(category.parent?.avatar
-                ? { avatar: category.parent.avatar }
+              label: category?.parent?.name || "",
+              ...(category?.parent?.avatar
+                ? { avatar: category?.parent.avatar }
                 : {}),
             };
 
@@ -396,8 +396,8 @@ export default function CreateImagePage() {
 
             const childOption: CategoryOption = {
               value: categoryIdStr,
-              label: category.name,
-              ...(category.avatar ? { avatar: category.avatar } : {}),
+              label: (category?.name ?? ""),
+              ...(category?.avatar ? { avatar: category?.avatar } : {}),
             };
 
             const existingChildren =
@@ -415,8 +415,8 @@ export default function CreateImagePage() {
           } else {
             const parentOption: CategoryOption = {
               value: categoryIdStr,
-              label: category.name,
-              ...(category.avatar ? { avatar: category.avatar } : {}),
+              label: (category?.name ?? ""),
+              ...(category?.avatar ? { avatar: category?.avatar } : {}),
             };
 
             setParentCategories((prev) => {
@@ -464,7 +464,7 @@ export default function CreateImagePage() {
     categoryControllerFindAll()
       .then((response) => {
         if (cancelled) return;
-        applyOptions(response.data?.data?.data ?? []);
+        applyOptions(response.data?.data?.list ?? []);
       })
       .catch((error) => {
         console.error("Failed to fetch categories:", error);
@@ -555,12 +555,12 @@ export default function CreateImagePage() {
           return;
         }
 
-        if (response.data?.data?.data) {
-          const parents = response.data.data.data
-            .filter((cat) => !cat.parentId || cat.parentId === 0)
+        if (response.data?.data?.list) {
+          const parents = response.data.data.list
+            .filter((cat) => !cat.parent_id || cat.parent_id === "0")
             .map((cat) => ({
               value: String(cat.id),
-              label: cat.name,
+              label: cat.name ?? "",
               ...(cat.avatar ? { avatar: cat.avatar } : {}),
             }));
           setParentCategories(parents);
@@ -624,7 +624,7 @@ export default function CreateImagePage() {
         const currentSelectedId = values.categoryId;
 
         const response = await categoryControllerFindAll({
-          query: { name: query, parentId },
+          query: { name: query, parent_id: parentId },
           signal: abortController.signal,
         });
 
@@ -635,12 +635,12 @@ export default function CreateImagePage() {
           return;
         }
 
-        if (response.data?.data?.data) {
-          const results = response.data.data.data
-            .filter((cat) => cat.parentId === parentId)
+        if (response.data?.data?.list) {
+          const results = response.data.data.list
+            .filter((cat) => cat.parent_id === String(parentId))
             .map((cat) => ({
               value: String(cat.id),
-              label: cat.name,
+              label: cat.name ?? "",
               ...(cat.avatar ? { avatar: cat.avatar } : {}),
             }));
 

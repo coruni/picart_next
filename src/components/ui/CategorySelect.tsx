@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { categoryControllerFindAll } from "@/api";
 import { InfiniteScrollStatus } from "@/components/shared";
@@ -110,17 +110,17 @@ export const CategorySelect = ({
           return;
         }
 
-        const rawCategories = response.data?.data?.data;
+        const rawCategories = response.data?.data?.list;
         const categories = Array.isArray(rawCategories) ? rawCategories : [];
         const mappedOptions = categories
           .filter((category) =>
             numericParentId
-              ? category.parentId === numericParentId
-              : !category.parentId || category.parentId === 0,
+              ? category.parent_id === String(numericParentId)
+              : !category.parent_id || category.parent_id === "0",
           )
           .map((category) => ({
             value: String(category.id),
-            label: category.name,
+            label: category.name ?? "",
             ...(category.avatar ? { avatar: category.avatar } : {}),
           }));
 

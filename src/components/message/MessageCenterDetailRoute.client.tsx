@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   messageControllerBlockPrivateUser,
@@ -8,6 +8,7 @@ import {
   uploadControllerUploadFile,
   userControllerFindOne,
 } from "@/api";
+import type { DtoPrivateMessageDto } from "@/api/types.gen";
 import type {
   ComposerImageItem,
   MessageCenterCopy,
@@ -44,20 +45,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-type PrivateHistorySourceItem = {
-  id?: number;
-  senderId?: number | null;
-  receiverId?: number | null;
-  messageKind?: string;
-  content?: string;
-  payload?: PrivateMessagePayload;
-  createdAt?: string;
-  isRead?: boolean;
-  recalledAt?: string;
-  recallReason?: string;
-  isRecalled?: boolean;
-};
-
 function buildPrivateHistoryCursor(items: PrivateHistoryItem[]): string | null {
   const oldestItem = items[0];
 
@@ -93,29 +80,31 @@ function resolvePrivateHistoryCursor(
 }
 
 function normalizePrivateHistoryItem(
-  item: PrivateHistorySourceItem,
+  item: DtoPrivateMessageDto,
 ): PrivateHistoryItem | null {
-  if (!item.id) {
+  const id = Number(item.id ?? 0);
+  if (!id) {
     return null;
   }
 
-  const imageUrl = resolveMessageImageUrl(item.payload);
-  if (!item.content && !imageUrl && !item.isRecalled) {
+  const payload = item.payload as PrivateMessagePayload | undefined;
+  const imageUrl = resolveMessageImageUrl(payload);
+  if (!item.content && !imageUrl && !item.is_recalled) {
     return null;
   }
 
   return {
-    id: item.id,
-    senderId: item.senderId ?? undefined,
-    receiverId: item.receiverId ?? undefined,
+    id,
+    senderId: Number(item.sender_id ?? 0) || undefined,
+    receiverId: Number(item.receiver_id ?? 0) || undefined,
     content: item.content,
-    messageKind: item.messageKind,
-    payload: item.payload,
-    createdAt: item.createdAt,
-    isRead: item.isRead,
-    recalledAt: item.recalledAt,
-    recallReason: item.recallReason,
-    isRecalled: item.isRecalled,
+    messageKind: item.message_kind,
+    payload,
+    createdAt: item.created_at,
+    isRead: item.is_read,
+    recalledAt: item.recalled_at,
+    recallReason: item.recall_reason,
+    isRecalled: item.is_recalled,
   };
 }
 
@@ -258,8 +247,8 @@ export function MessageCenterDetailRouteClient() {
       type: "private",
       title: pendingPrivateTarget.title,
       content: "",
-      createdAt: "",
-      isRead: true,
+      created_at: "",
+      is_read: true,
       href: buildMessageHrefFromItem(
         {
           id: -pendingPrivateTarget.counterpartId,
@@ -389,7 +378,7 @@ export function MessageCenterDetailRouteClient() {
       setDetailLoading(true);
       try {
         const restResponse = await messageControllerGetPrivateConversation({
-          path: { userId: String(selectedPrivateCounterpartId) },
+          path: { user_id: String(selectedPrivateCounterpartId) },
           query: { limit: 50 },
         });
         const nextHistorySource = restResponse?.data?.data?.data || [];
@@ -409,9 +398,9 @@ export function MessageCenterDetailRouteClient() {
         }
 
         setPrivateHistory(nextHistory);
-        setHasMorePrivateHistory(Boolean(nextMeta?.hasMore));
+        setHasMorePrivateHistory(Boolean(nextMeta?.has_more));
         setPrivateHistoryCursor(
-          resolvePrivateHistoryCursor(nextMeta?.nextCursor, nextHistory),
+          resolvePrivateHistoryCursor(nextMeta?.next_cursor, nextHistory),
         );
 
         const unreadIds = nextHistory
@@ -655,7 +644,7 @@ export function MessageCenterDetailRouteClient() {
 
     try {
       const restResponse = await messageControllerGetPrivateConversation({
-        path: { userId: String(selectedPrivateCounterpartId) },
+        path: { user_id: String(selectedPrivateCounterpartId) },
         query: {
           cursor: privateHistoryCursor,
           limit: 50,
@@ -696,11 +685,11 @@ export function MessageCenterDetailRouteClient() {
       }
 
       setHasMorePrivateHistory(
-        olderHistory.length > 0 && Boolean(olderMeta?.hasMore),
+        olderHistory.length > 0 && Boolean(olderMeta?.has_more),
       );
       setPrivateHistoryCursor(
         olderHistory.length > 0
-          ? resolvePrivateHistoryCursor(olderMeta?.nextCursor, mergedHistory)
+          ? resolvePrivateHistoryCursor(olderMeta?.next_cursor, mergedHistory)
           : null,
       );
     } catch (error) {
@@ -952,7 +941,7 @@ export function MessageCenterDetailRouteClient() {
           type: "USER",
           category: payload.category,
           reason: payload.reason,
-          reportedUserId: Number(selectedPrivateCounterpartId),
+          reported_user_id: String(selectedPrivateCounterpartId),
         },
       });
     } catch (error) {
@@ -984,7 +973,7 @@ export function MessageCenterDetailRouteClient() {
     setBlockSubmitting(true);
     try {
       await messageControllerBlockPrivateUser({
-        path: { userId: String(selectedPrivateCounterpartId) },
+        path: { user_id: String(selectedPrivateCounterpartId) },
       });
 
       useMessageNotificationStore.setState((state) => {

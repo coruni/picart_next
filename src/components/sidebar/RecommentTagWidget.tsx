@@ -1,4 +1,4 @@
-import { tagControllerFindAll } from "@/api";
+﻿import { tagControllerFindAll } from "@/api";
 import { Link } from "@/i18n/routing";
 import { formatCompactNumber } from "@/lib";
 import { CACHE_TAGS } from "@/lib/cache-tags";
@@ -14,7 +14,7 @@ async function fetchRecommendTags() {
       limit: 4,
     },
   });
-  return response.data?.data?.data || [];
+  return response.data?.data?.list || [];
 }
 
 const getCachedRecommendTags = unstable_cache(
@@ -75,12 +75,12 @@ export const RecommendTagWidget = async () => {
           </div>
           <div className="mt-1 text-secondary text-xs">
             <span>
-              {formatCompactNumber(tag.articleCount, {
+              {formatCompactNumber(tag.article_count, {
                 locale,
                 labels: compactNumberLabels,
               })}{" "}
               {t("posts")} /{" "}
-              {formatCompactNumber(tag.followCount, {
+              {formatCompactNumber(tag.follow_count, {
                 locale,
                 labels: compactNumberLabels,
               })}{" "}

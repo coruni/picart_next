@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   messageControllerGetBlockedUsers,
@@ -44,7 +44,7 @@ export function BlockedUsersClient() {
     try {
       const response = await messageControllerGetBlockedUsers();
       // API 返回的是用户ID数组，需要额外获取用户信息
-      const userIds = response?.data?.data?.data || [];
+      const userIds = response?.data?.data || [];
       // 这里简化处理，实际应该根据 userIds 获取用户信息
       // 目前先显示空列表，等待后端提供完整的用户信息接口
       setBlockedUsers([]);
@@ -71,7 +71,7 @@ export function BlockedUsersClient() {
     setUnblockSubmitting(true);
     try {
       await messageControllerUnblockPrivateUser({
-        path: { userId: String(selectedUser.userId) },
+        path: { user_id: String(selectedUser.userId) },
       });
       setUnblockDialogOpen(false);
       setSelectedUser(null);

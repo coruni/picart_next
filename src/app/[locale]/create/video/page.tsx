@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   articleControllerCreate,
@@ -230,7 +230,7 @@ export default function CreateVideoPage() {
   const tVideo = useTranslations("createVideo");
   const tTag = useTranslations("tagSelect");
   const currentUser = useUserStore((state) => state.user);
-  const canRequirePayment = currentUser?.isMember === true;
+  const canRequirePayment = currentUser?.is_member === true;
 
   const [articleLoading, setArticleLoading] = useState(false);
   const [videoUploading, setVideoUploading] = useState(false);
@@ -270,7 +270,7 @@ export default function CreateVideoPage() {
 
   const sharedCategories = useCategories();
   const { config: uploadConfig } = useUploadConfig();
-  const videoSizeBytes = uploadConfig?.limits.maxSize.video.bytes;
+  const videoSizeBytes = uploadConfig?.limits?.max_size?.video?.bytes;
   const maxVideoSize = videoSizeBytes
     ? `${Math.round(videoSizeBytes / (1024 * 1024))}MB`
     : "100MB";
@@ -354,7 +354,7 @@ export default function CreateVideoPage() {
             path: { id: articleId },
             body: body as Parameters<typeof articleControllerUpdate>[0]["body"],
           });
-          newArticleId = String(response?.data?.data?.data?.id ?? articleId);
+          newArticleId = String(response?.data?.data?.id ?? articleId);
         } else {
           response = await articleControllerCreate({ body });
           newArticleId = (response as any)?.data?.data?.id;
@@ -412,19 +412,19 @@ export default function CreateVideoPage() {
           setFieldValues({
             title: article.title || "",
             content: article.content || "",
-            categoryId: String(article.category.id || ""),
+            categoryId: String(article.category?.id || ""),
             tagIds: article.tags?.map((tag) => String(tag.id)) || [],
             tagNames: [],
             cover: article.cover || "",
             videoUrl,
-            requireLogin: article.requireLogin || false,
-            requireFollow: article.requireFollow || false,
-            requirePayment: article.requirePayment || false,
-            requireMembership: article.requireMembership || false,
-            listRequireLogin: article.listRequireLogin || false,
+            requireLogin: article.require_login || false,
+            requireFollow: article.require_follow || false,
+            requirePayment: article.require_payment || false,
+            requireMembership: article.require_membership || false,
+            listRequireLogin: article.list_require_login || false,
             downloads:
               (article.downloads as CreateVideoFormData["downloads"]) || [],
-            viewPrice: Number(article.viewPrice) || 0,
+            viewPrice: Number(article.view_price) || 0,
             sort: article.sort || 0,
             type: "video",
           });
@@ -440,23 +440,23 @@ export default function CreateVideoPage() {
           }
 
           setInitialTagOptions(
-            article.tags?.map((tag) => ({
+            (article.tags ?? []).map((tag) => ({
               value: String(tag.id),
-              label: tag.name,
+              label: tag.name ?? "",
             })) || [],
           );
 
           // Handle article category
           const category = article.category;
-          const parentIdNum = category.parentId;
-          const categoryIdStr = String(category.id);
+          const parentIdNum = category?.parentId;
+          const categoryIdStr = String(category?.id);
 
           if (parentIdNum && parentIdNum !== 0) {
             const parentOption: CategoryOption = {
               value: String(parentIdNum),
-              label: category.parent?.name || "",
-              ...(category.parent?.avatar
-                ? { avatar: category.parent.avatar }
+              label: category?.parent?.name || "",
+              ...(category?.parent?.avatar
+                ? { avatar: category?.parent.avatar }
                 : {}),
             };
 
@@ -471,8 +471,8 @@ export default function CreateVideoPage() {
 
             const childOption: CategoryOption = {
               value: categoryIdStr,
-              label: category.name,
-              ...(category.avatar ? { avatar: category.avatar } : {}),
+              label: (category?.name ?? ""),
+              ...(category?.avatar ? { avatar: category?.avatar } : {}),
             };
 
             const existingChildren =
@@ -490,8 +490,8 @@ export default function CreateVideoPage() {
           } else {
             const parentOption: CategoryOption = {
               value: categoryIdStr,
-              label: category.name,
-              ...(category.avatar ? { avatar: category.avatar } : {}),
+              label: (category?.name ?? ""),
+              ...(category?.avatar ? { avatar: category?.avatar } : {}),
             };
 
             setParentCategories((prev) => {
@@ -539,7 +539,7 @@ export default function CreateVideoPage() {
     categoryControllerFindAll()
       .then((response) => {
         if (cancelled) return;
-        applyOptions(response.data?.data?.data ?? []);
+        applyOptions(response.data?.data?.list ?? []);
       })
       .catch((error) => {
         console.error("Failed to fetch categories:", error);

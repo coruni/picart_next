@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  userCertificationControllerAudit,
-  userCertificationControllerFindApplications,
-  userCertificationControllerRevoke,
+  userControllerAudit,
+  userControllerFindApplications,
+  userControllerRevoke,
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
@@ -30,7 +30,7 @@ import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import { useDashboardGuard } from "./useDashboardGuard";
 import { formatDashboardDate } from "./utils";
 
-/** 认证申请（来自 userCertificationControllerFindApplications） */
+/** 认证申请（来自 userControllerFindApplications） */
 type CertificationApplication = {
   id?: number;
   userId?: number;
@@ -103,8 +103,8 @@ export function DashboardCertificationsPage() {
 
     setAuditSubmitting(true);
     try {
-      await userCertificationControllerAudit({
-        path: { id: auditItem.id },
+      await userControllerAudit({
+        path: { id: String(auditItem.id) },
         body: {
           status,
           reason: status === "REJECTED" ? rejectReason.trim() : undefined,
@@ -136,8 +136,8 @@ export function DashboardCertificationsPage() {
 
     setRevokeLoading(true);
     try {
-      await userCertificationControllerRevoke({
-        path: { id: revokeItem.id },
+      await userControllerRevoke({
+        path: { id: String(revokeItem.id) },
       });
       setRevokeItem(null);
       setRefreshKey((current) => current + 1);
@@ -363,7 +363,7 @@ export function DashboardCertificationsPage() {
           ),
         }}
         request={async ({ current, pageSize, status, type }) => {
-          const response = await userCertificationControllerFindApplications({
+          const response = await userControllerFindApplications({
             query: {
               page: current,
               limit: pageSize,
@@ -373,9 +373,21 @@ export function DashboardCertificationsPage() {
           });
           const result = response?.data?.data;
           return {
-            data: result?.items || [],
-            total: result?.total || 0,
-            totalPages: Math.max(1, Math.ceil((result?.total || 0) / pageSize)),
+            data: (result?.list || []).map((item) => ({
+              id: item.id ? Number(item.id) : undefined,
+              userId: item.user_id ? Number(item.user_id) : undefined,
+              type: item.type,
+              status: item.status,
+              realName: item.real_name,
+              organizationName: item.organization_name,
+              description: item.description,
+              slogan: item.slogan,
+              reviewReason: item.review_reason,
+              reviewedAt: item.reviewed_at,
+              createdAt: item.created_at,
+            })),
+            total: result?.meta?.total || 0,
+            totalPages: Math.max(1, Math.ceil((result?.meta?.total || 0) / pageSize)),
           };
         }}
         getRowKey={(item) =>

@@ -29,9 +29,9 @@ type SidebarProps = {
   author?: ArticleDetail["author"] | UserProfile;
   showSiteContact?: boolean;
   showCollectionList?: boolean;
-  collectionId?: number;
+  collectionId?: string;
   collectionName?: string;
-  currentArticleId?: number;
+  currentArticleId?: string;
   tabSticky?: boolean;
 };
 
@@ -62,7 +62,7 @@ export async function Sidebar({
     showUserAchievements && currentUser
       ? (
           await serverApi.decorationControllerGetUserDecorations({
-            path: { userId: String(currentUser.id) },
+            path: { user_id: String(currentUser.id) },
             query: {
               type: "ACHIEVEMENT_BADGE",
               page: 1,
@@ -70,15 +70,15 @@ export async function Sidebar({
             },
           })
         )?.data?.data || {
-          data: [],
+          list: [],
           meta: {
             total: 0,
             page: 0,
             limit: 0,
-            totalPages: 0,
+            total_pages: 0,
           },
         }
-      : { data: [], meta: { total: 0, page: 0, limit: 0, totalPages: 0 } };
+      : { list: [], meta: { total: 0, page: 0, limit: 0, total_pages: 0 } };
 
   const shouldShowBanner = showBanner;
 
@@ -109,7 +109,7 @@ export async function Sidebar({
 
         {showCollectionList && collectionId && author && (
           <CollectionListWidget
-            userId={author.id}
+            userId={(author.id ?? "")}
             collectionId={collectionId}
             collectionName={collectionName}
             currentArticleId={currentArticleId}
@@ -119,8 +119,8 @@ export async function Sidebar({
         {sidebarItems}
         {showUserAchievements && (
           <UserAchievementWidget
-            achievements={fetchedAchievements.data}
-            total={fetchedAchievements.meta.total}
+            achievements={fetchedAchievements.list}
+            total={fetchedAchievements.meta?.total}
           />
         )}
       </div>

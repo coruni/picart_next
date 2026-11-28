@@ -228,7 +228,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           >
             <Avatar
               url={user?.avatar}
-              frameUrl={user?.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+              frameUrl={user?.equipped_decorations?.AVATAR_FRAME?.image_url}
               className="size-8 shrink-0"
               alt={user?.nickname || user?.username || "User"}
             />
@@ -284,7 +284,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
               <div className="flex items-center gap-3 rounded-lg p-2">
                 <Avatar
                   url={user?.avatar}
-                  frameUrl={user?.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+                  frameUrl={user?.equipped_decorations?.AVATAR_FRAME?.image_url}
                   className="size-8"
                   alt={user?.nickname || user?.username || "User"}
                 />

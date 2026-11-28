@@ -32,7 +32,7 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
     String(user.id) === String(author.id);
 
   // 会员状态
-  const membershipStatus = author?.membershipStatus;
+  const membershipStatus = author?.membership_status;
   const isVip = membershipStatus === "ACTIVE";
   const siteConfig = useAppStore((state) => state.siteConfig);
   // 自定义订阅列表
@@ -83,7 +83,7 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
         body: { plan: currentPlan }
       });
 
-      const orderId = orderRes.data?.data?.data.id;
+      const orderId = orderRes.data?.data?.id;
       if (!orderId) {
         showToast(t("rechargeFailed"));
         return;
@@ -103,15 +103,15 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
       const paymentRes = await paymentControllerCreatePayment({
         throwOnError: true,
         body: {
-          orderId,
-          paymentMethod,
+          order_id: orderId,
+          payment_method: paymentMethod,
           type,
-          returnUrl: window.location.href
+          return_url: window.location.href
         }
       });
 
-      if (paymentRes.data?.data?.data?.paymentUrl) {
-        window.location.href = paymentRes.data.data.data.paymentUrl;
+      if (paymentRes.data?.data?.payment_url) {
+        window.location.href = paymentRes.data.data.payment_url;
       } else {
         showToast(t("rechargeFailed"));
       }
@@ -182,7 +182,7 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
                   <span className="text-xs">
                     ￥
                   </span>
-                  {item.value}
+                  {String(item.value ?? "")}
                 </span>
               </div>
             ))}

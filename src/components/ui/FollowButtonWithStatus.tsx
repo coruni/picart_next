@@ -35,7 +35,7 @@ export const FollowButtonWithStatus = ({
 }: FollowButtonWithStatusProps) => {
   const t = useTranslations("followButton");
   const user = useUserStore((state) => state.user);
-  const initialIsFollowed = Boolean(author?.isFollowed);
+  const initialIsFollowed = Boolean(author?.is_followed);
   const [isFollowed, setIsFollowed] = useState(initialIsFollowed);
   const [isLoading, setIsLoading] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);

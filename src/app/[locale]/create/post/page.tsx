@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   articleControllerCreate,
@@ -91,7 +91,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
   const sharedCategories = useCategories();
   const coverEditorRef = useRef<AvatarEditor>(null);
   const currentUser = useUserStore((state) => state.user);
-  const canRequirePayment = currentUser?.isMember === true;
+  const canRequirePayment = currentUser?.is_member === true;
   const editorRef = useRef<Quill | null>(null);
   const latestContentRef = useRef("");
 
@@ -207,7 +207,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
             path: { id: articleId },
             body,
           });
-          newArticleId = String(response?.data?.data?.data?.id ?? articleId);
+          newArticleId = String(response?.data?.data?.id ?? articleId);
         } else {
           const response = await articleControllerCreate({ body });
           newArticleId = (response as { data?: { data?: { id?: string } } })
@@ -282,36 +282,36 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
             content: (latestContentRef.current = sanitizeRichTextHtml(
               article.content || "",
             )),
-            categoryId: String(article.category.id || ""),
+            categoryId: String(article.category?.id || ""),
             tagIds: article.tags?.map((tag) => String(tag.id)) || [],
             tagNames: [],
-            requireLogin: article.requireLogin || false,
-            requireFollow: article.requireFollow || false,
-            requirePayment: article.requirePayment || false,
-            requireMembership: article.requireMembership || false,
-            listRequireLogin: article.listRequireLogin || false,
+            requireLogin: article.require_login || false,
+            requireFollow: article.require_follow || false,
+            requirePayment: article.require_payment || false,
+            requireMembership: article.require_membership || false,
+            listRequireLogin: article.list_require_login || false,
             downloads: (article.downloads as CreatePostFormData["downloads"]) || [],
-            viewPrice: Number(article.viewPrice) || 0,
+            viewPrice: Number(article.view_price) || 0,
             sort: article.sort || 0,
             type: (article.type as "mixed" | "image") || "mixed",
           });
           setInitialTagOptions(
-            article.tags?.map((tag) => ({
+            (article.tags ?? []).map((tag) => ({
               value: String(tag.id),
-              label: tag.name,
+              label: tag.name ?? "",
             })) || [],
           );
 
           const category = article.category;
-          const parentIdNum = category.parentId;
-          const categoryIdStr = String(category.id);
+          const parentIdNum = category?.parentId;
+          const categoryIdStr = String(category?.id);
 
           if (parentIdNum && parentIdNum !== 0) {
             const parentOption: CategoryOption = {
               value: String(parentIdNum),
-              label: category.parent?.name || "",
-              ...(category.parent?.avatar
-                ? { avatar: category.parent.avatar }
+              label: category?.parent?.name || "",
+              ...(category?.parent?.avatar
+                ? { avatar: category?.parent.avatar }
                 : {}),
             };
 
@@ -325,8 +325,8 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
 
             const childOption: CategoryOption = {
               value: categoryIdStr,
-              label: category.name,
-              ...(category.avatar ? { avatar: category.avatar } : {}),
+              label: (category?.name ?? ""),
+              ...(category?.avatar ? { avatar: category?.avatar } : {}),
             };
 
             const existingChildren =
@@ -344,8 +344,8 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
           } else {
             const parentOption: CategoryOption = {
               value: categoryIdStr,
-              label: category.name,
-              ...(category.avatar ? { avatar: category.avatar } : {}),
+              label: (category?.name ?? ""),
+              ...(category?.avatar ? { avatar: category?.avatar } : {}),
             };
 
             setParentCategories((prev) => {
@@ -392,7 +392,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
     categoryControllerFindAll()
       .then((response) => {
         if (cancelled) return;
-        applyOptions(response.data?.data?.data ?? []);
+        applyOptions(response.data?.data?.list ?? []);
       })
       .catch((error) => {
         console.error("获取分类失败:", error);
@@ -465,12 +465,12 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
           parentSearchAbortControllerRef.current !== abortController
         )
           return;
-        if (response.data?.data?.data) {
-          const parents = response.data.data.data
-            .filter((cat) => !cat.parentId || cat.parentId === 0)
+        if (response.data?.data?.list) {
+          const parents = response.data.data.list
+            .filter((cat) => !cat.parent_id || cat.parent_id === "0")
             .map((cat) => ({
               value: String(cat.id),
-              label: cat.name,
+              label: cat.name ?? "",
               ...(cat.avatar ? { avatar: cat.avatar } : {}),
             }));
           setParentCategories(parents);
@@ -527,7 +527,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
         const parentId = parseInt(selectedParentId, 10);
         const currentSelectedId = values.categoryId;
         const response = await categoryControllerFindAll({
-          query: { name: query, parentId },
+          query: { name: query, parent_id: parentId },
           signal: abortController.signal,
         });
         if (
@@ -535,12 +535,12 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
           childSearchAbortControllerRef.current !== abortController
         )
           return;
-        if (response.data?.data?.data) {
-          const results = response.data.data.data
-            .filter((cat) => cat.parentId === parentId)
+        if (response.data?.data?.list) {
+          const results = response.data.data.list
+            .filter((cat) => cat.parent_id === String(parentId))
             .map((cat) => ({
               value: String(cat.id),
-              label: cat.name,
+              label: cat.name ?? "",
               ...(cat.avatar ? { avatar: cat.avatar } : {}),
             }));
 
@@ -603,7 +603,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
       const canvas = coverEditorRef.current.getImageScaledToCanvas();
       const exportType = getCropExportType(
         selectedCoverImage,
-        uploadConfig?.imageProcessing?.format ??
+        uploadConfig?.image_processing?.format ??
           uploadConfig?.compression?.image?.format,
       );
       const blob = await new Promise<Blob>((resolve) => {

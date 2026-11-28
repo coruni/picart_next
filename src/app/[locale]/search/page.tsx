@@ -1,4 +1,4 @@
-import { SearchArticleListClient } from "@/components/search/SearchArticleList.client";
+﻿import { SearchArticleListClient } from "@/components/search/SearchArticleList.client";
 import { serverApi } from "@/lib/server-api";
 import { getTranslations } from "next-intl/server";
 
@@ -24,12 +24,12 @@ export default async function SearchPage(props: SearchPageProps) {
           page: 1,
           limit: 20,
           ...(category && { categoryId: Number(category) }),
-          sortBy: "relevance",
+          sort_by: "relevance",
         },
       })
     : null;
 
-  const articles = response?.data?.data?.data || [];
+  const articles = response?.data?.data?.list || [];
   const total = response?.data?.data?.meta?.total || 0;
 
   return (

@@ -360,8 +360,8 @@ export function DashboardReportsPage() {
                         | "OTHER"
                     )
                   : undefined,
-              sortBy: "createdAt",
-              sortOrder: "DESC",
+              sort_by: "createdAt",
+              sort_order: "DESC",
             },
           });
 

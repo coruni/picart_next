@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   achievementControllerCreate,
@@ -185,12 +185,12 @@ export function DashboardAchievementsPage() {
         searchable: true,
         searchPlaceholder: copy.filters.decorationPlaceholder,
         options:
-          editingItem?.rewardDecorationId == null
+          editingItem?.reward_decoration_id == null
             ? [{ value: "", label: "-" }]
             : [
                 {
-                  value: String(editingItem.rewardDecorationId),
-                  label: String(editingItem.rewardDecorationId),
+                  value: String(editingItem.reward_decoration_id),
+                  label: String(editingItem.reward_decoration_id),
                 },
               ],
         loadOptions: async (keyword) => {
@@ -202,7 +202,7 @@ export function DashboardAchievementsPage() {
             },
           });
 
-          const rows = response?.data?.data?.data || [];
+          const rows = response?.data?.data?.list || [];
 
           return [
             { value: "", label: "-" },
@@ -219,7 +219,7 @@ export function DashboardAchievementsPage() {
       { name: "sort", label: copy.columns.sort, type: "number", step: 1 },
       { name: "enabled", label: copy.columns.enabled, type: "switch" },
     ],
-    [achievementCodeOptions, achievementCopy, copy, editingItem?.rewardDecorationId],
+    [achievementCodeOptions, achievementCopy, copy, editingItem?.reward_decoration_id],
   );
 
   const columns = useMemo<DashboardTableColumn<DashboardAchievementItem>[]>(
@@ -282,10 +282,10 @@ export function DashboardAchievementsPage() {
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
             <div>
-              {achievementCopy.fields.pointsLabel}: {item.rewardPoints ?? 0}
+              {achievementCopy.fields.pointsLabel}: {item.reward_points ?? 0}
             </div>
             <div className="text-muted-foreground">
-              {achievementCopy.fields.expLabel}: {item.rewardExp ?? 0}
+              {achievementCopy.fields.expLabel}: {item.reward_exp ?? 0}
             </div>
           </div>
         ),
@@ -300,7 +300,7 @@ export function DashboardAchievementsPage() {
               value={item.enabled ? "active" : "inactive"}
             />
             <div className="text-xs text-muted-foreground">
-              {formatDashboardDate(item.updatedAt)}
+              {formatDashboardDate(item.updated_at)}
             </div>
           </div>
         ),
@@ -411,12 +411,12 @@ export function DashboardAchievementsPage() {
             (values.rarity as "COMMON" | "RARE" | "EPIC" | "LEGENDARY") ||
             "COMMON",
           condition: parseAchievementCondition(values.condition),
-          rewardPoints: (values.rewardPoints as number | undefined) ?? 0,
-          rewardExp: (values.rewardExp as number | undefined) ?? 0,
-          rewardDecorationId:
+          reward_points: (values.rewardPoints as number | undefined) ?? 0,
+          reward_exp: (values.rewardExp as number | undefined) ?? 0,
+          reward_decoration_id:
             typeof values.rewardDecorationId === "string" &&
             values.rewardDecorationId
-              ? Number(values.rewardDecorationId)
+              ? values.rewardDecorationId
               : undefined,
           hidden: (values.hidden as boolean | undefined) ?? false,
           sort: (values.sort as number | undefined) ?? 0,
@@ -474,12 +474,13 @@ export function DashboardAchievementsPage() {
             query: {
               keyword:
                 typeof keyword === "string" && keyword ? keyword : undefined,
-              sortBy: "sort",
-              sortOrder: "DESC",
+              sort_by: "sort",
+              sort_order: "DESC",
             },
           });
 
-          const rows = response?.data?.data || [];
+          const raw = response?.data?.data;
+          const rows = Array.isArray(raw) ? raw : (raw?.list ?? []);
           const start = (current - 1) * pageSize;
 
           return {
@@ -535,12 +536,12 @@ export function DashboardAchievementsPage() {
           icon: editingItem?.icon,
           type: editingItem?.type,
           rarity: editingItem?.rarity,
-          rewardPoints: editingItem?.rewardPoints,
-          rewardExp: editingItem?.rewardExp,
+          rewardPoints: editingItem?.reward_points,
+          rewardExp: editingItem?.reward_exp,
           rewardDecorationId:
-            editingItem?.rewardDecorationId == null
+            editingItem?.reward_decoration_id == null
               ? ""
-              : String(editingItem.rewardDecorationId),
+              : String(editingItem.reward_decoration_id),
           hidden: editingItem?.hidden,
           sort: editingItem?.sort,
           enabled: editingItem?.enabled,

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { userControllerFindAll, userControllerRemove, userControllerUpdate } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
@@ -109,7 +109,7 @@ export function DashboardUsersPage() {
           >
             <Avatar
               url={item.avatar}
-              frameUrl={item.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+              frameUrl={item.equipped_decorations?.AVATAR_FRAME?.image_url}
               className="size-10 shrink-0"
               alt={item.nickname || item.username}
             />
@@ -153,11 +153,11 @@ export function DashboardUsersPage() {
           <div className="space-y-1 text-sm text-foreground">
             <div>
               {copy.columns.posts}:{" "}
-              {formatDashboardCount(item.articleCount || 0, locale)}
+              {formatDashboardCount(item.article_count || 0, locale)}
             </div>
             <div className="text-muted-foreground">
               {copy.columns.followers}:{" "}
-              {formatDashboardCount(item.followerCount || 0, locale)}
+              {formatDashboardCount(item.follower_count || 0, locale)}
             </div>
           </div>
         ),
@@ -256,12 +256,12 @@ export function DashboardUsersPage() {
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => (item.id ?? 0)}
         emptyText={copy.empty.users}
         className="h-full"
       />
@@ -279,14 +279,14 @@ export function DashboardUsersPage() {
           banReason: editingItem?.banReason,
           address: editingItem?.address,
           gender: editingItem?.gender,
-          birthDate: editingItem?.birthDate,
+          birthDate: editingItem?.birth_date,
           wallet: editingItem?.wallet,
           inviteCode: editingItem?.inviteCode,
-          membershipLevel: editingItem?.membershipLevel,
-          membershipLevelName: editingItem?.membershipLevelName,
-          membershipStatus: editingItem?.membershipStatus,
+          membershipLevel: editingItem?.membership_level,
+          membership_level_name: editingItem?.membership_level_name,
+          membershipStatus: editingItem?.membership_status,
           membershipStartDate: editingItem?.membershipStartDate,
-          membershipEndDate: editingItem?.membershipEndDate,
+          membershipEndDate: editingItem?.membership_end_date,
         }}
         loading={submitting}
         onOpenChange={(open) => {
@@ -312,17 +312,17 @@ export function DashboardUsersPage() {
                 background: values.background as string | undefined,
                 description: values.description as string | undefined,
                 status: values.status as "ACTIVE" | "INACTIVE" | "BANNED" | undefined,
-                banReason: values.banReason as string | undefined,
+                ban_reason: values.banReason as string | undefined,
                 address: values.address as string | undefined,
                 gender: values.gender as "male" | "female" | "other" | undefined,
-                birthDate: values.birthDate as string | undefined,
+                birth_date: values.birthDate as string | undefined,
                 wallet: values.wallet as number | undefined,
-                inviteCode: values.inviteCode as string | undefined,
-                membershipLevel: values.membershipLevel as number | undefined,
-                membershipLevelName: values.membershipLevelName as string | undefined,
-                membershipStatus: values.membershipStatus as "ACTIVE" | "INACTIVE" | undefined,
-                membershipStartDate: values.membershipStartDate as string | undefined,
-                membershipEndDate: values.membershipEndDate as string | undefined,
+                invite_code: values.inviteCode as string | undefined,
+                membership_level: values.membershipLevel as number | undefined,
+                membership_level_name: values.membershipLevelName as string | undefined,
+                membership_status: values.membershipStatus as "ACTIVE" | "INACTIVE" | undefined,
+                membership_start_date: values.membershipStartDate as string | undefined,
+                membership_end_date: values.membershipEndDate as string | undefined,
               },
             });
             setEditingItem(null);

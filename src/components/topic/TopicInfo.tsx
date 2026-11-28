@@ -49,12 +49,12 @@ export const TopicInfo = ({
     try {
       if (isFollowed) {
         await tagControllerUnfollow({
-          path: { id: tag.id.toString() },
+          path: { id: String(tag.id) },
         });
         setIsFollowed(false);
       } else {
         await tagControllerFollow({
-          path: { id: tag.id.toString() },
+          path: { id: String(tag.id) },
         });
         setIsFollowed(true);
       }
@@ -114,7 +114,7 @@ export const TopicInfo = ({
 
             <div className="flex cursor-pointer items-center hover:text-primary">
               <span className="text-lg md:text-[22px]">
-                {formatCompactNumber(tag?.articleCount, {
+                {formatCompactNumber(tag?.article_count, {
                   locale,
                   labels: compactNumberLabels,
                 })}
@@ -126,7 +126,7 @@ export const TopicInfo = ({
             </div>
             <div className="flex cursor-pointer items-center hover:text-primary">
               <span className="text-lg md:text-[22px]">
-                {formatCompactNumber(tag.followCount, {
+                {formatCompactNumber(tag.follow_count, {
                   locale,
                   labels: compactNumberLabels,
                 })}

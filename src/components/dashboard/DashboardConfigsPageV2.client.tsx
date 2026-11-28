@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   configControllerFindAll,
@@ -598,7 +598,7 @@ export function DashboardConfigsPageV2() {
   const loadConfigs = useCallback(async () => {
     try {
       const response = await configControllerFindAll();
-      const items = (response?.data?.data?.data || []) as ConfigItem[];
+      const items = (response?.data?.data || []) as unknown as ConfigItem[];
 
       // 过滤掉 telegram 相关的配置
       const filteredItems = items.filter((item) =>
@@ -760,15 +760,15 @@ export function DashboardConfigsPageV2() {
           const config = configs.find((c) => c.key === schema.key);
           if (!config) return null;
           return {
-            id: config.id,
+            id: String(config.id),
             key: schema.key,
             value: drafts[schema.key] ?? "",
           };
         })
-        .filter(Boolean);
+        .filter((item): item is { id: string; key: string; value: string } => item !== null);
 
       await configControllerUpdateAll({
-        body: configsToUpdate as { id: number; key: string; value: string }[],
+        body: configsToUpdate,
       });
       void revalidateCacheTags([CACHE_TAGS.config]);
 

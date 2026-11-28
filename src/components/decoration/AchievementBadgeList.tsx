@@ -13,18 +13,18 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 type UserDecorationItem =
-  DecorationControllerGetMyDecorationsResponse["data"]["data"][number];
+  NonNullable<NonNullable<DecorationControllerGetMyDecorationsResponse["data"]>["list"]>[number];
 
 function resolveBadgeName(item: UserDecorationItem) {
   return item.decoration?.name || "-";
 }
 
 function resolveBadgeImage(item: UserDecorationItem) {
-  return item.decoration?.imageUrl || "";
+  return item.decoration?.image_url || "";
 }
 
 function resolveBadgeEarnedAt(item: UserDecorationItem) {
-  return item.createdAt;
+  return item.created_at;
 }
 
 export function AchievementBadgeList() {
@@ -64,7 +64,7 @@ export function AchievementBadgeList() {
 
   const handleItemClick = (item: UserDecorationItem) => {
     openModal(MODAL_IDS.ACHIEVEMENT_BADGE, {
-      achievementId: item.decorationId,
+      achievementId: Number(item.decoration_id ?? 0),
     });
   };
 

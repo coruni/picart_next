@@ -61,7 +61,7 @@ export function SearchUser({ user, border, keyword }: SearchUserProps) {
       >
         <Avatar
           url={user.avatar}
-          frameUrl={user.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+          frameUrl={user.equipped_decorations?.AVATAR_FRAME?.image_url}
           className="mt-1 size-12 shrink-0"
           alt={displayName}
         />
@@ -70,8 +70,8 @@ export function SearchUser({ user, border, keyword }: SearchUserProps) {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h2 className={cn("truncate font-semibold text-foreground", user?.isMember )}>
-                  {highlightText(displayName, keyword)}
+                <h2 className={cn("truncate font-semibold text-foreground", user?.is_member )}>
+                  {highlightText((displayName ?? ""), keyword)}
                 </h2>
                 <span className="truncate text-xs text-muted-foreground">
                   @{user.username}
@@ -89,21 +89,21 @@ export function SearchUser({ user, border, keyword }: SearchUserProps) {
 
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span>
-              {formatCompactNumber(user.articleCount, {
+              {formatCompactNumber(user.article_count, {
                 locale,
                 labels: compactNumberLabels,
               })}{" "}
               {t("posts")}
             </span>
             <span>
-              {formatCompactNumber(user.followerCount, {
+              {formatCompactNumber(user.follower_count, {
                 locale,
                 labels: compactNumberLabels,
               })}{" "}
               {t("followers")}
             </span>
             <span>
-              {formatCompactNumber(user.followingCount, {
+              {formatCompactNumber(user.following_count, {
                 locale,
                 labels: compactNumberLabels,
               })}{" "}

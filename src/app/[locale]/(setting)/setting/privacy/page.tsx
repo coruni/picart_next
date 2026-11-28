@@ -72,10 +72,10 @@ export default function SettingPrivacyPage() {
   const user = useUserStore((state) => state.user);
   const updateUser = useUserStore((state) => state.updateUser);
   const storeHasPrivacyConfig = useMemo(
-    () => hasPrivacyConfig(user?.config),
+    () => hasPrivacyConfig(user?.config as Parameters<typeof hasPrivacyConfig>[0]),
     [user?.config],
   );
-  const initialConfig = normalizePrivacyConfig(user?.config);
+  const initialConfig = normalizePrivacyConfig(user?.config as Parameters<typeof normalizePrivacyConfig>[0]);
   const [config, setConfig] = useState<PrivacyConfigState>(initialConfig);
   const [hasLoadedConfig, setHasLoadedConfig] = useState(storeHasPrivacyConfig);
   const [savingKey, setSavingKey] = useState<keyof PrivacyConfigState | null>(
@@ -84,7 +84,7 @@ export default function SettingPrivacyPage() {
 
   useEffect(() => {
     if (storeHasPrivacyConfig) {
-      setConfig(normalizePrivacyConfig(user?.config));
+      setConfig(normalizePrivacyConfig(user?.config as Parameters<typeof normalizePrivacyConfig>[0]));
       setHasLoadedConfig(true);
       return;
     }

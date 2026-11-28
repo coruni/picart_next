@@ -1,6 +1,6 @@
 "use client";
 
-import { tagControllerFollowedList } from "@/api";
+import { tagControllerGetFollowedTags } from "@/api";
 import { TopicCard } from "@/components/topic/TopicCard";
 import { Link } from "@/i18n/routing";
 import { useUserStore } from "@/stores";
@@ -22,15 +22,15 @@ export function FollowedTopicsWidget() {
 
     const fetchFollowedTopics = async () => {
       try {
-        const response = await tagControllerFollowedList({
+        const response = await tagControllerGetFollowedTags({
           query: {
             page: 1,
             limit: MAX_DISPLAY_TOPICS,
-            userId: user.id,
+            user_id: user.id,
           },
         });
         const fetchedTopics =
-          (response.data?.data?.data as TagList | undefined) || [];
+          (response.data?.data?.list as TagList | undefined) || [];
         setTopics(fetchedTopics);
       } catch (error) {
         console.error("Failed to fetch followed topics:", error);

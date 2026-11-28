@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { commentControllerFindAll } from "@/api";
 import {
@@ -71,7 +71,7 @@ export function ArticleCommentList({
   const [sortKey, setSortKey] = useState<CommentSortKey>("all");
   const [isSortChanging, setIsSortChanging] = useState(false);
   // 全局共享回复编辑框状态，同一时间只允许打开一个回复框
-  const [activeReplyParentId, setActiveReplyParentId] = useState<number | null>(
+  const [activeReplyParentId, setActiveReplyParentId] = useState<string | null>(
     null,
   );
 
@@ -92,13 +92,13 @@ export function ArticleCommentList({
         query: {
           page: pageToLoad,
           limit: pageSize,
-          sortBy: sortByMap[sortKey],
+          sort_by: sortByMap[sortKey],
           ...(sortKey === "rootOnly" && { onlyAuthor: true }),
         },
       });
 
       return {
-        comments: response.data?.data?.data || [],
+        comments: response.data?.data?.list || [],
         total: response.data?.data?.meta?.total || 0,
       };
     },

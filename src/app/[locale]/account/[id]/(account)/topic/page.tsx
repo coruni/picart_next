@@ -12,15 +12,15 @@ export default async function AccountTopicPage({
   let total = 0;
 
   try {
-    const response = await serverApi.tagControllerFollowedList({
+    const response = await serverApi.tagControllerGetFollowedTags({
       query: {
         page: 1,
         limit: 10,
-        userId: Number(id),
+        user_id: String(id),
       },
     });
 
-    tags = (response.data?.data?.data as TagList | undefined) || [];
+    tags = (response.data?.data?.list as TagList | undefined) || [];
     total = response.data?.data?.meta?.total || 0;
   } catch (error) {
     console.error("Failed to fetch account topics:", error);

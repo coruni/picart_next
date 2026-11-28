@@ -16,20 +16,20 @@ export function buildCategoryOptions(
   const childrenByParentId = new Map<number, CategoryOption[]>();
 
   for (const category of categories) {
-    if (!category.parentId || category.parentId === 0) {
+    if (!category.parent_id || category.parent_id === "0") {
       parents.push({
         value: String(category.id),
-        label: category.name,
+        label: (category.name ?? ""),
         ...(category.avatar ? { avatar: category.avatar } : {}),
       });
     }
 
     if (category.children && category.children.length > 0) {
       childrenByParentId.set(
-        category.id,
+        Number(category.id ?? 0),
         category.children.map((child) => ({
           value: String(child.id),
-          label: child.name,
+          label: child.name ?? "",
           ...(child.avatar ? { avatar: child.avatar } : {}),
         })),
       );

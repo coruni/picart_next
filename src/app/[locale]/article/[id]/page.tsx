@@ -214,9 +214,9 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
               articleId={id}
               authorId={article?.author?.id?.toString() || ""}
               articleType={article?.type}
-              isFeatured={Boolean(article?.isFeatured)}
-              isPinnedOnProfile={Boolean(article?.isPinnedOnProfile)}
-              downloadCount={article?.downloadCount}
+              isFeatured={Boolean(article?.is_featured)}
+              isPinnedOnProfile={Boolean(article?.is_pinned_on_profile)}
+              downloadCount={article?.download_count}
               downloads={article?.downloads
                 ?.filter((d) => d.url)
                 .map(
@@ -224,8 +224,8 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                     type,
                     url,
                     password,
-                    extractionCode,
-                    visibleWithoutPermission,
+                    extraction_code,
+                    visible_without_permission,
                   }) => ({
                     type: (type || "direct") as
                       | "baidu"
@@ -241,18 +241,18 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                       | "other",
                     url: url!,
                     ...(password && { password }),
-                    ...(extractionCode && { extractionCode }),
-                    visibleWithoutPermission: visibleWithoutPermission || false,
+                    ...(extraction_code && { extraction_code }),
+                    visible_without_permission: visible_without_permission || false,
                   }),
                 )}
             />
           </div>
         </div>
         <section className="relative">
-          {article?.type === "video" && article.videoUrl ? (
+          {article?.type === "video" && article.video_url ? (
             <div className="relative w-full">
               <VideoPlayer
-                videoUrl={article.videoUrl}
+                videoUrl={article.video_url}
                 cover={article.cover}
                 title={article.title}
               />
@@ -272,7 +272,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 quality={95}
                 className="object-cover"
-                alt={article?.title}
+                alt={(article?.title ?? "")}
               />
             </div>
           ) : null}
@@ -287,8 +287,8 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
           <div className="top-header-tabs mt-4 h-14 sticky z-10 bg-card ">
             <ArticleAuthor
               author={article?.author}
-              createdAt={article?.createdAt}
-              updatedAt={article?.updatedAt}
+              createdAt={(article?.created_at ?? "")}
+              updatedAt={article?.updated_at}
             />
           </div>
           <div className="px-6">
@@ -336,7 +336,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
           </div>
 
           <div className="mt-2 flex items-center space-x-1 text-secondary text-xs leading-4">
-            {article?.allowReprint ? (
+            {article?.allow_reprint ? (
               <>
                 <Forward size={14} />
                 <span>{t("repostable")}</span>
@@ -348,7 +348,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
               </>
             )}
           </div>
-          {article.tags?.length > 0 && (
+          {(article.tags?.length ?? 0) > 0 && (
             <div
               data-auto-translate-content={
                 shouldTranslateArticleDetail ? true : undefined
@@ -391,7 +391,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                   </span>
                 </div>
                 <div>
-                  ( {article.collection.current.index}/
+                  ( {article.collection.current?.index}/
                   {article.collection.itemCount} )
                 </div>
               </div>
@@ -413,11 +413,11 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
 
           <ArticleReactionWrapper
             articleId={id}
-            initialStats={article?.reactionStats || {}}
-            initialUserReaction={article.userReaction}
-            commentCount={article.commentCount!}
-            favoriteCount={article.favoriteCount || 0}
-            initialIsFavorited={Boolean(article.isFavorited)}
+            initialStats={article?.reaction_stats || {}}
+            initialUserReaction={article.user_reaction}
+            commentCount={article.comment_count!}
+            favoriteCount={article.favorite_count || 0}
+            initialIsFavorited={Boolean(article.is_favorited)}
             likes={article.likes!}
             cover={article?.cover}
             title={article.title}
@@ -429,7 +429,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
           />
         </div>
         <ArticleCommentList
-          commentCount={article?.commentCount || 0}
+          commentCount={article?.comment_count || 0}
           articleId={id}
           articleAuthorId={article.author?.id}
         />
@@ -441,9 +441,9 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
           showArticleCreate={false}
           author={article?.author}
           showCollectionList={Boolean(article.collection)}
-          collectionId={article.collection?.id}
+          collectionId={String(article.collection?.id ?? "")}
           collectionName={article.collection?.name}
-          currentArticleId={article.id}
+          currentArticleId={String(article.id ?? "")}
         />
       </div>
     </div>

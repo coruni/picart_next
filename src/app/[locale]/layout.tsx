@@ -10,6 +10,7 @@ import { ThemeSyncProvider } from "@/components/providers/ThemeSyncProvider";
 import { UserStateProvider } from "@/components/providers/UserStateProvider";
 import { routing } from "@/i18n/routing";
 import { ToastContainer } from "@/lib";
+import type { PublicConfigs } from "@/types";
 import { getCurrentUser } from "@/lib/current-user";
 import { getHotSearchKeywordsSSR } from "@/lib/hot-search-server";
 import { TOKEN_COOKIE_NAME } from "@/lib/request-auth";
@@ -78,7 +79,7 @@ export default async function LocaleLayout({
         <UserStateProvider
           initialToken={initialToken}
           initialUser={initialUser}
-          initialConfig={config}
+          initialConfig={config as PublicConfigs | null}
         >
           <AuthRouteGuard />
           <HotSearchProvider hotSearchKeywords={hotSearchKeywords}>

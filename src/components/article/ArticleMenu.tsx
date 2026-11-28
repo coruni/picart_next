@@ -94,7 +94,7 @@ export function ArticleMenu({
   const hasManagePermission =
     currentUser?.roles?.some((role) =>
       role.permissions?.some(
-        (permission) => permission.name === "article:manage",
+        (permission) => permission === "article:manage",
       ),
     ) ?? false;
 
@@ -127,8 +127,8 @@ export function ArticleMenu({
           type: "ARTICLE",
           category: payload.category,
           reason: payload.reason,
-          reportedArticleId: Number(articleId),
-          reportedUserId: authorId ? Number(authorId) : undefined,
+          reported_article_id: String(articleId),
+          reported_user_id: authorId ? String(authorId) : undefined,
         },
       });
     } catch {
@@ -149,7 +149,7 @@ export function ArticleMenu({
     setBlockSubmitting(true);
     try {
       await messageControllerBlockPrivateUser({
-        path: { userId: String(authorId) },
+        path: { user_id: String(authorId) },
       });
       setBlockDialogOpen(false);
     } catch (error) {
@@ -198,7 +198,7 @@ export function ArticleMenu({
     try {
       await articleControllerSetFeatured({
         path: { id: articleId },
-        body: { isFeatured: nextFeatured },
+        body: { is_featured: nextFeatured },
       });
       setFeaturedState(nextFeatured);
       router.refresh();
@@ -218,7 +218,7 @@ export function ArticleMenu({
     try {
       await articleControllerSetProfilePin({
         path: { id: articleId },
-        body: { isPinned: nextPinned },
+        body: { is_pinned: nextPinned },
       });
       setProfilePinnedState(nextPinned);
       router.refresh();

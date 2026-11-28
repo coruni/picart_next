@@ -29,7 +29,7 @@ import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { memo, useCallback, useMemo, useState } from "react";
 import { ArticleMenu } from "./ArticleMenu";
-import { ReactionPanel } from "./ReactionPanel.client";
+import { ReactionPanel, type ReactionStats } from "./ReactionPanel.client";
 
 // ImageViewer 依赖 viewerjs，按需加载，避免进入信息流首包
 const ImageViewer = dynamic(
@@ -300,7 +300,7 @@ export const ArticleCard = memo(function ArticleCard({
               className={cn("size-10 md:size-12")}
               url={article.author?.avatar}
               frameUrl={
-                article.author?.equippedDecorations?.AVATAR_FRAME?.imageUrl
+                article.author?.equipped_decorations?.AVATAR_FRAME?.image_url
               }
             />
           </Link>
@@ -325,7 +325,7 @@ export const ArticleCard = memo(function ArticleCard({
                   certification={article.author.certification}
                 />
               )}
-              {article?.author?.equippedDecorations?.ACHIEVEMENT_BADGE && (
+              {article?.author?.equipped_decorations?.ACHIEVEMENT_BADGE && (
                 <span
                   className="relative size-4 cursor-pointer "
                   data-auto-translate-content
@@ -334,7 +334,7 @@ export const ArticleCard = memo(function ArticleCard({
                     stopLinkNavigationEvent(e);
                     openModal(MODAL_IDS.ACHIEVEMENT_BADGE, {
                       achievementId:
-                        article.author?.equippedDecorations?.ACHIEVEMENT_BADGE
+                        article.author?.equipped_decorations?.ACHIEVEMENT_BADGE
                           ?.id,
                     });
                   }}
@@ -343,7 +343,7 @@ export const ArticleCard = memo(function ArticleCard({
                     stopLinkNavigationEvent(e);
                     openModal(MODAL_IDS.ACHIEVEMENT_BADGE, {
                       achievementId:
-                        article.author?.equippedDecorations?.ACHIEVEMENT_BADGE
+                        article.author?.equipped_decorations?.ACHIEVEMENT_BADGE
                           ?.id,
                     });
                   }}
@@ -352,16 +352,16 @@ export const ArticleCard = memo(function ArticleCard({
                 >
                   <ImageWithFallback
                     src={
-                      article.author?.equippedDecorations?.ACHIEVEMENT_BADGE
-                        ?.imageUrl
+                      article.author?.equipped_decorations?.ACHIEVEMENT_BADGE
+                        ?.image_url ?? ""
                     }
                     alt={
-                      article?.author?.equippedDecorations?.ACHIEVEMENT_BADGE
-                        ?.name
+                      article?.author?.equipped_decorations?.ACHIEVEMENT_BADGE
+                        ?.name ?? ""
                     }
                     title={
-                      article?.author?.equippedDecorations?.ACHIEVEMENT_BADGE
-                        ?.name
+                      article?.author?.equipped_decorations?.ACHIEVEMENT_BADGE
+                        ?.name ?? ""
                     }
                     fill
                     className="object-cover"
@@ -371,7 +371,7 @@ export const ArticleCard = memo(function ArticleCard({
             </Link>
             <div className="mt-1 leading-4">
               <span className="text-xs text-secondary ">
-                {formatRelativeTime(article.createdAt!, t, locale)} {" - "}
+                {formatRelativeTime(article.created_at!, t, locale)} {" - "}
                 {article?.category?.name}
               </span>
             </div>
@@ -391,8 +391,8 @@ export const ArticleCard = memo(function ArticleCard({
             authorId={String(article?.author?.id || "")}
             articleType={article?.type}
             isOwner={isOwner}
-            isFeatured={Boolean(article?.isFeatured)}
-            isPinnedOnProfile={Boolean(article?.isPinnedOnProfile)}
+            isFeatured={Boolean(article?.is_featured)}
+            isPinnedOnProfile={Boolean(article?.is_pinned_on_profile)}
           />
         </div>
       </div>
@@ -403,7 +403,7 @@ export const ArticleCard = memo(function ArticleCard({
             data-auto-translate-content
             className="mt-2 font-bold hover:text-primary cursor-pointer wrap-break-word leading-8"
           >
-            {showProfilePinLabel && Boolean(article?.isPinnedOnProfile) && (
+            {showProfilePinLabel && Boolean(article?.is_pinned_on_profile) && (
               <span
                 aria-label="isPinnedOnProfile"
                 className="mr-1 inline-flex items-center gap-0.5 rounded-md bg-[#5FD6C8] px-1 py-1 text-xs font-semibold leading-none text-white align-middle"
@@ -412,7 +412,7 @@ export const ArticleCard = memo(function ArticleCard({
                 {tArticleCard("pinned")}
               </span>
             )}
-            {article.isFeatured && (
+            {article.is_featured && (
               <span
                 aria-label="isFeatured"
                 className="mr-1 inline-flex rounded-md bg-primary px-1 py-1 text-xs font-semibold leading-none text-white align-middle"
@@ -475,7 +475,7 @@ export const ArticleCard = memo(function ArticleCard({
           <div className="flex items-center">
             <MessageCircleMore size={20} />
             <span className="ml-2 text-xs">
-              {formatCompactNumber(article.commentCount, {
+              {formatCompactNumber(article.comment_count, {
                 locale,
                 labels: compactNumberLabels,
               })}
@@ -485,8 +485,8 @@ export const ArticleCard = memo(function ArticleCard({
         <div className="ml-6 flex items-center justify-end">
           <ReactionPanel
             showReaction={true}
-            articleId={article.id!}
-            reactionStats={article.reactionStats!}
+            articleId={Number(article.id)!}
+            reactionStats={(article.reaction_stats ?? {}) as ReactionStats}
             userReaction={
               "userReaction" in article
                 ? (article as { userReaction?: string }).userReaction
