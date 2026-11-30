@@ -138,6 +138,7 @@ export function DashboardCertificationsPage() {
     try {
       await userControllerRevoke({
         path: { id: String(revokeItem.id) },
+        body: {},
       });
       setRevokeItem(null);
       setRefreshKey((current) => current + 1);

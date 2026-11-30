@@ -150,6 +150,7 @@ export function ArticleMenu({
     try {
       await messageControllerBlockPrivateUser({
         path: { user_id: String(authorId) },
+        body: {},
       });
       setBlockDialogOpen(false);
     } catch (error) {

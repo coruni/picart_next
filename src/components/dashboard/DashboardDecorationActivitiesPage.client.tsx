@@ -431,17 +431,19 @@ export function DashboardDecorationActivitiesPage() {
               | "RECHARGE"
               | "SIGN_IN"
               | "CUSTOM") || "CUSTOM",
-          decorationId: toNumberOrUndefined(values.decorationId) ?? 0,
-          articleId: toNumberOrUndefined(values.articleId),
-          requiredLikes: toNumberOrUndefined(values.requiredLikes),
-          requiredComments: toNumberOrUndefined(values.requiredComments),
-          requiredShares: toNumberOrUndefined(values.requiredShares),
-          requiredRecharge: toNumberOrUndefined(values.requiredRecharge),
-          requiredSignInDays: toNumberOrUndefined(values.requiredSignInDays),
-          isPermanent: (values.isPermanent as boolean | undefined) ?? false,
-          validDays: toNumberOrUndefined(values.validDays),
-          startTime: (values.startTime as string) || "",
-          endTime: (values.endTime as string) || "",
+          decoration_id:
+            values.decorationId != null ? String(values.decorationId) : undefined,
+          article_id:
+            values.articleId != null ? String(values.articleId) : undefined,
+          required_likes: toNumberOrUndefined(values.requiredLikes),
+          required_comments: toNumberOrUndefined(values.requiredComments),
+          required_shares: toNumberOrUndefined(values.requiredShares),
+          required_recharge: toNumberOrUndefined(values.requiredRecharge),
+          required_sign_in_days: toNumberOrUndefined(values.requiredSignInDays),
+          is_permanent: (values.isPermanent as boolean | undefined) ?? false,
+          valid_days: toNumberOrUndefined(values.validDays),
+          start_time: (values.startTime as string) || "",
+          end_time: (values.endTime as string) || "",
         },
       });
       setCreating(false);

@@ -11,7 +11,7 @@ export default async function AccountFavoritePage({
     // 加载首屏评论数据 
     const { data } = await serverApi.articleControllerGetFavoritedArticles({
         query: {
-            user_id: Number(id),
+            user_id: String(id),
             page: 1,
             limit: 20
         },

@@ -98,7 +98,7 @@ export function ReactionStats({
       const { data } = await articleControllerLike({
         path: { id: articleId },
         body: {
-          reactionType: emoji as
+          reaction_type: emoji as
             | "like"
             | "love"
             | "haha"

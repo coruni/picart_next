@@ -2734,6 +2734,7 @@ export type InternalHandlerWechatAppLoginRequest = {
 export type InternalHandlerResponseBody = {
     data?: unknown;
     message?: string;
+    message_args?: Array<string>;
     status_code?: number;
     timestamp?: number;
     trace_id?: string;
@@ -3675,6 +3676,7 @@ export type DtoPresignResultDto = {
 
 export type DtoPrivateHistoryDto = {
     data?: Array<DtoPrivateMessageDto>;
+    list?: Array<DtoPrivateMessageDto>;
     meta?: DtoCursorMetaDto;
 };
 
@@ -3814,6 +3816,7 @@ export type DtoReportStatisticsDto = {
 export type DtoResponseBody = {
     data?: unknown;
     message?: string;
+    message_args?: Array<string>;
     status_code?: number;
     timestamp?: number;
     trace_id?: string;
@@ -3822,6 +3825,7 @@ export type DtoResponseBody = {
 export type DtoResponsePageBody = {
     data?: DtoPageBody;
     message?: string;
+    message_args?: Array<string>;
     status_code?: number;
     timestamp?: number;
     trace_id?: string;
@@ -4863,6 +4867,7 @@ export type DtoBlockedUserDto = {
 
 export type DtoBlockedUserListDto = {
     data?: Array<DtoBlockedUserDto>;
+    list?: Array<DtoBlockedUserDto>;
 };
 
 export type DtoBrowseHistoryDto = {
@@ -5195,6 +5200,7 @@ export type DtoConversationDto = {
 
 export type DtoConversationListDto = {
     data?: Array<DtoConversationDto>;
+    list?: Array<DtoConversationDto>;
     meta?: DtoCursorMetaDto;
 };
 
@@ -8543,9 +8549,7 @@ export type UserControllerGithubOAuthRedirectCallbackResponses = {
 export type UserControllerGithubOAuthRedirectCallbackResponse = UserControllerGithubOAuthRedirectCallbackResponses[keyof UserControllerGithubOAuthRedirectCallbackResponses];
 
 export type UserControllerGithubOAuthCallbackData = {
-    body: {
-        [key: string]: unknown;
-    };
+    body: DtoGithubCallbackRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -9429,7 +9433,7 @@ export type WechatOAuthControllerWebUrlResponses = {
 export type WechatOAuthControllerWebUrlResponse = WechatOAuthControllerWebUrlResponses[keyof WechatOAuthControllerWebUrlResponses];
 
 export type AuthControllerSmsLoginData = {
-    body?: never;
+    body: DtoSmsLoginRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -9647,7 +9651,7 @@ export type AuthControllerSmsLoginResponses = {
 export type AuthControllerSmsLoginResponse = AuthControllerSmsLoginResponses[keyof AuthControllerSmsLoginResponses];
 
 export type AuthControllerSendSmsCodeData = {
-    body?: never;
+    body: DtoSmsCodeRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -9865,7 +9869,7 @@ export type AuthControllerSendSmsCodeResponses = {
 export type AuthControllerSendSmsCodeResponse = AuthControllerSendSmsCodeResponses[keyof AuthControllerSendSmsCodeResponses];
 
 export type UserControllerRevokeData = {
-    body?: never;
+    body: DtoRevokeCertificationRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -10306,7 +10310,7 @@ export type UserControllerApplyResponses = {
 export type UserControllerApplyResponse = UserControllerApplyResponses[keyof UserControllerApplyResponses];
 
 export type UserControllerSendVerificationCodeData = {
-    body: SendMailDto;
+    body: DtoEmailCodeRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -11789,7 +11793,7 @@ export type WechatOAuthControllerAppLoginResponses = {
 export type WechatOAuthControllerAppLoginResponse = WechatOAuthControllerAppLoginResponses[keyof WechatOAuthControllerAppLoginResponses];
 
 export type UserControllerChangePasswordData = {
-    body: ChangePasswordDto;
+    body: DtoChangePasswordRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -12007,11 +12011,7 @@ export type UserControllerChangePasswordResponses = {
 export type UserControllerChangePasswordResponse = UserControllerChangePasswordResponses[keyof UserControllerChangePasswordResponses];
 
 export type UserControllerResetPasswordData = {
-    body?: {
-        email: string;
-        newPassword: string;
-        code: string;
-    };
+    body: DtoResetPasswordRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -12429,8 +12429,8 @@ export type UserControllerRefreshTokenResponse = UserControllerRefreshTokenRespo
 export type UserControllerRegisterUserData = {
     body: DtoRegisterRequest;
     headers?: {
-        'Device-Id'?: string;
         Authorization?: string;
+        'Device-Id'?: string;
         'Device-Name'?: string;
         'Device-Type'?: string;
     };
@@ -13081,7 +13081,7 @@ export type UserControllerGetIdentityByUserIdData = {
     };
     path: {
         /**
-         * userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 用户 ID（路径参数 `user_id`）
          */
         user_id: string;
     };
@@ -13513,11 +13513,7 @@ export type ConfigControllerFindAllResponses = {
 export type ConfigControllerFindAllResponse = ConfigControllerFindAllResponses[keyof ConfigControllerFindAllResponses];
 
 export type ConfigControllerUpdateAllData = {
-    body: Array<{
-        id: string;
-        key: string;
-        value: string;
-    }>;
+    body: Array<DtoConfigRequest>;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -15058,7 +15054,7 @@ export type ConfigControllerGetPublicConfigsResponses = {
 export type ConfigControllerGetPublicConfigsResponse = ConfigControllerGetPublicConfigsResponses[keyof ConfigControllerGetPublicConfigsResponses];
 
 export type ConfigControllerRemoveSensitiveWordData = {
-    body?: never;
+    body: DtoSensitiveWordRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -15494,7 +15490,7 @@ export type ConfigControllerFindAllSensitiveWordsResponses = {
 export type ConfigControllerFindAllSensitiveWordsResponse = ConfigControllerFindAllSensitiveWordsResponses[keyof ConfigControllerFindAllSensitiveWordsResponses];
 
 export type ConfigControllerCreateSensitiveWordData = {
-    body?: never;
+    body: DtoSensitiveWordRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -16381,7 +16377,7 @@ export type ConfigControllerUpdateResponses = {
 export type ConfigControllerUpdateResponse = ConfigControllerUpdateResponses[keyof ConfigControllerUpdateResponses];
 
 export type ConfigControllerBatchRemoveSensitiveWordsData = {
-    body?: never;
+    body: DtoSensitiveWordBatchRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -16599,7 +16595,7 @@ export type ConfigControllerBatchRemoveSensitiveWordsResponses = {
 export type ConfigControllerBatchRemoveSensitiveWordsResponse = ConfigControllerBatchRemoveSensitiveWordsResponses[keyof ConfigControllerBatchRemoveSensitiveWordsResponses];
 
 export type ConfigControllerBatchCreateSensitiveWordsData = {
-    body?: never;
+    body: DtoSensitiveWordBatchRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -19224,7 +19220,7 @@ export type UserControllerGetUserCommissionConfigResponses = {
 export type UserControllerGetUserCommissionConfigResponse = UserControllerGetUserCommissionConfigResponses[keyof UserControllerGetUserCommissionConfigResponses];
 
 export type UserControllerSetUserCommissionConfigData = {
-    body: UserCommissionConfigDto;
+    body: DtoSetCommissionRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -22240,6 +22236,9 @@ export type UserControllerGetFollowersData = {
         'Device-Type'?: string;
     };
     path: {
+        /**
+         * 路径参数（handler 缺 @Param 注解，由转换器补齐）
+         */
         id: string;
     };
     query?: {
@@ -22695,6 +22694,9 @@ export type UserControllerGetFollowingsData = {
         'Device-Type'?: string;
     };
     path: {
+        /**
+         * 路径参数（handler 缺 @Param 注解，由转换器补齐）
+         */
         id: string;
     };
     query?: {
@@ -23365,7 +23367,7 @@ export type UserControllerCheckMembershipStatusResponses = {
 export type UserControllerCheckMembershipStatusResponse = UserControllerCheckMembershipStatusResponses[keyof UserControllerCheckMembershipStatusResponses];
 
 export type UserControllerRequestAccountDeletionData = {
-    body?: never;
+    body: DtoRequestDeletionRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -23801,7 +23803,7 @@ export type UserControllerCancelAccountDeletionResponses = {
 export type UserControllerCancelAccountDeletionResponse = UserControllerCancelAccountDeletionResponses[keyof UserControllerCancelAccountDeletionResponses];
 
 export type UserControllerCalculateCommissionData = {
-    body: CalculateCommissionDto;
+    body: DtoCalculateCommissionRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -24237,7 +24239,7 @@ export type UserControllerBatchCheckMembershipStatusResponses = {
 export type UserControllerBatchCheckMembershipStatusResponse = UserControllerBatchCheckMembershipStatusResponses[keyof UserControllerBatchCheckMembershipStatusResponses];
 
 export type UserProfileControllerBindPhoneData = {
-    body?: never;
+    body: DtoBindPhoneRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -24455,7 +24457,7 @@ export type UserProfileControllerBindPhoneResponses = {
 export type UserProfileControllerBindPhoneResponse = UserProfileControllerBindPhoneResponses[keyof UserProfileControllerBindPhoneResponses];
 
 export type UserProfileControllerSendBindPhoneCodeData = {
-    body?: never;
+    body: DtoBindPhoneCodeRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -24891,7 +24893,7 @@ export type UserControllerSignInResponses = {
 export type UserControllerSignInResponse = UserControllerSignInResponses[keyof UserControllerSignInResponses];
 
 export type UserControllerWithdrawWalletData = {
-    body?: never;
+    body: DtoWithdrawRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -26218,7 +26220,7 @@ export type UserProfileControllerFindFavoriteDetailData = {
     };
     path: {
         /**
-         * productId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * productId
          */
         product_id: string;
     };
@@ -28239,9 +28241,9 @@ export type ArticleControllerFindAllData = {
          */
         type?: string;
         /**
-         * 排序方式（缺省按 type 的默认排序）example(latest)
+         * 排序方式（缺省按 type 的默认排序）
          */
-        sort?: string;
+        sort?: 'latest' | 'popular';
         /**
          * 状态筛选，逗号分隔
          */
@@ -28638,6 +28640,9 @@ export type ArticleControllerFindByAuthorData = {
         'Device-Type'?: string;
     };
     path: {
+        /**
+         * 路径参数（handler 缺 @Param 注解，由转换器补齐）
+         */
         id: string;
     };
     query?: {
@@ -28882,9 +28887,9 @@ export type ArticleControllerGetUserBrowseHistoryData = {
          */
         limit?: number;
         /**
-         * 排序方向（默认 newest）example(newest)
+         * 排序方向（默认 newest）
          */
-        order?: string;
+        order?: 'newest' | 'oldest';
         /**
          * 开始日期
          */
@@ -29117,8 +29122,11 @@ export type ArticleControllerGetRecentBrowsedArticlesData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
-        limit: number;
+    query?: {
+        /**
+         * 返回条数，默认 10
+         */
+        limit?: number;
     };
     url: '/article/browse/recent';
 };
@@ -30022,7 +30030,10 @@ export type ArticleControllerGetFavoritedArticlesData = {
          * 每页条数
          */
         limit?: number;
-        user_id?: number;
+        /**
+         * 查看指定用户的收藏（缺省看自己）
+         */
+        user_id?: string;
     };
     url: '/article/favorited/list';
 };
@@ -30245,9 +30256,12 @@ export type ArticleControllerGetHotSearchesData = {
     path?: never;
     query?: {
         /**
-         * 限制
+         * 返回条数，默认 10，上限 50
          */
         limit?: number;
+        /**
+         * 在聚合结果内按关键词过滤（子串、不区分大小写；只过滤，不扩大统计面）
+         */
         keyword?: string;
     };
     url: '/article/hot-search';
@@ -31147,17 +31161,17 @@ export type ArticleControllerSearchData = {
          */
         limit?: number;
         /**
-         * 搜索关键字 example(风景)
+         * 搜索关键字
          */
         keyword?: string;
         /**
-         * 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
+         * 分类 ID
          */
         category_id?: string;
         /**
-         * 排序方式（默认 relevance）example(relevance)
+         * 排序方式（默认 relevance）
          */
-        sort_by?: string;
+        sort_by?: 'relevance' | 'latest' | 'views' | 'likes';
     };
     url: '/article/search';
 };
@@ -32862,7 +32876,7 @@ export type ArticleControllerGetLikeStatusResponses = {
 export type ArticleControllerGetLikeStatusResponse = ArticleControllerGetLikeStatusResponses[keyof ArticleControllerGetLikeStatusResponses];
 
 export type ArticleControllerBatchDeleteBrowseHistoryData = {
-    body?: never;
+    body: DtoBatchDeleteBrowseRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -33526,9 +33540,7 @@ export type ArticleControllerCancelDislikeArticleResponses = {
 export type ArticleControllerCancelDislikeArticleResponse = ArticleControllerCancelDislikeArticleResponses[keyof ArticleControllerCancelDislikeArticleResponses];
 
 export type ArticleControllerDislikeArticleData = {
-    body: {
-        [key: string]: unknown;
-    };
+    body?: DtoArticleDislikeRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -34197,7 +34209,7 @@ export type ArticleControllerFavoriteArticleResponses = {
 export type ArticleControllerFavoriteArticleResponse = ArticleControllerFavoriteArticleResponses[keyof ArticleControllerFavoriteArticleResponses];
 
 export type ArticleControllerLikeData = {
-    body: ArticleLikeDto;
+    body?: DtoArticleReactionRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -34420,7 +34432,7 @@ export type ArticleControllerLikeResponses = {
 export type ArticleControllerLikeResponse = ArticleControllerLikeResponses[keyof ArticleControllerLikeResponses];
 
 export type ArticleControllerShareData = {
-    body?: never;
+    body?: DtoArticleShareRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -35316,7 +35328,7 @@ export type ArticleControllerDeleteBrowseHistoryData = {
     };
     path: {
         /**
-         * articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * articleId
          */
         article_id: string;
     };
@@ -35539,7 +35551,7 @@ export type ArticleControllerGetBrowseHistoryData = {
     };
     path: {
         /**
-         * articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * articleId
          */
         article_id: string;
     };
@@ -38232,13 +38244,17 @@ export type CollectionControllerFindAllData = {
          */
         keyword?: string;
         /**
-         * 排序字段
+         * 排序字段（与 sort_by 同义，交接单里客户端传的是 sort）
          */
-        sort_by?: string;
+        sort?: 'sort' | 'latest' | 'itemCount' | 'views';
         /**
-         * 排序方向 ASC / DESC（默认 DESC）
+         * 排序字段（优先于 sort）：sort=人工排序位(默认)、latest=最新、itemCount=文章数、views=浏览数
          */
-        sort_order?: string;
+        sort_by?: 'sort' | 'latest' | 'itemCount' | 'views';
+        /**
+         * 排序方向，大小写不敏感，默认 desc
+         */
+        sort_order?: 'asc' | 'desc';
         /**
          * 页码
          */
@@ -38686,7 +38702,7 @@ export type CollectionControllerArticleCollectionInfoData = {
     };
     path: {
         /**
-         * articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * articleId
          */
         article_id: string;
     };
@@ -38909,7 +38925,7 @@ export type CollectionControllerCheckArticleData = {
     };
     path: {
         /**
-         * articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * articleId
          */
         article_id: string;
     };
@@ -39801,11 +39817,11 @@ export type CollectionControllerRemoveArticleData = {
     };
     path: {
         /**
-         * 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 合集 ID
          */
         id: string;
         /**
-         * 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 文章 ID
          */
         article_id: string;
     };
@@ -40028,11 +40044,11 @@ export type CollectionControllerAddArticleData = {
     };
     path: {
         /**
-         * 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 合集 ID
          */
         id: string;
         /**
-         * 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 文章 ID
          */
         article_id: string;
     };
@@ -40721,13 +40737,13 @@ export type CommentControllerFindAllCommentsData = {
          */
         limit?: number;
         /**
-         * 只看帖主（文章作者）的评论 example(false)
+         * 只看帖主（文章作者）的评论
          */
-        only_author?: string;
+        only_author?: boolean;
         /**
          * 排序方式（置顶恒在最前）
          */
-        sort_by?: string;
+        sort_by?: 'latest' | 'hot' | 'oldest';
         article_id?: string;
         user_id?: string;
         keyword?: string;
@@ -41161,13 +41177,13 @@ export type CommentControllerFindAllData = {
          */
         limit?: number;
         /**
-         * 只看帖主（文章作者）的评论 example(false)
+         * 只看帖主（文章作者）的评论
          */
-        only_author?: string;
+        only_author?: boolean;
         /**
          * 排序方式（置顶恒在最前，仅影响非置顶部分）
          */
-        sort_by?: string;
+        sort_by?: 'latest' | 'hot' | 'oldest';
     };
     url: '/comment/article/{id}';
 };
@@ -41611,15 +41627,18 @@ export type CommentControllerGetUserCommentsData = {
         'Device-Type'?: string;
     };
     path: {
+        /**
+         * 路径参数（handler 缺 @Param 注解，由转换器补齐）
+         */
         user_id: string;
     };
     query?: {
         /**
-         * 页码 example(1)
+         * 页码
          */
         page?: number;
         /**
-         * 每页条数 example(10)
+         * 每页条数
          */
         limit?: number;
     };
@@ -42049,11 +42068,11 @@ export type CommentControllerFindOneData = {
     };
     query?: {
         /**
-         * 回复页码 example(1)
+         * 回复页码
          */
         page?: number;
         /**
-         * 回复每页条数 example(10)
+         * 回复每页条数
          */
         limit?: number;
         /**
@@ -43870,7 +43889,7 @@ export type DecorationControllerFindAllActivitiesResponses = {
 export type DecorationControllerFindAllActivitiesResponse = DecorationControllerFindAllActivitiesResponses[keyof DecorationControllerFindAllActivitiesResponses];
 
 export type DecorationControllerCreateActivityData = {
-    body: CreateActivityDto;
+    body: DtoDecorationActivityInputRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -44097,7 +44116,7 @@ export type DecorationControllerClaimActivityRewardData = {
     };
     path: {
         /**
-         * activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * activityId
          */
         activity_id: string;
     };
@@ -45416,7 +45435,7 @@ export type DecorationControllerCleanExpiredResponses = {
 export type DecorationControllerCleanExpiredResponse = DecorationControllerCleanExpiredResponses[keyof DecorationControllerCleanExpiredResponses];
 
 export type DecorationControllerGiftData = {
-    body: GiftDecorationDto;
+    body: DtoGiftDecorationRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -45861,7 +45880,7 @@ export type DecorationControllerUnuseDecorationData = {
     };
     path: {
         /**
-         * decorationId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * decorationId
          */
         decoration_id: string;
     };
@@ -46084,7 +46103,7 @@ export type DecorationControllerUseDecorationData = {
     };
     path: {
         /**
-         * 装饰品 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 装饰品 ID
          */
         decoration_id: string;
     };
@@ -46755,7 +46774,7 @@ export type DecorationControllerGetUserDecorationsData = {
     };
     path: {
         /**
-         * userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 用户 ID（路径参数 `user_id`）
          */
         user_id: string;
     };
@@ -49917,11 +49936,11 @@ export type EmojiPackControllerRemoveEmojiData = {
     };
     path: {
         /**
-         * id example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * id
          */
         id: string;
         /**
-         * emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * emojiId
          */
         emoji_id: string;
     };
@@ -50144,11 +50163,11 @@ export type EmojiPackControllerUpdateEmojiSortData = {
     };
     path: {
         /**
-         * id example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * id
          */
         id: string;
         /**
-         * emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * emojiId
          */
         emoji_id: string;
     };
@@ -50804,25 +50823,9 @@ export type EmojiControllerGetRecentResponse = EmojiControllerGetRecentResponses
 export type EmojiControllerUploadData = {
     body: {
         /**
-         * 表情名称
+         * 表情图片（png/jpeg/gif/webp/svg，≤5MB）
          */
-        name: string;
-        /**
-         * 表情代码
-         */
-        code?: string;
-        /**
-         * 分类
-         */
-        category?: string;
-        /**
-         * 标签（逗号分隔）
-         */
-        tags?: string;
-        /**
-         * 是否公开
-         */
-        isPublic: boolean;
+        file: Blob | File;
     };
     headers?: {
         Authorization?: string;
@@ -52379,7 +52382,7 @@ export type EmojiControllerIncrementUseCountResponses = {
 export type EmojiControllerIncrementUseCountResponse = EmojiControllerIncrementUseCountResponses[keyof EmojiControllerIncrementUseCountResponses];
 
 export type InviteControllerCreateInviteData = {
-    body: CreateInviteDto;
+    body: DtoCreateInviteRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -53734,15 +53737,15 @@ export type MessageControllerFindAllData = {
         /**
          * 消息类型，缺省=全部
          */
-        type?: string;
+        type?: 'private' | 'system' | 'notification';
         /**
-         * 是否已读，缺省=不筛选 example(false)
+         * 是否已读，缺省=不筛选
          */
-        is_read?: string;
+        is_read?: boolean;
         /**
-         * 是否全员广播，缺省=不筛选 example(false)
+         * 是否全员广播，缺省=不筛选
          */
-        is_broadcast?: string;
+        is_broadcast?: boolean;
     };
     url: '/message';
 };
@@ -54604,17 +54607,17 @@ export type MessageControllerGetPrivateConversationData = {
     };
     path: {
         /**
-         * userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 用户 ID（路径参数 `user_id`）
          */
         user_id: string;
     };
     query?: {
         /**
-         * 游标（上一页最后一条的 cursor） example(eyJpZCI6IjlmMWQyZTM0In0)
+         * 游标（上一页最后一条的 cursor）
          */
         cursor?: string;
         /**
-         * 每页条数，默认 20 example(20)
+         * 每页条数，默认 20
          */
         limit?: number;
     };
@@ -55065,25 +55068,25 @@ export type MessageControllerSearchData = {
         /**
          * 消息类型
          */
-        type?: string;
+        type?: 'private' | 'system' | 'notification';
         /**
          * 是否已读
          */
-        is_read?: string;
+        is_read?: boolean;
         /**
          * 是否全员广播
          */
-        is_broadcast?: string;
+        is_broadcast?: boolean;
         /**
-         * 关键词（匹配正文/标题） example(活动)
+         * 关键词（匹配正文/标题）
          */
         keyword?: string;
         /**
-         * 发送者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 发送者用户 ID
          */
         sender_id?: string;
         /**
-         * 接收者用户 ID example(1a2b3c4d-5678-4abc-9def-0123456789ab)
+         * 接收者用户 ID
          */
         receiver_id?: string;
     };
@@ -55967,7 +55970,7 @@ export type MessageControllerUpdateResponses = {
 export type MessageControllerUpdateResponse = MessageControllerUpdateResponses[keyof MessageControllerUpdateResponses];
 
 export type MessageControllerBatchOperationData = {
-    body: BatchMessageDto;
+    body: DtoBatchMessageRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -56194,7 +56197,7 @@ export type MessageControllerUnblockPrivateUserData = {
     };
     path: {
         /**
-         * userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 用户 ID（路径参数 `user_id`）
          */
         user_id: string;
     };
@@ -56408,7 +56411,7 @@ export type MessageControllerUnblockPrivateUserResponses = {
 export type MessageControllerUnblockPrivateUserResponse = MessageControllerUnblockPrivateUserResponses[keyof MessageControllerUnblockPrivateUserResponses];
 
 export type MessageControllerBlockPrivateUserData = {
-    body?: never;
+    body: DtoBlockUserRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -56417,7 +56420,7 @@ export type MessageControllerBlockPrivateUserData = {
     };
     path: {
         /**
-         * userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 用户 ID（路径参数 `user_id`）
          */
         user_id: string;
     };
@@ -56631,7 +56634,7 @@ export type MessageControllerBlockPrivateUserResponses = {
 export type MessageControllerBlockPrivateUserResponse = MessageControllerBlockPrivateUserResponses[keyof MessageControllerBlockPrivateUserResponses];
 
 export type MessageControllerMarkPrivateConversationReadData = {
-    body?: never;
+    body: DtoBatchMessageRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -56640,7 +56643,7 @@ export type MessageControllerMarkPrivateConversationReadData = {
     };
     path: {
         /**
-         * userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 用户 ID（路径参数 `user_id`）
          */
         user_id: string;
     };
@@ -56854,7 +56857,7 @@ export type MessageControllerMarkPrivateConversationReadResponses = {
 export type MessageControllerMarkPrivateConversationReadResponse = MessageControllerMarkPrivateConversationReadResponses[keyof MessageControllerMarkPrivateConversationReadResponses];
 
 export type MessageControllerMarkPrivateMessagesReadData = {
-    body: BatchReadPrivateMessagesDto;
+    body: DtoBatchMessageRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -57072,7 +57075,7 @@ export type MessageControllerMarkPrivateMessagesReadResponses = {
 export type MessageControllerMarkPrivateMessagesReadResponse = MessageControllerMarkPrivateMessagesReadResponses[keyof MessageControllerMarkPrivateMessagesReadResponses];
 
 export type MessageControllerRecallPrivateMessageData = {
-    body: RecallPrivateMessageDto;
+    body: DtoRecallPrivateRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -57304,7 +57307,7 @@ export type MessageControllerSendPrivateMessageData = {
     };
     path: {
         /**
-         * 接收者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 接收者用户 ID
          */
         user_id: string;
     };
@@ -57507,14 +57510,14 @@ export type MessageControllerMarkAllAsReadData = {
         /**
          * 只标记该类型的消息，缺省=全部类型
          */
-        type?: string;
+        type?: 'private' | 'system' | 'notification';
     };
     url: '/message/read-all';
 };
 
 export type MessageControllerMarkAllAsReadErrors = {
     /**
-     * Invalid request (10001)
+     * Bad Request
      */
     400: DtoResponseBody;
     /**
@@ -57695,7 +57698,7 @@ export type MessageControllerMarkAllAsReadResponses = {
 export type MessageControllerMarkAllAsReadResponse = MessageControllerMarkAllAsReadResponses[keyof MessageControllerMarkAllAsReadResponses];
 
 export type MessageControllerMarkAsReadData = {
-    body?: never;
+    body: DtoMarkAllReadRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -58172,7 +58175,7 @@ export type OrderControllerFindByOrderNoData = {
     };
     path: {
         /**
-         * orderNo example(PA20261127000001)
+         * orderNo
          */
         order_no: string;
     };
@@ -59263,7 +59266,7 @@ export type OrderControllerFindOneResponses = {
 export type OrderControllerFindOneResponse = OrderControllerFindOneResponses[keyof OrderControllerFindOneResponses];
 
 export type OrderControllerCancelOrderData = {
-    body?: never;
+    body: DtoOrderRefundRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -60338,7 +60341,7 @@ export type PaymentControllerFindPaymentByOrderIdData = {
     };
     path: {
         /**
-         * orderId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * orderId
          */
         order_id: string;
     };
@@ -64951,7 +64954,7 @@ export type PointsControllerGetMyTaskProgressData = {
     };
     path: {
         /**
-         * activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * activityId
          */
         activity_id: string;
     };
@@ -65648,7 +65651,7 @@ export type PointsControllerGetUserBalanceData = {
     };
     path: {
         /**
-         * userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 用户 ID（路径参数 `user_id`）
          */
         user_id: string;
     };
@@ -65871,17 +65874,17 @@ export type PointsControllerGetUserTransactionsData = {
     };
     path: {
         /**
-         * userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * 用户 ID（路径参数 `user_id`）
          */
         user_id: string;
     };
     query?: {
         /**
-         * 页码 example(1)
+         * 页码
          */
         page?: number;
         /**
-         * 每页条数 example(10)
+         * 每页条数
          */
         limit?: number;
     };
@@ -67645,13 +67648,13 @@ export type RoleControllerFindWithPaginationData = {
          */
         limit?: number;
         /**
-         * 角色名过滤 example(管理员)
+         * 角色名过滤
          */
         name?: string;
         /**
-         * 是否启用过滤（不传=不过滤） example(true)
+         * 是否启用过滤（不传=不过滤）
          */
-        is_active?: string;
+        is_active?: boolean;
     };
     url: '/role/list';
 };
@@ -68979,7 +68982,7 @@ export type RoleControllerBindMenusResponses = {
 export type RoleControllerBindMenusResponse = RoleControllerBindMenusResponses[keyof RoleControllerBindMenusResponses];
 
 export type RoleControllerCopyRoleData = {
-    body?: never;
+    body: DtoCopyRoleRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -71024,13 +71027,13 @@ export type SearchControllerSearchArticlesData = {
          */
         keyword?: string;
         /**
-         * 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
+         * 分类 ID
          */
         category_id?: string;
         /**
-         * 排序方式（默认 relevance）example(relevance)
+         * 排序方式（默认 relevance）
          */
-        sort_by?: string;
+        sort_by?: 'relevance' | 'latest' | 'views' | 'likes';
         /**
          * 页码
          */
@@ -71259,7 +71262,24 @@ export type SearchControllerGetHotKeywordsData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * 统计近 N 天（默认 7，上限 90）
+         */
+        days?: number;
+        /**
+         * 返回条数（默认 10，上限 50）
+         */
+        limit?: number;
+        /**
+         * 只统计命中结果数 ≥ N 的关键词（默认 1）
+         */
+        min_results?: number;
+        /**
+         * 检索场景（空 = 全场景）
+         */
+        scene?: 'article' | 'global';
+    };
     url: '/search/hot';
 };
 
@@ -72138,7 +72158,7 @@ export type SearchControllerClearArticlesResponses = {
 export type SearchControllerClearArticlesResponse = SearchControllerClearArticlesResponses[keyof SearchControllerClearArticlesResponses];
 
 export type SearchControllerSyncArticlesData = {
-    body?: never;
+    body?: DtoSearchSyncRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;
@@ -72366,15 +72386,27 @@ export type SearchControllerSearchTagsData = {
     path?: never;
     query?: {
         /**
-         * 标签名关键字 example(风景)
+         * 标签名关键字
          */
         keyword?: string;
         /**
-         * 页码 example(1)
+         * 标签名关键字（旧名，keyword 为空时兜底）
+         */
+        name?: string;
+        /**
+         * 排序字段（与 /tag 同口径）
+         */
+        sort_by?: 'sort' | 'hot' | 'latest' | 'articleCount' | 'followCount';
+        /**
+         * 排序方向，大小写不敏感，默认 desc
+         */
+        sort_order?: 'asc' | 'desc';
+        /**
+         * 页码
          */
         page?: number;
         /**
-         * 每页条数 example(10)
+         * 每页条数
          */
         limit?: number;
     };
@@ -73048,29 +73080,29 @@ export type TagControllerFindAllData = {
     path?: never;
     query?: {
         /**
-         * 页码 example(1)
+         * 页码
          */
         page?: number;
         /**
-         * 每页条数 example(10)
+         * 每页条数
          */
         limit?: number;
         /**
-         * 标签名关键字（推荐）example(风景)
+         * 标签名关键字（推荐）
          */
         keyword?: string;
         /**
-         * 标签名关键字（旧名，keyword 为空时兜底）example(风景)
+         * 标签名关键字（旧名，keyword 为空时兜底）
          */
         name?: string;
         /**
-         * 排序字段 example(article_count)
+         * 排序字段：sort=人工排序位(默认)、hot=文章数最多(等价 articleCount)、latest=最新、articleCount/followCount=计数字段
          */
-        sort_by?: string;
+        sort_by?: 'sort' | 'hot' | 'latest' | 'articleCount' | 'followCount';
         /**
-         * 排序方向（默认 DESC）example(DESC)
+         * 排序方向，大小写不敏感，默认 desc
          */
-        sort_order?: string;
+        sort_order?: 'asc' | 'desc';
     };
     url: '/tag';
 };
@@ -73511,23 +73543,23 @@ export type TagControllerGetFollowedTagsData = {
     path?: never;
     query?: {
         /**
-         * 页码 example(1)
+         * 页码
          */
         page?: number;
         /**
-         * 每页条数 example(10)
+         * 每页条数
          */
         limit?: number;
         /**
-         * 目标用户 ID（缺省看自己）example(64b59ed4-1a2b-4c3d-8e9f-0123456789ab)
+         * 目标用户 ID（缺省看自己）
          */
         user_id?: string;
         /**
-         * 标签名关键字（推荐）example(风景)
+         * 标签名关键字（推荐）
          */
         keyword?: string;
         /**
-         * 标签名关键字（旧名，keyword 为空时兜底）example(风景)
+         * 标签名关键字（旧名，keyword 为空时兜底）
          */
         name?: string;
     };
@@ -76184,8 +76216,10 @@ export type UploadControllerGetMigrationStatsResponse = UploadControllerGetMigra
 
 export type UploadControllerUploadAvatarData = {
     body: {
-        metadata?: string;
-        files?: Blob | File;
+        /**
+         * 头像文件本体
+         */
+        file: Blob | File;
     };
     headers?: {
         Authorization?: string;
@@ -76623,9 +76657,18 @@ export type UploadControllerConfirmUploadResponse = UploadControllerConfirmUploa
 
 export type UploadControllerUploadFileData = {
     body: {
+        /**
+         * 文件本体
+         */
         file: Blob | File;
+        /**
+         * 场景：article/avatar/comment
+         */
+        scene?: 'avatar' | 'comment' | 'article' | 'other';
+        /**
+         * 秒传用文件元信息 JSON（hash/name）；本次导出漏写，前端仍会传
+         */
         metadata?: string;
-        scene?: 'image' | 'avatar' | 'other';
     };
     headers?: {
         Authorization?: string;
@@ -76854,7 +76897,7 @@ export type UploadControllerFillMissingMetadataData = {
     path?: never;
     query?: {
         /**
-         * 单批处理条数，默认 100
+         * 本批上限（默认 100）
          */
         limit?: number;
     };
@@ -77067,16 +77110,7 @@ export type UploadControllerFillMissingMetadataResponses = {
 export type UploadControllerFillMissingMetadataResponse = UploadControllerFillMissingMetadataResponses[keyof UploadControllerFillMissingMetadataResponses];
 
 export type UploadControllerProcessUncompressedImagesData = {
-    body: {
-        /**
-         * 处理数量限制
-         */
-        limit?: number;
-        /**
-         * 模拟运行（不实际处理）
-         */
-        dryRun?: boolean;
-    };
+    body?: DtoMigrationProcessRequest;
     headers?: {
         Authorization?: string;
         'Device-Id'?: string;

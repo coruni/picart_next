@@ -292,7 +292,7 @@ export function DashboardRolesPage() {
               limit: pageSize,
               name: typeof name === "string" && name ? name : undefined,
               is_active:
-                isActive === "true" ? "true" : isActive === "false" ? "false" : undefined,
+                isActive === "true" ? true : isActive === "false" ? false : undefined,
             },
           });
 

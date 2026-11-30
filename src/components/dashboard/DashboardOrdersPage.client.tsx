@@ -164,6 +164,7 @@ export function DashboardOrdersPage() {
       if (actionType === "cancel") {
         await orderControllerCancelOrder({
           path: { id: String(actionItem.id) },
+          body: {},
         });
       } else if (actionType === "refund") {
         await orderControllerRequestRefund({

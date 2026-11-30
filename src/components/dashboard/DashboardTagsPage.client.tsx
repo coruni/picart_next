@@ -204,8 +204,8 @@ export function DashboardTagsPage() {
               page: current,
               limit: pageSize,
               name: typeof name === "string" && name ? name : undefined,
-              sort_by: "createdAt",
-              sort_order: "DESC",
+              sort_by: "latest",
+              sort_order: "desc",
             },
           });
 

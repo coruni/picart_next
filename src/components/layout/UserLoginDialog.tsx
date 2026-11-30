@@ -316,7 +316,7 @@ export function UserLoginDialog() {
         await userControllerResetPassword({
           body: {
             email: values.email,
-            newPassword: values.password,
+            new_password: values.password,
             code: values.code,
           },
         });

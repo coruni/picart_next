@@ -166,7 +166,7 @@ export const ReactionPanel = ({
     try {
       await articleControllerLike({
         path: { id: articleId.toString() },
-        body: { reactionType },
+        body: { reaction_type: reactionType },
       });
 
       const newStats = { ...stats };

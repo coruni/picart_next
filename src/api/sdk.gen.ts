@@ -112,17 +112,38 @@ export const wechatOAuthControllerWebUrl = <ThrowOnError extends boolean = false
 /**
  * 手机验证码登录
  */
-export const authControllerSmsLogin = <ThrowOnError extends boolean = false>(options?: Options<AuthControllerSmsLoginData, ThrowOnError>) => (options?.client ?? client).post<AuthControllerSmsLoginResponses, AuthControllerSmsLoginErrors, ThrowOnError>({ url: '/auth/sms/login', ...options });
+export const authControllerSmsLogin = <ThrowOnError extends boolean = false>(options: Options<AuthControllerSmsLoginData, ThrowOnError>) => (options.client ?? client).post<AuthControllerSmsLoginResponses, AuthControllerSmsLoginErrors, ThrowOnError>({
+    url: '/auth/sms/login',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 发送短信验证码
  */
-export const authControllerSendSmsCode = <ThrowOnError extends boolean = false>(options?: Options<AuthControllerSendSmsCodeData, ThrowOnError>) => (options?.client ?? client).post<AuthControllerSendSmsCodeResponses, AuthControllerSendSmsCodeErrors, ThrowOnError>({ url: '/auth/sms/send', ...options });
+export const authControllerSendSmsCode = <ThrowOnError extends boolean = false>(options: Options<AuthControllerSendSmsCodeData, ThrowOnError>) => (options.client ?? client).post<AuthControllerSendSmsCodeResponses, AuthControllerSendSmsCodeErrors, ThrowOnError>({
+    url: '/auth/sms/send',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 撤销认证
  */
-export const userControllerRevoke = <ThrowOnError extends boolean = false>(options: Options<UserControllerRevokeData, ThrowOnError>) => (options.client ?? client).post<UserControllerRevokeResponses, UserControllerRevokeErrors, ThrowOnError>({ url: '/user/certification/admin/applications/{id}/revoke', ...options });
+export const userControllerRevoke = <ThrowOnError extends boolean = false>(options: Options<UserControllerRevokeData, ThrowOnError>) => (options.client ?? client).post<UserControllerRevokeResponses, UserControllerRevokeErrors, ThrowOnError>({
+    url: '/user/certification/admin/applications/{id}/revoke',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 提交认证申请
@@ -150,8 +171,6 @@ export const userControllerSendVerificationCode = <ThrowOnError extends boolean 
 
 /**
  * 用户登录
- *
- * 账号（用户名或邮箱）+ 密码登录；Device-Id 头用于多端会话管理
  */
 export const userControllerLogin = <ThrowOnError extends boolean = false>(options: Options<UserControllerLoginData, ThrowOnError>) => (options.client ?? client).post<UserControllerLoginResponses, UserControllerLoginErrors, ThrowOnError>({
     url: '/user/login',
@@ -164,8 +183,6 @@ export const userControllerLogin = <ThrowOnError extends boolean = false>(option
 
 /**
  * 退出登录
- *
- * 删除当前设备会话并把当前 token 加入黑名单
  */
 export const userControllerLogout = <ThrowOnError extends boolean = false>(options?: Options<UserControllerLogoutData, ThrowOnError>) => (options?.client ?? client).post<UserControllerLogoutResponses, UserControllerLogoutErrors, ThrowOnError>({ url: '/user/logout', ...options });
 
@@ -225,19 +242,17 @@ export const userControllerChangePassword = <ThrowOnError extends boolean = fals
 /**
  * 邮箱验证码重置密码
  */
-export const userControllerResetPassword = <ThrowOnError extends boolean = false>(options?: Options<UserControllerResetPasswordData, ThrowOnError>) => (options?.client ?? client).post<UserControllerResetPasswordResponses, UserControllerResetPasswordErrors, ThrowOnError>({
+export const userControllerResetPassword = <ThrowOnError extends boolean = false>(options: Options<UserControllerResetPasswordData, ThrowOnError>) => (options.client ?? client).post<UserControllerResetPasswordResponses, UserControllerResetPasswordErrors, ThrowOnError>({
     url: '/user/password/reset',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
 /**
  * 刷新 access token
- *
- * 用 refreshToken 换取新的 access token；需 Device-Id 头（服务端据此校验设备会话）
  */
 export const userControllerRefreshToken = <ThrowOnError extends boolean = false>(options: Options<UserControllerRefreshTokenData, ThrowOnError>) => (options.client ?? client).post<UserControllerRefreshTokenResponses, UserControllerRefreshTokenErrors, ThrowOnError>({
     url: '/user/refresh-token',
@@ -250,8 +265,6 @@ export const userControllerRefreshToken = <ThrowOnError extends boolean = false>
 
 /**
  * 用户注册
- *
- * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
  */
 export const userControllerRegisterUser = <ThrowOnError extends boolean = false>(options: Options<UserControllerRegisterUserData, ThrowOnError>) => (options.client ?? client).post<UserControllerRegisterUserResponses, UserControllerRegisterUserErrors, ThrowOnError>({
     url: '/user/register',
@@ -348,7 +361,14 @@ export const configControllerGetPublicConfigs = <ThrowOnError extends boolean = 
 /**
  * 删除敏感词
  */
-export const configControllerRemoveSensitiveWord = <ThrowOnError extends boolean = false>(options?: Options<ConfigControllerRemoveSensitiveWordData, ThrowOnError>) => (options?.client ?? client).delete<ConfigControllerRemoveSensitiveWordResponses, ConfigControllerRemoveSensitiveWordErrors, ThrowOnError>({ url: '/config/sensitive-words', ...options });
+export const configControllerRemoveSensitiveWord = <ThrowOnError extends boolean = false>(options: Options<ConfigControllerRemoveSensitiveWordData, ThrowOnError>) => (options.client ?? client).delete<ConfigControllerRemoveSensitiveWordResponses, ConfigControllerRemoveSensitiveWordErrors, ThrowOnError>({
+    url: '/config/sensitive-words',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 敏感词列表
@@ -358,7 +378,14 @@ export const configControllerFindAllSensitiveWords = <ThrowOnError extends boole
 /**
  * 新增敏感词
  */
-export const configControllerCreateSensitiveWord = <ThrowOnError extends boolean = false>(options?: Options<ConfigControllerCreateSensitiveWordData, ThrowOnError>) => (options?.client ?? client).post<ConfigControllerCreateSensitiveWordResponses, ConfigControllerCreateSensitiveWordErrors, ThrowOnError>({ url: '/config/sensitive-words', ...options });
+export const configControllerCreateSensitiveWord = <ThrowOnError extends boolean = false>(options: Options<ConfigControllerCreateSensitiveWordData, ThrowOnError>) => (options.client ?? client).post<ConfigControllerCreateSensitiveWordResponses, ConfigControllerCreateSensitiveWordErrors, ThrowOnError>({
+    url: '/config/sensitive-words',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 删除配置项
@@ -385,12 +412,26 @@ export const configControllerUpdate = <ThrowOnError extends boolean = false>(opt
 /**
  * 批量删除敏感词
  */
-export const configControllerBatchRemoveSensitiveWords = <ThrowOnError extends boolean = false>(options?: Options<ConfigControllerBatchRemoveSensitiveWordsData, ThrowOnError>) => (options?.client ?? client).delete<ConfigControllerBatchRemoveSensitiveWordsResponses, ConfigControllerBatchRemoveSensitiveWordsErrors, ThrowOnError>({ url: '/config/sensitive-words/batch', ...options });
+export const configControllerBatchRemoveSensitiveWords = <ThrowOnError extends boolean = false>(options: Options<ConfigControllerBatchRemoveSensitiveWordsData, ThrowOnError>) => (options.client ?? client).delete<ConfigControllerBatchRemoveSensitiveWordsResponses, ConfigControllerBatchRemoveSensitiveWordsErrors, ThrowOnError>({
+    url: '/config/sensitive-words/batch',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 批量导入敏感词
  */
-export const configControllerBatchCreateSensitiveWords = <ThrowOnError extends boolean = false>(options?: Options<ConfigControllerBatchCreateSensitiveWordsData, ThrowOnError>) => (options?.client ?? client).post<ConfigControllerBatchCreateSensitiveWordsResponses, ConfigControllerBatchCreateSensitiveWordsErrors, ThrowOnError>({ url: '/config/sensitive-words/batch', ...options });
+export const configControllerBatchCreateSensitiveWords = <ThrowOnError extends boolean = false>(options: Options<ConfigControllerBatchCreateSensitiveWordsData, ThrowOnError>) => (options.client ?? client).post<ConfigControllerBatchCreateSensitiveWordsResponses, ConfigControllerBatchCreateSensitiveWordsErrors, ThrowOnError>({
+    url: '/config/sensitive-words/batch',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 清空敏感词缓存
@@ -450,8 +491,6 @@ export const contentAuditControllerAuditText = <ThrowOnError extends boolean = f
 
 /**
  * 用户列表
- *
- * 分页查询用户，支持 keyword（或 username）模糊搜索
  */
 export const userControllerFindAll = <ThrowOnError extends boolean = false>(options?: Options<UserControllerFindAllData, ThrowOnError>) => (options?.client ?? client).get<UserControllerFindAllResponses, UserControllerFindAllErrors, ThrowOnError>({ url: '/user', ...options });
 
@@ -513,8 +552,6 @@ export const userControllerGetProfile = <ThrowOnError extends boolean = false>(o
 
 /**
  * 更新当前用户资料
- *
- * 昵称/头像/背景/简介等字段，请求体见 service.UpdateProfileInput
  */
 export const userControllerUpdateProfile = <ThrowOnError extends boolean = false>(options: Options<UserControllerUpdateProfileData, ThrowOnError>) => (options.client ?? client).patch<UserControllerUpdateProfileResponses, UserControllerUpdateProfileErrors, ThrowOnError>({
     url: '/user/profile',
@@ -605,7 +642,14 @@ export const userControllerCheckMembershipStatus = <ThrowOnError extends boolean
 /**
  * 申请注销账号
  */
-export const userControllerRequestAccountDeletion = <ThrowOnError extends boolean = false>(options?: Options<UserControllerRequestAccountDeletionData, ThrowOnError>) => (options?.client ?? client).post<UserControllerRequestAccountDeletionResponses, UserControllerRequestAccountDeletionErrors, ThrowOnError>({ url: '/user/account/deletion', ...options });
+export const userControllerRequestAccountDeletion = <ThrowOnError extends boolean = false>(options: Options<UserControllerRequestAccountDeletionData, ThrowOnError>) => (options.client ?? client).post<UserControllerRequestAccountDeletionResponses, UserControllerRequestAccountDeletionErrors, ThrowOnError>({
+    url: '/user/account/deletion',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 取消注销申请
@@ -632,12 +676,26 @@ export const userControllerBatchCheckMembershipStatus = <ThrowOnError extends bo
 /**
  * 绑定手机号
  */
-export const userProfileControllerBindPhone = <ThrowOnError extends boolean = false>(options?: Options<UserProfileControllerBindPhoneData, ThrowOnError>) => (options?.client ?? client).post<UserProfileControllerBindPhoneResponses, UserProfileControllerBindPhoneErrors, ThrowOnError>({ url: '/user/profile/phone', ...options });
+export const userProfileControllerBindPhone = <ThrowOnError extends boolean = false>(options: Options<UserProfileControllerBindPhoneData, ThrowOnError>) => (options.client ?? client).post<UserProfileControllerBindPhoneResponses, UserProfileControllerBindPhoneErrors, ThrowOnError>({
+    url: '/user/profile/phone',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 发送绑定手机验证码
  */
-export const userProfileControllerSendBindPhoneCode = <ThrowOnError extends boolean = false>(options?: Options<UserProfileControllerSendBindPhoneCodeData, ThrowOnError>) => (options?.client ?? client).post<UserProfileControllerSendBindPhoneCodeResponses, UserProfileControllerSendBindPhoneCodeErrors, ThrowOnError>({ url: '/user/profile/phone/code', ...options });
+export const userProfileControllerSendBindPhoneCode = <ThrowOnError extends boolean = false>(options: Options<UserProfileControllerSendBindPhoneCodeData, ThrowOnError>) => (options.client ?? client).post<UserProfileControllerSendBindPhoneCodeResponses, UserProfileControllerSendBindPhoneCodeErrors, ThrowOnError>({
+    url: '/user/profile/phone/code',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 每日签到
@@ -647,7 +705,14 @@ export const userControllerSignIn = <ThrowOnError extends boolean = false>(optio
 /**
  * 钱包提现
  */
-export const userControllerWithdrawWallet = <ThrowOnError extends boolean = false>(options?: Options<UserControllerWithdrawWalletData, ThrowOnError>) => (options?.client ?? client).post<UserControllerWithdrawWalletResponses, UserControllerWithdrawWalletErrors, ThrowOnError>({ url: '/user/wallet/withdraw', ...options });
+export const userControllerWithdrawWallet = <ThrowOnError extends boolean = false>(options: Options<UserControllerWithdrawWalletData, ThrowOnError>) => (options.client ?? client).post<UserControllerWithdrawWalletResponses, UserControllerWithdrawWalletErrors, ThrowOnError>({
+    url: '/user/wallet/withdraw',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 关注用户
@@ -756,15 +821,11 @@ export const achievementControllerClaimReward = <ThrowOnError extends boolean = 
 
 /**
  * 文章列表
- *
- * 分页浏览文章，支持标题/分类/标签/类型/状态筛选；携带 token 时返回当前用户互动状态
  */
 export const articleControllerFindAll = <ThrowOnError extends boolean = false>(options?: Options<ArticleControllerFindAllData, ThrowOnError>) => (options?.client ?? client).get<ArticleControllerFindAllResponses, ArticleControllerFindAllErrors, ThrowOnError>({ url: '/article', ...options });
 
 /**
  * 创建文章
- *
- * 提交文章（图片/混合/视频），入内容审核流程
  */
 export const articleControllerCreate = <ThrowOnError extends boolean = false>(options: Options<ArticleControllerCreateData, ThrowOnError>) => (options.client ?? client).post<ArticleControllerCreateResponses, ArticleControllerCreateErrors, ThrowOnError>({
     url: '/article',
@@ -788,7 +849,7 @@ export const articleControllerGetUserBrowseHistory = <ThrowOnError extends boole
 /**
  * 最近浏览
  */
-export const articleControllerGetRecentBrowsedArticles = <ThrowOnError extends boolean = false>(options: Options<ArticleControllerGetRecentBrowsedArticlesData, ThrowOnError>) => (options.client ?? client).get<ArticleControllerGetRecentBrowsedArticlesResponses, ArticleControllerGetRecentBrowsedArticlesErrors, ThrowOnError>({ url: '/article/browse/recent', ...options });
+export const articleControllerGetRecentBrowsedArticles = <ThrowOnError extends boolean = false>(options?: Options<ArticleControllerGetRecentBrowsedArticlesData, ThrowOnError>) => (options?.client ?? client).get<ArticleControllerGetRecentBrowsedArticlesResponses, ArticleControllerGetRecentBrowsedArticlesErrors, ThrowOnError>({ url: '/article/browse/recent', ...options });
 
 /**
  * 浏览统计
@@ -880,7 +941,14 @@ export const articleControllerGetLikeStatus = <ThrowOnError extends boolean = fa
 /**
  * 批量删除浏览记录
  */
-export const articleControllerBatchDeleteBrowseHistory = <ThrowOnError extends boolean = false>(options?: Options<ArticleControllerBatchDeleteBrowseHistoryData, ThrowOnError>) => (options?.client ?? client).post<ArticleControllerBatchDeleteBrowseHistoryResponses, ArticleControllerBatchDeleteBrowseHistoryErrors, ThrowOnError>({ url: '/article/browse/batch-delete', ...options });
+export const articleControllerBatchDeleteBrowseHistory = <ThrowOnError extends boolean = false>(options: Options<ArticleControllerBatchDeleteBrowseHistoryData, ThrowOnError>) => (options.client ?? client).post<ArticleControllerBatchDeleteBrowseHistoryResponses, ArticleControllerBatchDeleteBrowseHistoryErrors, ThrowOnError>({
+    url: '/article/browse/batch-delete',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 上报阅读进度
@@ -936,7 +1004,14 @@ export const articleControllerLike = <ThrowOnError extends boolean = false>(opti
 /**
  * 分享文章
  */
-export const articleControllerShare = <ThrowOnError extends boolean = false>(options: Options<ArticleControllerShareData, ThrowOnError>) => (options.client ?? client).post<ArticleControllerShareResponses, ArticleControllerShareErrors, ThrowOnError>({ url: '/article/{id}/share', ...options });
+export const articleControllerShare = <ThrowOnError extends boolean = false>(options: Options<ArticleControllerShareData, ThrowOnError>) => (options.client ?? client).post<ArticleControllerShareResponses, ArticleControllerShareErrors, ThrowOnError>({
+    url: '/article/{id}/share',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 设置/取消精华
@@ -1143,8 +1218,6 @@ export const commentControllerFindAllComments = <ThrowOnError extends boolean = 
 
 /**
  * 创建评论
- *
- * 对文章发表评论，入 text-audit 队列异步审核
  */
 export const commentControllerCreate = <ThrowOnError extends boolean = false>(options: Options<CommentControllerCreateData, ThrowOnError>) => (options.client ?? client).post<CommentControllerCreateResponses, CommentControllerCreateErrors, ThrowOnError>({
     url: '/comment',
@@ -1562,8 +1635,6 @@ export const messageControllerFindAll = <ThrowOnError extends boolean = false>(o
 
 /**
  * 创建站内消息
- *
- * 创建全员/部分/个人通知；管理员（message:manage）可指定接收范围
  */
 export const messageControllerCreate = <ThrowOnError extends boolean = false>(options: Options<MessageControllerCreateData, ThrowOnError>) => (options.client ?? client).post<MessageControllerCreateResponses, MessageControllerCreateErrors, ThrowOnError>({
     url: '/message',
@@ -1641,12 +1712,26 @@ export const messageControllerUnblockPrivateUser = <ThrowOnError extends boolean
 /**
  * 拉黑用户
  */
-export const messageControllerBlockPrivateUser = <ThrowOnError extends boolean = false>(options: Options<MessageControllerBlockPrivateUserData, ThrowOnError>) => (options.client ?? client).post<MessageControllerBlockPrivateUserResponses, MessageControllerBlockPrivateUserErrors, ThrowOnError>({ url: '/message/private/block/{user_id}', ...options });
+export const messageControllerBlockPrivateUser = <ThrowOnError extends boolean = false>(options: Options<MessageControllerBlockPrivateUserData, ThrowOnError>) => (options.client ?? client).post<MessageControllerBlockPrivateUserResponses, MessageControllerBlockPrivateUserErrors, ThrowOnError>({
+    url: '/message/private/block/{user_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 整会话已读
  */
-export const messageControllerMarkPrivateConversationRead = <ThrowOnError extends boolean = false>(options: Options<MessageControllerMarkPrivateConversationReadData, ThrowOnError>) => (options.client ?? client).post<MessageControllerMarkPrivateConversationReadResponses, MessageControllerMarkPrivateConversationReadErrors, ThrowOnError>({ url: '/message/private/conversations/{user_id}/read', ...options });
+export const messageControllerMarkPrivateConversationRead = <ThrowOnError extends boolean = false>(options: Options<MessageControllerMarkPrivateConversationReadData, ThrowOnError>) => (options.client ?? client).post<MessageControllerMarkPrivateConversationReadResponses, MessageControllerMarkPrivateConversationReadErrors, ThrowOnError>({
+    url: '/message/private/conversations/{user_id}/read',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 批量私信已读
@@ -1699,7 +1784,14 @@ export const messageControllerMarkAllAsRead = <ThrowOnError extends boolean = fa
 /**
  * 单条已读
  */
-export const messageControllerMarkAsRead = <ThrowOnError extends boolean = false>(options: Options<MessageControllerMarkAsReadData, ThrowOnError>) => (options.client ?? client).post<MessageControllerMarkAsReadResponses, MessageControllerMarkAsReadErrors, ThrowOnError>({ url: '/message/{id}/read', ...options });
+export const messageControllerMarkAsRead = <ThrowOnError extends boolean = false>(options: Options<MessageControllerMarkAsReadData, ThrowOnError>) => (options.client ?? client).post<MessageControllerMarkAsReadResponses, MessageControllerMarkAsReadErrors, ThrowOnError>({
+    url: '/message/{id}/read',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 全部订单（管理端）
@@ -1734,7 +1826,14 @@ export const orderControllerFindOne = <ThrowOnError extends boolean = false>(opt
 /**
  * 取消订单
  */
-export const orderControllerCancelOrder = <ThrowOnError extends boolean = false>(options: Options<OrderControllerCancelOrderData, ThrowOnError>) => (options.client ?? client).put<OrderControllerCancelOrderResponses, OrderControllerCancelOrderErrors, ThrowOnError>({ url: '/order/{id}/cancel', ...options });
+export const orderControllerCancelOrder = <ThrowOnError extends boolean = false>(options: Options<OrderControllerCancelOrderData, ThrowOnError>) => (options.client ?? client).put<OrderControllerCancelOrderResponses, OrderControllerCancelOrderErrors, ThrowOnError>({
+    url: '/order/{id}/cancel',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 创建文章购买订单
@@ -1762,8 +1861,6 @@ export const orderControllerCreateMembershipOrder = <ThrowOnError extends boolea
 
 /**
  * 申请退款
- *
- * 余额支付原路退余额；第三方支付提交原路退款申请（均落 payment 记录）
  */
 export const orderControllerRequestRefund = <ThrowOnError extends boolean = false>(options: Options<OrderControllerRequestRefundData, ThrowOnError>) => (options.client ?? client).post<OrderControllerRequestRefundResponses, OrderControllerRequestRefundErrors, ThrowOnError>({
     url: '/order/{id}/refund',
@@ -1776,8 +1873,6 @@ export const orderControllerRequestRefund = <ThrowOnError extends boolean = fals
 
 /**
  * 易支付异步回调
- *
- * MD5 排序验签（排除 sign/sign_type）后返回文本 "success"，否则 "fail: 原因"
  */
 export const paymentControllerEpayNotify = <ThrowOnError extends boolean = false>(options: Options<PaymentControllerEpayNotifyData, ThrowOnError>) => (options.client ?? client).get<PaymentControllerEpayNotifyResponses, PaymentControllerEpayNotifyErrors, ThrowOnError>({ url: '/payment/notify/epay', ...options });
 
@@ -1798,8 +1893,6 @@ export const paymentControllerFindUserPayments = <ThrowOnError extends boolean =
 
 /**
  * 支付宝异步回调
- *
- * 验签通过并完成订单状态机后返回文本 "success"，否则返回 "failure: 原因"
  */
 export const paymentControllerAlipayNotify = <ThrowOnError extends boolean = false>(options: Options<PaymentControllerAlipayNotifyData, ThrowOnError>) => (options.client ?? client).post<PaymentControllerAlipayNotifyResponses, PaymentControllerAlipayNotifyErrors, ThrowOnError>({
     url: '/payment/notify/alipay',
@@ -1812,8 +1905,6 @@ export const paymentControllerAlipayNotify = <ThrowOnError extends boolean = fal
 
 /**
  * 微信支付异步回调
- *
- * 验签 + 解密后按微信 v3 规范返回 {"code":"SUCCESS"}；失败返 500 + {"code":"FAIL"}
  */
 export const paymentControllerWechatNotify = <ThrowOnError extends boolean = false>(options: Options<PaymentControllerWechatNotifyData, ThrowOnError>) => (options.client ?? client).post<PaymentControllerWechatNotifyResponses, PaymentControllerWechatNotifyErrors, ThrowOnError>({
     url: '/payment/notify/wechat',
@@ -1826,8 +1917,6 @@ export const paymentControllerWechatNotify = <ThrowOnError extends boolean = fal
 
 /**
  * 发起支付
- *
- * 按渠道（alipay/wechat/epay/balance）生成支付参数；渠道开关与密钥来自系统配置表
  */
 export const paymentControllerCreatePayment = <ThrowOnError extends boolean = false>(options: Options<PaymentControllerCreatePaymentData, ThrowOnError>) => (options.client ?? client).post<PaymentControllerCreatePaymentResponses, PaymentControllerCreatePaymentErrors, ThrowOnError>({
     url: '/payment/create',
@@ -2076,7 +2165,14 @@ export const roleControllerBindMenus = <ThrowOnError extends boolean = false>(op
 /**
  * 复制角色
  */
-export const roleControllerCopyRole = <ThrowOnError extends boolean = false>(options: Options<RoleControllerCopyRoleData, ThrowOnError>) => (options.client ?? client).post<RoleControllerCopyRoleResponses, RoleControllerCopyRoleErrors, ThrowOnError>({ url: '/role/{id}/copy', ...options });
+export const roleControllerCopyRole = <ThrowOnError extends boolean = false>(options: Options<RoleControllerCopyRoleData, ThrowOnError>) => (options.client ?? client).post<RoleControllerCopyRoleResponses, RoleControllerCopyRoleErrors, ThrowOnError>({
+    url: '/role/{id}/copy',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * 绑定角色权限
@@ -2174,7 +2270,14 @@ export const searchControllerClearArticles = <ThrowOnError extends boolean = fal
 /**
  * 全量同步文章到 ES
  */
-export const searchControllerSyncArticles = <ThrowOnError extends boolean = false>(options?: Options<SearchControllerSyncArticlesData, ThrowOnError>) => (options?.client ?? client).post<SearchControllerSyncArticlesResponses, SearchControllerSyncArticlesErrors, ThrowOnError>({ url: '/search/sync/articles', ...options });
+export const searchControllerSyncArticles = <ThrowOnError extends boolean = false>(options?: Options<SearchControllerSyncArticlesData, ThrowOnError>) => (options?.client ?? client).post<SearchControllerSyncArticlesResponses, SearchControllerSyncArticlesErrors, ThrowOnError>({
+    url: '/search/sync/articles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
 
 /**
  * 搜索标签
@@ -2276,7 +2379,7 @@ export const uploadControllerGetFileInfo = <ThrowOnError extends boolean = false
 export const uploadControllerGetMigrationStats = <ThrowOnError extends boolean = false>(options?: Options<UploadControllerGetMigrationStatsData, ThrowOnError>) => (options?.client ?? client).get<UploadControllerGetMigrationStatsResponses, UploadControllerGetMigrationStatsErrors, ThrowOnError>({ url: '/upload/migration/stats', ...options });
 
 /**
- * 上传头像（走图片审核）
+ * 上传头像（走图片审核，固定 scene=avatar，不加水印）
  */
 export const uploadControllerUploadAvatar = <ThrowOnError extends boolean = false>(options: Options<UploadControllerUploadAvatarData, ThrowOnError>) => (options.client ?? client).post<UploadControllerUploadAvatarResponses, UploadControllerUploadAvatarErrors, ThrowOnError>({
     ...formDataBodySerializer,

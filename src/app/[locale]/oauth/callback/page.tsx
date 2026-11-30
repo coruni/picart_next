@@ -38,7 +38,7 @@ export default function OAuthCallbackPage() {
     (async () => {
       try {
         const { data } = await userControllerGithubOAuthCallback({
-          body: { code, state: state || undefined },
+          body: { code, state: state || "" },
         });
 
         const payload = (

@@ -420,7 +420,8 @@ export function MessageCenterDetailRouteClient() {
           } else {
             await messageControllerMarkPrivateMessagesRead({
               body: {
-                messageIds: unreadIds as unknown as string[],
+                action: "read" as const,
+                message_ids: unreadIds.map(String),
               },
             });
           }
@@ -974,6 +975,7 @@ export function MessageCenterDetailRouteClient() {
     try {
       await messageControllerBlockPrivateUser({
         path: { user_id: String(selectedPrivateCounterpartId) },
+        body: {},
       });
 
       useMessageNotificationStore.setState((state) => {

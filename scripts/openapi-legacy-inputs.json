@@ -1,4 +1,19 @@
 {
+  "bodyProperties": {
+    "POST /upload/file": {
+      "properties": {
+        "metadata": {
+          "type": "string",
+          "description": "秒传用文件元信息 JSON（hash/name）；本次导出漏写，前端仍会传"
+        }
+      },
+      "enumValues": {
+        "scene": [
+          "other"
+        ]
+      }
+    }
+  },
   "GET /achievement": {
     "parameters": [
       {
@@ -142,31 +157,6 @@
         }
       }
     ]
-  },
-  "POST /article/{id}/dislike": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "properties": {}
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /article/{id}/like": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/ArticleLikeDto"
-          }
-        }
-      },
-      "required": true
-    }
   },
   "GET /banners": {
     "parameters": [
@@ -352,38 +342,6 @@
       }
     ]
   },
-  "PATCH /config": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "key": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "key",
-                "id",
-                "value"
-              ]
-            }
-          },
-          "examples": {}
-        }
-      },
-      "required": true
-    }
-  },
   "GET /decoration": {
     "parameters": [
       {
@@ -509,30 +467,6 @@
         }
       }
     ]
-  },
-  "POST /decoration/activity": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/CreateActivityDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /decoration/gift": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/GiftDecorationDto"
-          }
-        }
-      },
-      "required": true
-    }
   },
   "GET /decoration/user/my": {
     "parameters": [
@@ -754,69 +688,6 @@
       }
     ]
   },
-  "POST /emoji/upload": {
-    "requestBody": {
-      "content": {
-        "multipart/form-data": {
-          "schema": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string",
-                "description": "表情名称",
-                "example": "开心"
-              },
-              "code": {
-                "type": "string",
-                "description": "表情代码",
-                "example": ":smile:"
-              },
-              "category": {
-                "type": "string",
-                "description": "分类",
-                "example": "开心"
-              },
-              "tags": {
-                "type": "string",
-                "description": "标签（逗号分隔）",
-                "example": "开心,笑脸,高兴"
-              },
-              "isPublic": {
-                "type": "boolean",
-                "description": "是否公开",
-                "default": true,
-                "example": "true"
-              }
-            },
-            "required": [
-              "name",
-              "isPublic"
-            ]
-          },
-          "example": {
-            "name": "开心",
-            "code": ":smile:",
-            "category": "开心",
-            "tags": "开心,笑脸,高兴",
-            "isPublic": "true"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /invite": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/CreateInviteDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
   "GET /invite/earnings": {
     "parameters": [
       {
@@ -888,42 +759,6 @@
         }
       }
     ]
-  },
-  "POST /message/batch": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/BatchMessageDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /message/private/read-batch": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/BatchReadPrivateMessagesDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /message/private/recall/{id}": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/RecallPrivateMessageDto"
-          }
-        }
-      },
-      "required": true
-    }
   },
   "POST /payment/notify/alipay": {
     "requestBody": {
@@ -1241,101 +1076,7 @@
       }
     ]
   },
-  "POST /upload/avatar": {
-    "requestBody": {
-      "content": {
-        "multipart/form-data": {
-          "schema": {
-            "type": "object",
-            "properties": {
-              "metadata": {
-                "example": "",
-                "type": "string"
-              },
-              "files": {
-                "format": "binary",
-                "type": "string",
-                "example": ""
-              }
-            }
-          },
-          "example": {
-            "metadata": "",
-            "files": ""
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /upload/file": {
-    "requestBody": {
-      "content": {
-        "multipart/form-data": {
-          "encoding": {
-            "file": {
-              "contentType": "multipart/form-data"
-            }
-          },
-          "schema": {
-            "type": "object",
-            "properties": {
-              "file": {
-                "format": "binary",
-                "type": "string",
-                "example": ""
-              },
-              "metadata": {
-                "type": "string",
-                "example": ""
-              },
-              "scene": {
-                "type": "string",
-                "enum": [
-                  "image",
-                  "avatar",
-                  "other"
-                ],
-                "example": ""
-              }
-            },
-            "required": [
-              "file"
-            ]
-          },
-          "example": {
-            "file": "",
-            "metadata": "",
-            "scene": ""
-          }
-        }
-      },
-      "required": true
-    }
-  },
   "POST /upload/migration/process": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "properties": {
-              "limit": {
-                "type": "number",
-                "description": "处理数量限制",
-                "default": 100
-              },
-              "dryRun": {
-                "type": "boolean",
-                "description": "模拟运行（不实际处理）",
-                "default": false
-              }
-            }
-          }
-        }
-      },
-      "required": true
-    },
     "parameters": [
       {
         "name": "limit",
@@ -1385,42 +1126,6 @@
       }
     ]
   },
-  "POST /user/commission/calculate": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/CalculateCommissionDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /user/commission/config": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/UserCommissionConfigDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /user/email/verification": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/SendMailDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
   "GET /user/oauth/github/callback": {
     "parameters": [
       {
@@ -1451,59 +1156,6 @@
         }
       }
     ]
-  },
-  "POST /user/oauth/github/callback": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "properties": {}
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /user/password/change": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/ChangePasswordDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "POST /user/password/reset": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "properties": {
-              "email": {
-                "type": "string"
-              },
-              "newPassword": {
-                "type": "string"
-              },
-              "code": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "email",
-              "newPassword",
-              "code"
-            ]
-          },
-          "examples": {}
-        }
-      }
-    }
   },
   "GET /user/sign-in/records": {
     "parameters": [

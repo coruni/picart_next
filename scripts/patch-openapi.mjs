@@ -16,7 +16,7 @@ let params = 0;
 let fields = 0;
 const missed = [];
 
-const { schemaProperties, ...operations } = patch;
+const { schemaProperties, bodyProperties, ...operations } = patch;
 for (const [name, props] of Object.entries(schemaProperties ?? {})) {
   const schema = spec.components?.schemas?.[name];
   if (!schema) {
@@ -28,6 +28,32 @@ for (const [name, props] of Object.entries(schemaProperties ?? {})) {
     if (schema.properties[key]) continue;
     schema.properties[key] = value;
     fields += 1;
+  }
+}
+
+// /upload/file 这次导出的 inline body 漏了秒传 metadata，scene 枚举也少了 other
+let bodyFields = 0;
+for (const [key, fix] of Object.entries(bodyProperties ?? {})) {
+  const [method, path] = [key.split(" ")[0].toLowerCase(), key.slice(key.indexOf(" ") + 1)];
+  const schema = spec.paths?.[path]?.[method]?.requestBody?.content?.["multipart/form-data"]?.schema;
+  if (!schema) {
+    missed.push(key);
+    continue;
+  }
+  schema.properties = schema.properties ?? {};
+  for (const [name, value] of Object.entries(fix.properties ?? {})) {
+    if (schema.properties[name]) continue;
+    schema.properties[name] = value;
+    bodyFields += 1;
+  }
+  for (const [name, values] of Object.entries(fix.enumValues ?? {})) {
+    const prop = schema.properties[name];
+    if (!prop?.enum) continue;
+    for (const value of values) {
+      if (prop.enum.includes(value)) continue;
+      prop.enum.push(value);
+      bodyFields += 1;
+    }
   }
 }
 
@@ -90,5 +116,5 @@ for (const item of Object.values(spec.paths ?? {})) {
 }
 
 writeFileSync(OUT, JSON.stringify(spec, null, 2));
-console.log(`补回 requestBody ${bodies} 处、query 参数 ${params} 个、响应字段 ${fields} 个、分页类型 ${normalizedPage} 处、设备头 ${optionalHeaders} 处 -> ${OUT}`);
+console.log(`补回 requestBody ${bodies} 处、query 参数 ${params} 个、响应字段 ${fields} 个、上传 body 字段 ${bodyFields} 个、分页类型 ${normalizedPage} 处、设备头 ${optionalHeaders} 处 -> ${OUT}`);
 if (missed.length) console.warn(`这些接口在新 spec 里已经不存在，跳过：${missed.join(", ")}`);
