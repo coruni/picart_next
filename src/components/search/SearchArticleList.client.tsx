@@ -125,9 +125,9 @@ export function SearchArticleListClient({
           keyword: normalizedKeyword,
           page: pageToLoad,
           limit: pageSize,
-          ...(normalizedCategoryId && {
-            categoryId: Number(normalizedCategoryId),
-          }),
+          ...(normalizedCategoryId
+            ? { category_id: normalizedCategoryId }
+            : {}),
           sort_by: sort,
         },
       });

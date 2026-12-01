@@ -23,7 +23,8 @@ export default async function SearchPage(props: SearchPageProps) {
           keyword,
           page: 1,
           limit: 20,
-          ...(category && { categoryId: Number(category) }),
+          // 分类 id 是 uuid，不能转 Number；参数名跟着 app 端用 category_id
+          ...(category ? { category_id: category } : {}),
           sort_by: "relevance",
         },
       })
