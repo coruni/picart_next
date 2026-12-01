@@ -94,6 +94,33 @@
         ],
         "parameters": [
           {
+            "name": "code",
+            "in": "query",
+            "description": "平台授权码",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "防 CSRF state（/url 签发）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "description": "平台错误码（用户拒绝授权时）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -876,6 +903,33 @@
           "用户认证"
         ],
         "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "平台授权码",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "防 CSRF state（/url 签发）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "description": "平台错误码（用户拒绝授权时）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",
@@ -1690,6 +1744,19 @@
             "schema": {
               "type": "string",
               "example": "PUBLISHED"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "认证类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "personal",
+                "enterprise"
+              ]
             }
           },
           {
@@ -3587,6 +3654,33 @@
           "用户认证"
         ],
         "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "平台授权码",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "防 CSRF state（/url 签发）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "description": "平台错误码（用户拒绝授权时）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",
@@ -21347,6 +21441,17 @@
             }
           },
           {
+            "name": "username",
+            "in": "query",
+            "description": "用户名",
+            "required": false,
+            "example": "testuser1",
+            "schema": {
+              "type": "string",
+              "example": "testuser1"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -25145,6 +25250,17 @@
             }
           },
           {
+            "name": "days",
+            "in": "query",
+            "description": "统计天数，默认 30",
+            "required": false,
+            "example": 30,
+            "schema": {
+              "type": "integer",
+              "example": 30
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -26675,6 +26791,19 @@
             }
           },
           {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "earn",
+                "spend"
+              ]
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -28201,6 +28330,17 @@
             }
           },
           {
+            "name": "keyword",
+            "in": "query",
+            "description": "用户名关键字",
+            "required": false,
+            "example": "testuser1",
+            "schema": {
+              "type": "string",
+              "example": "testuser1"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -29006,6 +29146,17 @@
             "schema": {
               "type": "integer",
               "example": 10
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "用户名关键字",
+            "required": false,
+            "example": "testuser1",
+            "schema": {
+              "type": "string",
+              "example": "testuser1"
             }
           },
           {
@@ -35550,6 +35701,43 @@
         ],
         "parameters": [
           {
+            "name": "keyword",
+            "in": "query",
+            "description": "关键词（按名称/描述过滤）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "排序字段",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "sort",
+                "name"
+              ]
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "排序方向",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -39516,6 +39704,38 @@
             }
           },
           {
+            "name": "keyword",
+            "in": "query",
+            "description": "关键词",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "description": "分类 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "image",
+                "video"
+              ]
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -42540,21 +42760,12 @@
                 "example": {
                   "data": [
                     {
-                      "list": [
-                        {
-                          "id": "4be83182",
-                          "title": "Sample Article",
-                          "author_name": "testuser1",
-                          "likes": 5,
-                          "created_at": "2026-11-24T12:00:00+08:00"
-                        }
-                      ],
-                      "meta": {
-                        "total": 15,
-                        "page": 1,
-                        "limit": 10,
-                        "total_pages": 2
-                      }
+                      "keyword": "风景",
+                      "count": 12
+                    },
+                    {
+                      "keyword": "美食",
+                      "count": 9
                     }
                   ],
                   "message": "Success",
@@ -52407,6 +52618,69 @@
           "轮播管理"
         ],
         "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态过滤（非管理员强制 active）",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "排序字段",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "sort",
+                "title"
+              ]
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "排序方向",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",
@@ -65302,6 +65576,92 @@
         ],
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avatar_frame",
+                "comment_bubble",
+                "achievement_badge"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "关键词（名称/描述）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "排序字段",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "sort",
+                "name"
+              ]
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "排序方向",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -66081,6 +66441,28 @@
         ],
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -66493,6 +66875,33 @@
             "schema": {
               "type": "integer",
               "example": 10
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avatar_frame",
+                "comment_bubble",
+                "achievement_badge"
+              ]
             }
           },
           {
@@ -71530,6 +71939,42 @@
         ],
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avatar_frame",
+                "comment_bubble",
+                "achievement_badge"
+              ]
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -71931,6 +72376,42 @@
             "schema": {
               "type": "string",
               "example": "9f1d2e34-5678-4abc-9def-0123456789ab"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "avatar_frame",
+                "comment_bubble",
+                "achievement_badge"
+              ]
             }
           },
           {
@@ -73500,6 +73981,132 @@
         ],
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "关键词（名称/描述）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "分类",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "grouped",
+            "in": "query",
+            "description": "按分类分组",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "is_public",
+            "in": "query",
+            "description": "是否公开",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "only_favorites",
+            "in": "query",
+            "description": "只看收藏",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "description": "用户 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "排序字段",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "sort",
+                "name"
+              ]
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "排序方向",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -74662,6 +75269,28 @@
         ],
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -75054,6 +75683,59 @@
           "表情包管理"
         ],
         "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "关键词",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "description": "用户 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",
@@ -78214,6 +78896,17 @@
         ],
         "parameters": [
           {
+            "name": "limit",
+            "in": "query",
+            "description": "返回条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -78596,6 +79289,17 @@
           "表情包管理"
         ],
         "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "返回条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",
@@ -82110,6 +82814,28 @@
         ],
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -82487,6 +83213,51 @@
           "邀请管理"
         ],
         "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "关键词（邀请码/备注）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "used"
+              ]
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",
@@ -84909,8 +85680,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -85309,8 +86085,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -85720,8 +86501,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -88549,8 +89335,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -88936,8 +89727,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -89335,8 +90131,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -89723,8 +90524,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -90122,8 +90928,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -90521,8 +91332,13 @@
                 },
                 "example": {
                   "data": {
+                    "data": [],
                     "list": [],
-                    "total": 0
+                    "meta": {
+                      "limit": 20,
+                      "has_more": false,
+                      "next_cursor": ""
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -104386,6 +105202,28 @@
             }
           },
           {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "earn",
+                "spend"
+              ]
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "来源",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -104798,6 +105636,37 @@
             "schema": {
               "type": "integer",
               "example": 10
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "earn",
+                "spend"
+              ]
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "来源",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "description": "用户 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -105613,6 +106482,28 @@
             "schema": {
               "type": "integer",
               "example": 10
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "earn",
+                "spend"
+              ]
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "来源",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -112306,6 +113197,111 @@
         ],
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "description": "页码，默认 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数，默认 20",
+            "required": false,
+            "example": 20,
+            "schema": {
+              "type": "integer",
+              "example": 20
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "关键词（举报内容/备注）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "类型",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "article",
+                "comment",
+                "user"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "分类",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reporter_id",
+            "in": "query",
+            "description": "举报人 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "排序字段",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "sort",
+                "title"
+              ]
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "排序方向",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -115206,15 +116202,16 @@
                   ]
                 },
                 "example": {
-                  "data": {
-                    "list": [],
-                    "meta": {
-                      "total": 0,
-                      "page": 1,
-                      "limit": 10,
-                      "total_pages": 0
+                  "data": [
+                    {
+                      "keyword": "风景",
+                      "count": 12
+                    },
+                    {
+                      "keyword": "美食",
+                      "count": 9
                     }
-                  },
+                  ],
                   "message": "Success",
                   "status_code": 0,
                   "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
@@ -115911,7 +116908,7 @@
           {
             "name": "keyword",
             "in": "query",
-            "description": "用户名/昵称关键字 example(alice)",
+            "description": "用户名/昵称关键字",
             "required": false,
             "example": "alice",
             "schema": {
@@ -115922,7 +116919,7 @@
           {
             "name": "page",
             "in": "query",
-            "description": "页码 example(1)",
+            "description": "页码",
             "required": false,
             "example": 1,
             "schema": {
@@ -115933,12 +116930,23 @@
           {
             "name": "limit",
             "in": "query",
-            "description": "每页条数 example(10)",
+            "description": "每页条数",
             "required": false,
             "example": 10,
             "schema": {
               "type": "integer",
               "example": 10
+            }
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "description": "用户名",
+            "required": false,
+            "example": "testuser1",
+            "schema": {
+              "type": "string",
+              "example": "testuser1"
             }
           },
           {
@@ -118003,6 +119011,17 @@
             }
           },
           {
+            "name": "days",
+            "in": "query",
+            "description": "统计天数，默认 7",
+            "required": false,
+            "example": 7,
+            "schema": {
+              "type": "integer",
+              "example": 7
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -119745,10 +120764,16 @@
                   ]
                 },
                 "example": {
-                  "data": {
-                    "list": [],
-                    "total": 0
-                  },
+                  "data": [
+                    {
+                      "keyword": "风景",
+                      "count": 12
+                    },
+                    {
+                      "keyword": "美食",
+                      "count": 9
+                    }
+                  ],
                   "message": "Success",
                   "status_code": 0,
                   "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
@@ -122409,6 +123434,34 @@
             }
           },
           {
+            "name": "sort_by",
+            "in": "query",
+            "description": "排序字段",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "size",
+                "original_name"
+              ]
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "排序方向",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -124808,11 +125861,6 @@
                   "scene": {
                     "type": "string",
                     "description": "场景：article/avatar/comment",
-                    "enum": [
-                      "avatar",
-                      "comment",
-                      "article"
-                    ],
                     "example": "article"
                   }
                 },
@@ -125561,6 +126609,28 @@
           "上传管理"
         ],
         "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每批处理条数，默认 100",
+            "required": false,
+            "example": 100,
+            "schema": {
+              "type": "integer",
+              "example": 100
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "description": "只统计不写库",
+            "required": false,
+            "example": "false",
+            "schema": {
+              "type": "boolean",
+              "example": false
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",

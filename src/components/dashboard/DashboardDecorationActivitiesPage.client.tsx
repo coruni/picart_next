@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { toActiveStatus, toDecorationQueryType } from "@/lib/query-enums";
 import {
   decorationControllerCreateActivity,
   decorationControllerFindAll,
@@ -522,8 +523,8 @@ export function DashboardDecorationActivitiesPage() {
             query: {
               page: current,
               limit: pageSize,
-              type: typeof type === "string" && type ? type : undefined,
-              status: typeof status === "string" && status ? status : undefined,
+              type: toDecorationQueryType(type),
+              status: toActiveStatus(status),
             },
           });
 

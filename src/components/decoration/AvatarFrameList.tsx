@@ -31,7 +31,7 @@ export function AvatarFrameList() {
       try {
         const response = await decorationControllerGetMyDecorations({
           query: {
-            type: "AVATAR_FRAME",
+            type: "avatar_frame",
           },
         });
 

@@ -475,7 +475,7 @@ export function DashboardAchievementsPage() {
               keyword:
                 typeof keyword === "string" && keyword ? keyword : undefined,
               sort_by: "sort",
-              sort_order: "DESC",
+              sort_order: "desc",
             },
           });
 

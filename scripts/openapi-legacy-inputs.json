@@ -1,1214 +1,4 @@
 {
-  "bodyProperties": {
-    "POST /upload/file": {
-      "properties": {
-        "metadata": {
-          "type": "string",
-          "description": "秒传用文件元信息 JSON（hash/name）；本次导出漏写，前端仍会传"
-        }
-      },
-      "enumValues": {
-        "scene": [
-          "other"
-        ]
-      }
-    }
-  },
-  "GET /achievement": {
-    "parameters": [
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "关键词搜索（成就名称）",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_by",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_order",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /article/author/{id}": {
-    "parameters": [
-      {
-        "name": "type",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "category_id",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "number"
-        }
-      },
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /article/browse/history": {
-    "parameters": [
-      {
-        "name": "start_date",
-        "in": "query",
-        "description": "开始日期",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "example": "2024-01-01"
-        }
-      },
-      {
-        "name": "end_date",
-        "in": "query",
-        "description": "结束日期",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "example": "2024-12-31"
-        }
-      },
-      {
-        "name": "category_id",
-        "in": "query",
-        "description": "分类ID",
-        "required": false,
-        "schema": {
-          "type": "number",
-          "example": 1
-        }
-      }
-    ]
-  },
-  "GET /article/browse/recent": {
-    "parameters": [
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /article/favorited/list": {
-    "parameters": [
-      {
-        "name": "user_id",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /article/hot-search": {
-    "parameters": [
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "限制",
-        "required": false,
-        "schema": {
-          "type": "integer"
-        }
-      },
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /banners": {
-    "parameters": [
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      },
-      {
-        "name": "status",
-        "in": "query",
-        "description": "状态筛选（管理员可查询，普通用户默认active）",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_by",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_order",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /category": {
-    "parameters": [
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      },
-      {
-        "name": "name",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "status",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "parent_id",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "number"
-        }
-      },
-      {
-        "name": "sort_by",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_order",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /comment": {
-    "parameters": [
-      {
-        "name": "article_id",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "user_id",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /comment/{id}": {
-    "parameters": [
-      {
-        "name": "sort_by",
-        "in": "query",
-        "description": "排序",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "latest",
-            "oldest",
-            "hot"
-          ]
-        }
-      },
-      {
-        "name": "only_author",
-        "in": "query",
-        "description": "只看作者",
-        "required": false,
-        "schema": {
-          "type": "boolean"
-        }
-      }
-    ]
-  },
-  "GET /decoration": {
-    "parameters": [
-      {
-        "name": "type",
-        "in": "query",
-        "description": "装饰品类型",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "AVATAR_FRAME",
-            "COMMENT_BUBBLE",
-            "ACHIEVEMENT_BADGE"
-          ]
-        }
-      },
-      {
-        "name": "status",
-        "in": "query",
-        "description": "状态（管理员可查询，普通用户默认ACTIVE）",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "关键词搜索",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      },
-      {
-        "name": "sort_by",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_order",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /decoration/achievement-badges/my": {
-    "parameters": [
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /decoration/activity": {
-    "parameters": [
-      {
-        "name": "status",
-        "in": "query",
-        "description": "状态筛选",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "type",
-        "in": "query",
-        "description": "类型筛选",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /decoration/user/my": {
-    "parameters": [
-      {
-        "name": "type",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /emoji": {
-    "parameters": [
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      },
-      {
-        "name": "type",
-        "in": "query",
-        "description": "表情类型",
-        "required": false,
-        "schema": {
-          "enum": [
-            "system",
-            "user"
-          ],
-          "type": "string"
-        }
-      },
-      {
-        "name": "category",
-        "in": "query",
-        "description": "分类",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "关键词搜索",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "is_public",
-        "in": "query",
-        "description": "是否公开",
-        "required": false,
-        "schema": {
-          "type": "boolean"
-        }
-      },
-      {
-        "name": "status",
-        "in": "query",
-        "description": "状态",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "active",
-            "inactive",
-            "deleted"
-          ]
-        }
-      },
-      {
-        "name": "user_id",
-        "in": "query",
-        "description": "用户ID（查询指定用户的表情）",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "only_favorites",
-        "in": "query",
-        "description": "是否只查询收藏的表情",
-        "required": false,
-        "schema": {
-          "type": "boolean"
-        }
-      },
-      {
-        "name": "sort_by",
-        "in": "query",
-        "description": "排序字段",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_order",
-        "in": "query",
-        "description": "排序方向",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "ASC",
-            "DESC"
-          ]
-        }
-      },
-      {
-        "name": "grouped",
-        "in": "query",
-        "description": "聚合",
-        "required": true,
-        "example": "true",
-        "schema": {
-          "type": "boolean"
-        }
-      }
-    ]
-  },
-  "GET /emoji/favorites/list": {
-    "parameters": [
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /emoji/popular/list": {
-    "parameters": [
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /emoji/recent/list": {
-    "parameters": [
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /invite/earnings": {
-    "parameters": [
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /invite/my": {
-    "parameters": [
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 100,
-          "default": 10,
-          "type": "number"
-        }
-      },
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "status",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "POST /payment/notify/alipay": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/AlipayNotifyDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "GET /payment/notify/epay": {
-    "parameters": [
-      {
-        "name": "pid",
-        "in": "query",
-        "description": "商户ID",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "trade_no",
-        "in": "query",
-        "description": "易支付订单号",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "out_trade_no",
-        "in": "query",
-        "description": "商户订单号",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "trade_status",
-        "in": "query",
-        "description": "交易状态",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "money",
-        "in": "query",
-        "description": "交易金额",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "type",
-        "in": "query",
-        "description": "支付类型",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "name",
-        "in": "query",
-        "description": "商品名称",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sign",
-        "in": "query",
-        "description": "签名",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sign_type",
-        "in": "query",
-        "description": "签名类型",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "POST /payment/notify/wechat": {
-    "requestBody": {
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/WechatNotifyDto"
-          }
-        }
-      },
-      "required": true
-    }
-  },
-  "GET /points/transactions": {
-    "parameters": [
-      {
-        "name": "type",
-        "in": "query",
-        "description": "交易类型",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "EARN",
-            "SPEND",
-            "ADMIN_ADJUST",
-            "EXPIRE",
-            "REFUND"
-          ]
-        }
-      },
-      {
-        "name": "source",
-        "in": "query",
-        "description": "积分来源/用途",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /points/transactions/all": {
-    "parameters": [
-      {
-        "name": "type",
-        "in": "query",
-        "description": "交易类型",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "EARN",
-            "SPEND",
-            "ADMIN_ADJUST",
-            "EXPIRE",
-            "REFUND"
-          ]
-        }
-      },
-      {
-        "name": "source",
-        "in": "query",
-        "description": "积分来源/用途",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /report": {
-    "parameters": [
-      {
-        "name": "page",
-        "in": "query",
-        "description": "页码",
-        "required": false,
-        "schema": {
-          "default": 1,
-          "type": "number"
-        }
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "每页数量",
-        "required": false,
-        "schema": {
-          "default": 10,
-          "type": "number"
-        }
-      },
-      {
-        "name": "type",
-        "in": "query",
-        "description": "举报类型",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "USER",
-            "ARTICLE",
-            "COMMENT"
-          ]
-        }
-      },
-      {
-        "name": "status",
-        "in": "query",
-        "description": "处理状态",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "PENDING",
-            "PROCESSING",
-            "RESOLVED",
-            "REJECTED"
-          ]
-        }
-      },
-      {
-        "name": "category",
-        "in": "query",
-        "description": "举报分类",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "SPAM",
-            "ABUSE",
-            "INAPPROPRIATE",
-            "COPYRIGHT",
-            "OTHER"
-          ]
-        }
-      },
-      {
-        "name": "reporter_id",
-        "in": "query",
-        "description": "举报人ID",
-        "required": false,
-        "schema": {
-          "type": "number"
-        }
-      },
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "关键词搜索（举报原因）",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_by",
-        "in": "query",
-        "description": "排序字段",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_order",
-        "in": "query",
-        "description": "排序方向",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "enum": [
-            "ASC",
-            "DESC"
-          ]
-        }
-      }
-    ]
-  },
-  "GET /statistics/trends": {
-    "parameters": [
-      {
-        "name": "days",
-        "in": "query",
-        "description": "统计天数，默认 7 天，最大 30 天",
-        "required": false,
-        "schema": {
-          "minimum": 1,
-          "maximum": 30,
-          "default": 7,
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /upload": {
-    "parameters": [
-      {
-        "name": "sort_by",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "example": "",
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "sort_order",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "example": "",
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "POST /upload/migration/process": {
-    "parameters": [
-      {
-        "name": "limit",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "example": "",
-        "schema": {
-          "type": "number"
-        }
-      },
-      {
-        "name": "dry_run",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "example": "",
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /user": {
-    "parameters": [
-      {
-        "name": "username",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /user/certification/admin/applications": {
-    "parameters": [
-      {
-        "name": "type",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /user/oauth/github/callback": {
-    "parameters": [
-      {
-        "name": "code",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "state",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
-        "name": "error",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /user/sign-in/records": {
-    "parameters": [
-      {
-        "name": "days",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "number"
-        }
-      }
-    ]
-  },
-  "GET /user/wallet/transactions": {
-    "parameters": [
-      {
-        "name": "type",
-        "in": "query",
-        "description": "",
-        "required": true,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /user/{id}/followers": {
-    "parameters": [
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
-  "GET /user/{id}/followings": {
-    "parameters": [
-      {
-        "name": "keyword",
-        "in": "query",
-        "description": "",
-        "required": false,
-        "schema": {
-          "type": "string"
-        }
-      }
-    ]
-  },
   "schemaProperties": {
     "dto.ArticleDto": {
       "collection": {
@@ -1370,32 +160,292 @@
       }
     }
   },
-  "GET /decoration/user/{user_id}": {
+  "bodyProperties": {
+    "POST /upload/file": {
+      "properties": {
+        "metadata": {
+          "type": "string",
+          "description": "秒传用文件元信息 JSON（hash/name）；本次导出漏写，前端仍会传"
+        }
+      },
+      "enumValues": {
+        "scene": [
+          "other"
+        ]
+      }
+    }
+  },
+  "GET /article/browse/history": {
     "parameters": [
       {
+        "name": "start_date",
         "in": "query",
-        "name": "type",
+        "description": "开始日期",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "2024-01-01"
+        }
+      },
+      {
+        "name": "end_date",
+        "in": "query",
+        "description": "结束日期",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "2024-12-31"
+        }
+      },
+      {
+        "name": "category_id",
+        "in": "query",
+        "description": "分类ID",
+        "required": false,
+        "schema": {
+          "type": "number",
+          "example": 1
+        }
+      }
+    ]
+  },
+  "GET /category": {
+    "parameters": [
+      {
+        "name": "page",
+        "in": "query",
+        "description": "页码",
+        "required": false,
+        "schema": {
+          "minimum": 1,
+          "default": 1,
+          "type": "number"
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "description": "每页数量",
+        "required": false,
+        "schema": {
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10,
+          "type": "number"
+        }
+      },
+      {
+        "name": "name",
+        "in": "query",
+        "description": "",
         "required": false,
         "schema": {
           "type": "string"
         }
       },
       {
+        "name": "status",
         "in": "query",
-        "name": "page",
+        "description": "",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "parent_id",
+        "in": "query",
+        "description": "",
         "required": false,
         "schema": {
           "type": "number"
         }
       },
       {
+        "name": "sort_by",
         "in": "query",
-        "name": "limit",
+        "description": "",
         "required": false,
         "schema": {
-          "type": "number"
+          "type": "string"
+        }
+      },
+      {
+        "name": "sort_order",
+        "in": "query",
+        "description": "",
+        "required": false,
+        "schema": {
+          "type": "string"
         }
       }
     ]
+  },
+  "GET /comment": {
+    "parameters": [
+      {
+        "name": "article_id",
+        "in": "query",
+        "description": "",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "user_id",
+        "in": "query",
+        "description": "",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "keyword",
+        "in": "query",
+        "description": "",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ]
+  },
+  "GET /comment/{id}": {
+    "parameters": [
+      {
+        "name": "sort_by",
+        "in": "query",
+        "description": "排序",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "latest",
+            "oldest",
+            "hot"
+          ]
+        }
+      },
+      {
+        "name": "only_author",
+        "in": "query",
+        "description": "只看作者",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ]
+  },
+  "POST /payment/notify/alipay": {
+    "requestBody": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/AlipayNotifyDto"
+          }
+        }
+      },
+      "required": true
+    }
+  },
+  "GET /payment/notify/epay": {
+    "parameters": [
+      {
+        "name": "pid",
+        "in": "query",
+        "description": "商户ID",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "trade_no",
+        "in": "query",
+        "description": "易支付订单号",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "out_trade_no",
+        "in": "query",
+        "description": "商户订单号",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "trade_status",
+        "in": "query",
+        "description": "交易状态",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "money",
+        "in": "query",
+        "description": "交易金额",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "type",
+        "in": "query",
+        "description": "支付类型",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "name",
+        "in": "query",
+        "description": "商品名称",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "sign",
+        "in": "query",
+        "description": "签名",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "sign_type",
+        "in": "query",
+        "description": "签名类型",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ]
+  },
+  "POST /payment/notify/wechat": {
+    "requestBody": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/WechatNotifyDto"
+          }
+        }
+      },
+      "required": true
+    }
   }
 }

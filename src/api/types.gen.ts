@@ -6294,7 +6294,20 @@ export type QqOAuthControllerWebRedirectData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * 平台授权码
+         */
+        code?: string;
+        /**
+         * 防 CSRF state（/url 签发）
+         */
+        state?: string;
+        /**
+         * 平台错误码（用户拒绝授权时）
+         */
+        error?: string;
+    };
     url: '/user/oauth/qq/web/callback';
 };
 
@@ -6751,7 +6764,20 @@ export type WechatOAuthControllerWebRedirectData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * 平台授权码
+         */
+        code?: string;
+        /**
+         * 防 CSRF state（/url 签发）
+         */
+        state?: string;
+        /**
+         * 平台错误码（用户拒绝授权时）
+         */
+        error?: string;
+    };
     url: '/user/oauth/wechat/web/callback';
 };
 
@@ -7208,7 +7234,7 @@ export type UserControllerFindApplicationsData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
+    query?: {
         /**
          * 页码
          */
@@ -7221,7 +7247,10 @@ export type UserControllerFindApplicationsData = {
          * 申请状态
          */
         status?: string;
-        type: string;
+        /**
+         * 认证类型
+         */
+        type?: 'personal' | 'enterprise';
     };
     url: '/user/certification/admin/applications';
 };
@@ -8314,10 +8343,19 @@ export type UserControllerGithubOAuthRedirectCallbackData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
-        code: string;
-        state: string;
-        error: string;
+    query?: {
+        /**
+         * 平台授权码
+         */
+        code?: string;
+        /**
+         * 防 CSRF state（/url 签发）
+         */
+        state?: string;
+        /**
+         * 平台错误码（用户拒绝授权时）
+         */
+        error?: string;
     };
     url: '/user/oauth/github/callback';
 };
@@ -18376,6 +18414,9 @@ export type UserControllerFindAllData = {
          * 用户名关键字
          */
         keyword?: string;
+        /**
+         * 用户名
+         */
         username?: string;
     };
     url: '/user';
@@ -20501,7 +20542,7 @@ export type UserControllerGetSignInRecordsData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
+    query?: {
         /**
          * 页码
          */
@@ -20510,7 +20551,10 @@ export type UserControllerGetSignInRecordsData = {
          * 每页条数
          */
         limit?: number;
-        days: number;
+        /**
+         * 统计天数，默认 30
+         */
+        days?: number;
     };
     url: '/user/sign-in/records';
 };
@@ -21383,7 +21427,7 @@ export type UserControllerGetWalletTransactionsData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
+    query?: {
         /**
          * 页码
          */
@@ -21392,7 +21436,10 @@ export type UserControllerGetWalletTransactionsData = {
          * 每页条数
          */
         limit?: number;
-        type: string;
+        /**
+         * 类型
+         */
+        type?: 'earn' | 'spend';
     };
     url: '/user/wallet/transactions';
 };
@@ -22250,6 +22297,9 @@ export type UserControllerGetFollowersData = {
          * 每页条数
          */
         limit?: number;
+        /**
+         * 用户名关键字
+         */
         keyword?: string;
     };
     url: '/user/{id}/followers';
@@ -22708,6 +22758,9 @@ export type UserControllerGetFollowingsData = {
          * 每页条数
          */
         limit?: number;
+        /**
+         * 用户名关键字
+         */
         keyword?: string;
     };
     url: '/user/{id}/followings';
@@ -26442,13 +26495,19 @@ export type AchievementControllerFindAllData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
+    query?: {
         /**
-         * 关键词搜索（成就名称）
+         * 关键词（按名称/描述过滤）
          */
         keyword?: string;
-        sort_by: string;
-        sort_order: string;
+        /**
+         * 排序字段
+         */
+        sort_by?: 'created_at' | 'updated_at' | 'sort' | 'name';
+        /**
+         * 排序方向
+         */
+        sort_order?: 'asc' | 'desc';
     };
     url: '/achievement';
 };
@@ -28654,9 +28713,18 @@ export type ArticleControllerFindByAuthorData = {
          * 每页条数
          */
         limit?: number;
-        type?: string;
-        category_id?: number;
+        /**
+         * 关键词
+         */
         keyword?: string;
+        /**
+         * 分类 ID
+         */
+        category_id?: string;
+        /**
+         * 类型
+         */
+        type?: 'all' | 'image' | 'video';
     };
     url: '/article/author/{id}';
 };
@@ -35773,21 +35841,27 @@ export type BannerControllerFindAllData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
+    query?: {
         /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
         /**
-         * 状态筛选（管理员可查询，普通用户默认active）
+         * 状态过滤（非管理员强制 active）
          */
-        status?: string;
-        sort_by: string;
-        sort_order: string;
+        status?: 'active' | 'inactive';
+        /**
+         * 排序字段
+         */
+        sort_by?: 'created_at' | 'updated_at' | 'sort' | 'title';
+        /**
+         * 排序方向
+         */
+        sort_order?: 'asc' | 'desc';
     };
     url: '/banners';
 };
@@ -42972,27 +43046,33 @@ export type DecorationControllerFindAllData = {
     path?: never;
     query?: {
         /**
-         * 装饰品类型
-         */
-        type?: 'AVATAR_FRAME' | 'COMMENT_BUBBLE' | 'ACHIEVEMENT_BADGE';
-        /**
-         * 状态（管理员可查询，普通用户默认ACTIVE）
-         */
-        status?: string;
-        /**
-         * 关键词搜索
-         */
-        keyword?: string;
-        /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
-        sort_by?: string;
-        sort_order?: string;
+        /**
+         * 类型
+         */
+        type?: 'avatar_frame' | 'comment_bubble' | 'achievement_badge';
+        /**
+         * 状态
+         */
+        status?: 'active' | 'inactive';
+        /**
+         * 关键词（名称/描述）
+         */
+        keyword?: string;
+        /**
+         * 排序字段
+         */
+        sort_by?: 'created_at' | 'updated_at' | 'sort' | 'name';
+        /**
+         * 排序方向
+         */
+        sort_order?: 'asc' | 'desc';
     };
     url: '/decoration';
 };
@@ -43433,11 +43513,11 @@ export type DecorationControllerGetMyAchievementBadgesData = {
     path?: never;
     query?: {
         /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
     };
@@ -43670,13 +43750,13 @@ export type DecorationControllerFindAllActivitiesData = {
          */
         limit?: number;
         /**
-         * 状态筛选
+         * 状态
          */
-        status?: string;
+        status?: 'active' | 'inactive';
         /**
-         * 类型筛选
+         * 类型
          */
-        type?: string;
+        type?: 'avatar_frame' | 'comment_bubble' | 'achievement_badge';
     };
     url: '/decoration/activity';
 };
@@ -46544,15 +46624,18 @@ export type DecorationControllerGetMyDecorationsData = {
     };
     path?: never;
     query?: {
-        type?: string;
         /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
+        /**
+         * 类型
+         */
+        type?: 'avatar_frame' | 'comment_bubble' | 'achievement_badge';
     };
     url: '/decoration/user/my';
 };
@@ -46779,9 +46862,18 @@ export type DecorationControllerGetUserDecorationsData = {
         user_id: string;
     };
     query?: {
-        type?: string;
+        /**
+         * 页码，默认 1
+         */
         page?: number;
+        /**
+         * 每页条数，默认 20
+         */
         limit?: number;
+        /**
+         * 类型
+         */
+        type?: 'avatar_frame' | 'comment_bubble' | 'achievement_badge';
     };
     url: '/decoration/user/{user_id}';
 };
@@ -47671,55 +47763,55 @@ export type EmojiControllerFindAllData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
+    query?: {
         /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
         /**
-         * 表情类型
+         * 关键词（名称/描述）
          */
-        type?: 'system' | 'user';
+        keyword?: string;
         /**
          * 分类
          */
         category?: string;
         /**
-         * 关键词搜索
+         * 按分类分组
          */
-        keyword?: string;
+        grouped?: boolean;
         /**
          * 是否公开
          */
         is_public?: boolean;
         /**
-         * 状态
-         */
-        status?: 'active' | 'inactive' | 'deleted';
-        /**
-         * 用户ID（查询指定用户的表情）
-         */
-        user_id?: string;
-        /**
-         * 是否只查询收藏的表情
+         * 只看收藏
          */
         only_favorites?: boolean;
         /**
+         * 状态
+         */
+        status?: 'active' | 'inactive';
+        /**
+         * 类型
+         */
+        type?: string;
+        /**
+         * 用户 ID
+         */
+        user_id?: string;
+        /**
          * 排序字段
          */
-        sort_by?: string;
+        sort_by?: 'created_at' | 'updated_at' | 'sort' | 'name';
         /**
          * 排序方向
          */
-        sort_order?: 'ASC' | 'DESC';
-        /**
-         * 聚合
-         */
-        grouped: boolean;
+        sort_order?: 'asc' | 'desc';
     };
     url: '/emoji';
 };
@@ -48378,11 +48470,11 @@ export type EmojiControllerGetFavoritesData = {
     path?: never;
     query?: {
         /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
     };
@@ -48605,7 +48697,28 @@ export type EmojiPackControllerFindAllData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * 页码，默认 1
+         */
+        page?: number;
+        /**
+         * 每页条数，默认 20
+         */
+        limit?: number;
+        /**
+         * 关键词
+         */
+        keyword?: string;
+        /**
+         * 状态
+         */
+        status?: 'active' | 'inactive';
+        /**
+         * 用户 ID
+         */
+        user_id?: string;
+    };
     url: '/emoji/packs';
 };
 
@@ -50390,6 +50503,9 @@ export type EmojiControllerGetPopularData = {
     };
     path?: never;
     query?: {
+        /**
+         * 返回条数，默认 20
+         */
         limit?: number;
     };
     url: '/emoji/popular/list';
@@ -50610,6 +50726,9 @@ export type EmojiControllerGetRecentData = {
     };
     path?: never;
     query?: {
+        /**
+         * 返回条数，默认 20
+         */
         limit?: number;
     };
     url: '/emoji/recent/list';
@@ -52610,11 +52729,11 @@ export type InviteControllerGetMyInviteEarningsData = {
     path?: never;
     query?: {
         /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
     };
@@ -52835,17 +52954,23 @@ export type InviteControllerGetMyInvitesData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
+    query?: {
         /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
-        keyword: string;
-        status: string;
+        /**
+         * 关键词（邀请码/备注）
+         */
+        keyword?: string;
+        /**
+         * 状态
+         */
+        status?: 'active' | 'inactive' | 'used';
     };
     url: '/invite/my';
 };
@@ -65186,11 +65311,11 @@ export type PointsControllerGetTransactionsData = {
          */
         limit?: number;
         /**
-         * 交易类型
+         * 类型
          */
-        type?: 'EARN' | 'SPEND' | 'ADMIN_ADJUST' | 'EXPIRE' | 'REFUND';
+        type?: 'earn' | 'spend';
         /**
-         * 积分来源/用途
+         * 来源
          */
         source?: string;
     };
@@ -65423,13 +65548,17 @@ export type PointsControllerGetAllTransactionsData = {
          */
         limit?: number;
         /**
-         * 交易类型
+         * 类型
          */
-        type?: 'EARN' | 'SPEND' | 'ADMIN_ADJUST' | 'EXPIRE' | 'REFUND';
+        type?: 'earn' | 'spend';
         /**
-         * 积分来源/用途
+         * 来源
          */
         source?: string;
+        /**
+         * 用户 ID
+         */
+        user_id?: string;
     };
     url: '/points/transactions/all';
 };
@@ -65887,6 +66016,14 @@ export type PointsControllerGetUserTransactionsData = {
          * 每页条数
          */
         limit?: number;
+        /**
+         * 类型
+         */
+        type?: 'earn' | 'spend';
+        /**
+         * 来源
+         */
+        source?: string;
     };
     url: '/points/users/{user_id}/transactions';
 };
@@ -69661,41 +69798,41 @@ export type ReportControllerFindAllData = {
     path?: never;
     query?: {
         /**
-         * 页码
+         * 页码，默认 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数，默认 20
          */
         limit?: number;
         /**
-         * 举报类型
-         */
-        type?: 'USER' | 'ARTICLE' | 'COMMENT';
-        /**
-         * 处理状态
-         */
-        status?: 'PENDING' | 'PROCESSING' | 'RESOLVED' | 'REJECTED';
-        /**
-         * 举报分类
-         */
-        category?: 'SPAM' | 'ABUSE' | 'INAPPROPRIATE' | 'COPYRIGHT' | 'OTHER';
-        /**
-         * 举报人ID
-         */
-        reporter_id?: number;
-        /**
-         * 关键词搜索（举报原因）
+         * 关键词（举报内容/备注）
          */
         keyword?: string;
         /**
+         * 类型
+         */
+        type?: 'article' | 'comment' | 'user';
+        /**
+         * 状态
+         */
+        status?: 'pending' | 'approved' | 'rejected';
+        /**
+         * 分类
+         */
+        category?: string;
+        /**
+         * 举报人 ID
+         */
+        reporter_id?: string;
+        /**
          * 排序字段
          */
-        sort_by?: string;
+        sort_by?: 'created_at' | 'updated_at' | 'sort' | 'title';
         /**
          * 排序方向
          */
-        sort_order?: 'ASC' | 'DESC';
+        sort_order?: 'asc' | 'desc';
     };
     url: '/report';
 };
@@ -71717,17 +71854,21 @@ export type SearchControllerSearchUsersData = {
     path?: never;
     query?: {
         /**
-         * 用户名/昵称关键字 example(alice)
+         * 用户名/昵称关键字
          */
         keyword?: string;
         /**
-         * 页码 example(1)
+         * 页码
          */
         page?: number;
         /**
-         * 每页条数 example(10)
+         * 每页条数
          */
         limit?: number;
+        /**
+         * 用户名
+         */
+        username?: string;
     };
     url: '/search/users';
 };
@@ -72857,7 +72998,7 @@ export type StatisticsControllerGetTrendsData = {
          */
         end_date?: string;
         /**
-         * 统计天数，默认 7 天，最大 30 天
+         * 统计天数，默认 7
          */
         days?: number;
     };
@@ -75333,7 +75474,7 @@ export type UploadControllerFindAllData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
+    query?: {
         /**
          * 页码
          */
@@ -75342,8 +75483,14 @@ export type UploadControllerFindAllData = {
          * 每页条数
          */
         limit?: number;
-        sort_by: string;
-        sort_order: string;
+        /**
+         * 排序字段
+         */
+        sort_by?: 'created_at' | 'updated_at' | 'size' | 'original_name';
+        /**
+         * 排序方向
+         */
+        sort_order?: 'asc' | 'desc';
     };
     url: '/upload';
 };
@@ -76664,7 +76811,7 @@ export type UploadControllerUploadFileData = {
         /**
          * 场景：article/avatar/comment
          */
-        scene?: 'avatar' | 'comment' | 'article' | 'other';
+        scene?: string;
         /**
          * 秒传用文件元信息 JSON（hash/name）；本次导出漏写，前端仍会传
          */
@@ -77118,9 +77265,15 @@ export type UploadControllerProcessUncompressedImagesData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query: {
-        limit: number;
-        dry_run: string;
+    query?: {
+        /**
+         * 每批处理条数，默认 100
+         */
+        limit?: number;
+        /**
+         * 只统计不写库
+         */
+        dry_run?: boolean;
     };
     url: '/upload/migration/process';
 };

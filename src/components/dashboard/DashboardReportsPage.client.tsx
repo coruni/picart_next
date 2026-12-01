@@ -1,5 +1,6 @@
 "use client";
 
+import { toReportQueryStatus, toReportQueryType } from "@/lib/query-enums";
 import {
   reportControllerFindAll,
   reportControllerRemove,
@@ -341,14 +342,8 @@ export function DashboardReportsPage() {
               page: current,
               limit: pageSize,
               keyword: typeof keyword === "string" && keyword ? keyword : undefined,
-              status:
-                typeof status === "string" && status
-                  ? (status as "PENDING" | "PROCESSING" | "RESOLVED" | "REJECTED")
-                  : undefined,
-              type:
-                typeof type === "string" && type
-                  ? (type as "USER" | "ARTICLE" | "COMMENT")
-                  : undefined,
+              status: toReportQueryStatus(status),
+              type: toReportQueryType(type),
               category:
                 typeof category === "string" && category
                   ? (
@@ -360,8 +355,8 @@ export function DashboardReportsPage() {
                         | "OTHER"
                     )
                   : undefined,
-              sort_by: "createdAt",
-              sort_order: "DESC",
+              sort_by: "created_at",
+              sort_order: "desc",
             },
           });
 

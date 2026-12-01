@@ -72,7 +72,7 @@ export function UserAvatarFarmeDialog() {
     try {
       const res = await decorationControllerFindAll({
         query: {
-          type: "AVATAR_FRAME",
+          type: "avatar_frame",
           page,
           limit: 20,
         },

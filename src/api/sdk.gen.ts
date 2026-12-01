@@ -55,7 +55,7 @@ export const wechatOAuthControllerWebCallback = <ThrowOnError extends boolean = 
 /**
  * 认证申请列表（管理端）
  */
-export const userControllerFindApplications = <ThrowOnError extends boolean = false>(options: Options<UserControllerFindApplicationsData, ThrowOnError>) => (options.client ?? client).get<UserControllerFindApplicationsResponses, UserControllerFindApplicationsErrors, ThrowOnError>({ url: '/user/certification/admin/applications', ...options });
+export const userControllerFindApplications = <ThrowOnError extends boolean = false>(options?: Options<UserControllerFindApplicationsData, ThrowOnError>) => (options?.client ?? client).get<UserControllerFindApplicationsResponses, UserControllerFindApplicationsErrors, ThrowOnError>({ url: '/user/certification/admin/applications', ...options });
 
 /**
  * 我的身份标识
@@ -80,7 +80,7 @@ export const oAuthBindingControllerListBindings = <ThrowOnError extends boolean 
 /**
  * [已删除 2026-11-28] GitHub 回调（重定向模式）
  */
-export const userControllerGithubOAuthRedirectCallback = <ThrowOnError extends boolean = false>(options: Options<UserControllerGithubOAuthRedirectCallbackData, ThrowOnError>) => (options.client ?? client).get<UserControllerGithubOAuthRedirectCallbackResponses, UserControllerGithubOAuthRedirectCallbackErrors, ThrowOnError>({ url: '/user/oauth/github/callback', ...options });
+export const userControllerGithubOAuthRedirectCallback = <ThrowOnError extends boolean = false>(options?: Options<UserControllerGithubOAuthRedirectCallbackData, ThrowOnError>) => (options?.client ?? client).get<UserControllerGithubOAuthRedirectCallbackResponses, UserControllerGithubOAuthRedirectCallbackErrors, ThrowOnError>({ url: '/user/oauth/github/callback', ...options });
 
 /**
  * GitHub 回调（SPA 模式换本站 token）
@@ -570,7 +570,7 @@ export const userProfileControllerFindFavorites = <ThrowOnError extends boolean 
 /**
  * 签到记录
  */
-export const userControllerGetSignInRecords = <ThrowOnError extends boolean = false>(options: Options<UserControllerGetSignInRecordsData, ThrowOnError>) => (options.client ?? client).get<UserControllerGetSignInRecordsResponses, UserControllerGetSignInRecordsErrors, ThrowOnError>({ url: '/user/sign-in/records', ...options });
+export const userControllerGetSignInRecords = <ThrowOnError extends boolean = false>(options?: Options<UserControllerGetSignInRecordsData, ThrowOnError>) => (options?.client ?? client).get<UserControllerGetSignInRecordsResponses, UserControllerGetSignInRecordsErrors, ThrowOnError>({ url: '/user/sign-in/records', ...options });
 
 /**
  * 签到统计
@@ -590,7 +590,7 @@ export const userControllerGetWalletStatistics = <ThrowOnError extends boolean =
 /**
  * 钱包流水
  */
-export const userControllerGetWalletTransactions = <ThrowOnError extends boolean = false>(options: Options<UserControllerGetWalletTransactionsData, ThrowOnError>) => (options.client ?? client).get<UserControllerGetWalletTransactionsResponses, UserControllerGetWalletTransactionsErrors, ThrowOnError>({ url: '/user/wallet/transactions', ...options });
+export const userControllerGetWalletTransactions = <ThrowOnError extends boolean = false>(options?: Options<UserControllerGetWalletTransactionsData, ThrowOnError>) => (options?.client ?? client).get<UserControllerGetWalletTransactionsResponses, UserControllerGetWalletTransactionsErrors, ThrowOnError>({ url: '/user/wallet/transactions', ...options });
 
 /**
  * 删除用户
@@ -768,7 +768,7 @@ export const userProfileControllerFindFavoriteDetail = <ThrowOnError extends boo
 /**
  * 成就列表
  */
-export const achievementControllerFindAll = <ThrowOnError extends boolean = false>(options: Options<AchievementControllerFindAllData, ThrowOnError>) => (options.client ?? client).get<AchievementControllerFindAllResponses, AchievementControllerFindAllErrors, ThrowOnError>({ url: '/achievement', ...options });
+export const achievementControllerFindAll = <ThrowOnError extends boolean = false>(options?: Options<AchievementControllerFindAllData, ThrowOnError>) => (options?.client ?? client).get<AchievementControllerFindAllResponses, AchievementControllerFindAllErrors, ThrowOnError>({ url: '/achievement', ...options });
 
 /**
  * 创建成就定义
@@ -1055,7 +1055,7 @@ export const articleControllerGetBrowseHistory = <ThrowOnError extends boolean =
 /**
  * 轮播位列表（管理端）
  */
-export const bannerControllerFindAll = <ThrowOnError extends boolean = false>(options: Options<BannerControllerFindAllData, ThrowOnError>) => (options.client ?? client).get<BannerControllerFindAllResponses, BannerControllerFindAllErrors, ThrowOnError>({ url: '/banners', ...options });
+export const bannerControllerFindAll = <ThrowOnError extends boolean = false>(options?: Options<BannerControllerFindAllData, ThrowOnError>) => (options?.client ?? client).get<BannerControllerFindAllResponses, BannerControllerFindAllErrors, ThrowOnError>({ url: '/banners', ...options });
 
 /**
  * 创建轮播位
@@ -1432,7 +1432,7 @@ export const decorationControllerUpdate = <ThrowOnError extends boolean = false>
 /**
  * 表情列表
  */
-export const emojiControllerFindAll = <ThrowOnError extends boolean = false>(options: Options<EmojiControllerFindAllData, ThrowOnError>) => (options.client ?? client).get<EmojiControllerFindAllResponses, EmojiControllerFindAllErrors, ThrowOnError>({ url: '/emoji', ...options });
+export const emojiControllerFindAll = <ThrowOnError extends boolean = false>(options?: Options<EmojiControllerFindAllData, ThrowOnError>) => (options?.client ?? client).get<EmojiControllerFindAllResponses, EmojiControllerFindAllErrors, ThrowOnError>({ url: '/emoji', ...options });
 
 /**
  * 创建表情
@@ -1604,7 +1604,7 @@ export const inviteControllerGetMyInviteEarnings = <ThrowOnError extends boolean
 /**
  * 我的邀请码列表
  */
-export const inviteControllerGetMyInvites = <ThrowOnError extends boolean = false>(options: Options<InviteControllerGetMyInvitesData, ThrowOnError>) => (options.client ?? client).get<InviteControllerGetMyInvitesResponses, InviteControllerGetMyInvitesErrors, ThrowOnError>({ url: '/invite/my', ...options });
+export const inviteControllerGetMyInvites = <ThrowOnError extends boolean = false>(options?: Options<InviteControllerGetMyInvitesData, ThrowOnError>) => (options?.client ?? client).get<InviteControllerGetMyInvitesResponses, InviteControllerGetMyInvitesErrors, ThrowOnError>({ url: '/invite/my', ...options });
 
 /**
  * 我的邀请统计
@@ -2361,7 +2361,7 @@ export const tagControllerFollow = <ThrowOnError extends boolean = false>(option
 /**
  * 上传记录列表
  */
-export const uploadControllerFindAll = <ThrowOnError extends boolean = false>(options: Options<UploadControllerFindAllData, ThrowOnError>) => (options.client ?? client).get<UploadControllerFindAllResponses, UploadControllerFindAllErrors, ThrowOnError>({ url: '/upload', ...options });
+export const uploadControllerFindAll = <ThrowOnError extends boolean = false>(options?: Options<UploadControllerFindAllData, ThrowOnError>) => (options?.client ?? client).get<UploadControllerFindAllResponses, UploadControllerFindAllErrors, ThrowOnError>({ url: '/upload', ...options });
 
 /**
  * 上传限制配置
@@ -2424,12 +2424,12 @@ export const uploadControllerFillMissingMetadata = <ThrowOnError extends boolean
 /**
  * 执行本地→S3 迁移
  */
-export const uploadControllerProcessUncompressedImages = <ThrowOnError extends boolean = false>(options: Options<UploadControllerProcessUncompressedImagesData, ThrowOnError>) => (options.client ?? client).post<UploadControllerProcessUncompressedImagesResponses, UploadControllerProcessUncompressedImagesErrors, ThrowOnError>({
+export const uploadControllerProcessUncompressedImages = <ThrowOnError extends boolean = false>(options?: Options<UploadControllerProcessUncompressedImagesData, ThrowOnError>) => (options?.client ?? client).post<UploadControllerProcessUncompressedImagesResponses, UploadControllerProcessUncompressedImagesErrors, ThrowOnError>({
     url: '/upload/migration/process',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options.headers
+        ...options?.headers
     }
 });
 

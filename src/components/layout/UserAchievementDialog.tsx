@@ -122,7 +122,7 @@ export function UserAchievementDialog() {
     setDialogLoading(true);
     try {
       const response = await decorationControllerGetMyDecorations({
-        query: { type: "ACHIEVEMENT_BADGE", page: 1, limit: 100 },
+        query: { type: "achievement_badge", page: 1, limit: 100 },
       });
       const data = response?.data as
         | {

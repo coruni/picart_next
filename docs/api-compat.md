@@ -6,11 +6,13 @@
 
 重跑方式：`pnpm openapi`。
 
-当前补丁统计（第五版 spec，2026-11-30）：requestBody 2 处、query 参数 101 个、
-响应字段 20 个、上传 body 字段 2 个、分页类型 0 处、设备头 4 处。
+当前补丁统计（12-01 版 spec）：requestBody 2 处、query 参数 24 个、
+响应字段 20 个、上传 body 字段 1 个、分页类型 0 处、设备头 4 处。
 
 > 第五版后端补齐了 19 个 `requestBody`、统一了 `page`/`limit` 类型、给排序补了枚举，
 > 前端已删掉补丁表里对应条目，并按新签名重接了所有调用点。
+> 12-01 版又补齐了 32 个接口的 query 参数，补丁表里 81 个过时定义已删除，
+> operation 条目从 37 个精简到 7 个；前端 21 处枚举取值按新 spec 对齐（见七）。
 
 ## 一、缺失 requestBody（还剩 2 个）
 
@@ -27,9 +29,9 @@
 `POST /user/commission/config`、`POST /user/email/verification`、
 `POST /user/oauth/github/callback`、`POST /user/password/change`、`POST /user/password/reset`。
 
-## 二、缺失 query 参数（35 个接口、105 个定义，实际补回 101 个）
+## 二、缺失 query 参数（7 个接口、24 个定义）
 
-完整参数定义见 `scripts/openapi-legacy-inputs.json`；其中 4 个后端已补，生成时自动跳过。主要类型：
+完整参数定义见 `scripts/openapi-legacy-inputs.json`。剩下的主要类型：
 
 - 列表筛选：`status` / `type` / `category` / `tag` / `keyword` / `sort` / `order`
 - 翻页：`cursor` / `page` / `limit`
@@ -92,7 +94,7 @@
 
 后端把下列缺口全部补回后：
 
-- 101 个 query 参数、20 个响应字段；
+- 24 个 query 参数、20 个响应字段；
 - `GET /banners/active` 响应改成数组；
 - `POST /upload/file` 的 `metadata` 与 `scene=other`（或给出替代场景值）；
 - 4 处设备头改成非必填；
@@ -104,3 +106,21 @@
 2. `package.json` 的 `openapi` 改回 `openapi-ts`；
 3. `openapi-ts.config.ts` 的 `input` 改回 `./openapi.json`；
 4. 重新跑 `pnpm openapi` + `pnpm typecheck`，把前端残留的 camelCase 字段统一切到 snake_case。
+
+## 七、12-01 版枚举对齐（有几处值域请后端确认）
+
+新 spec 给一批 query 参数补了 enum，和前端此前按 DTO 猜的大写值不一致。映射统一放在
+`src/lib/query-enums.ts`，前端按新 enum 传值，生成后 21 处类型错误已清零。
+
+- **大小写 / 命名差异**（语义不变，直接对齐）：`sort_order: "DESC" → "desc"`、
+  `sort_by: "sortOrder" → "sort"` / `"createdAt" → "created_at"`、装饰
+  `type: "AVATAR_FRAME" → "avatar_frame"` 等、举报 `type: "USER" → "user"` 等，
+  banner / decoration 的 `status` 与认证 `type` 收窄成对应 union。
+- **值域对不上，请后端确认**：`GET /report` 的 `status` 新 enum 是
+  `pending | approved | rejected`（三态），但列表 UI 一直是
+  `PENDING | PROCESSING | RESOLVED | REJECTED`（四态）。暂按「未结案归 pending、
+  已结案归 approved」映射（PROCESSING → pending、RESOLVED → approved），UI 四态保留未动；
+  若后端其实是另一套状态机，请给准确映射。
+- `GET /decoration` 系列新 enum 只有 `avatar_frame | comment_bubble | achievement_badge`，
+  前端 `DecorationList` 还有 `EMOJI` 一档，映射不到时该参数不传（退化为不按类型筛选）。
+  请确认后端是否支持 emoji 类型查询。

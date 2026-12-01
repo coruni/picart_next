@@ -1,5 +1,6 @@
 "use client";
 
+import { toDecorationQueryType } from "@/lib/query-enums";
 import { decorationControllerGetMyDecorations } from "@/api/sdk.gen";
 import type { DecorationControllerGetMyDecorationsResponse } from "@/api/types.gen";
 import { MODAL_IDS } from "@/lib/modal-helpers";
@@ -53,7 +54,7 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
       try {
         const response = await decorationControllerGetMyDecorations({
           query: {
-            type,
+            type: toDecorationQueryType(type),
           },
         });
 

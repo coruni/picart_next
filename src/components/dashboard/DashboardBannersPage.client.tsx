@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { toActiveStatus } from "@/lib/query-enums";
 import {
   bannerControllerCreate,
   bannerControllerFindAll,
@@ -228,9 +229,9 @@ export function DashboardBannersPage() {
             query: {
               page: current,
               limit: pageSize,
-              status: typeof status === "string" && status ? status : undefined,
-              sort_by: "sortOrder",
-              sort_order: "DESC",
+              status: toActiveStatus(status),
+              sort_by: "sort",
+              sort_order: "desc",
             },
           });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { toCertificationQueryType } from "@/lib/query-enums";
 import {
   userControllerAudit,
   userControllerFindApplications,
@@ -369,7 +370,7 @@ export function DashboardCertificationsPage() {
               page: current,
               limit: pageSize,
               status: typeof status === "string" ? status : "",
-              type: typeof type === "string" ? type : "",
+              type: toCertificationQueryType(type),
             },
           });
           const result = response?.data?.data;

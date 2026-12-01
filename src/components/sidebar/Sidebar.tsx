@@ -64,7 +64,7 @@ export async function Sidebar({
           await serverApi.decorationControllerGetUserDecorations({
             path: { user_id: String(currentUser.id) },
             query: {
-              type: "ACHIEVEMENT_BADGE",
+              type: "achievement_badge",
               page: 1,
               limit: 11,
             },

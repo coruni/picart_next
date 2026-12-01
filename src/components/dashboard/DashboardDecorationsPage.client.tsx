@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { toActiveStatus, toDecorationQueryType } from "@/lib/query-enums";
 import {
     decorationControllerCreate,
     decorationControllerFindAll,
@@ -388,10 +389,8 @@ export function DashboardDecorationsPage() {
               limit: pageSize,
               keyword:
                 typeof keyword === "string" && keyword ? keyword : undefined,
-              status: typeof status === "string" && status ? status : undefined,
-              type: type === "AVATAR_FRAME" || type === "COMMENT_BUBBLE" || type === "ACHIEVEMENT_BADGE"
-                ? type
-                : undefined,
+              status: toActiveStatus(status),
+              type: toDecorationQueryType(type),
             },
           });
 

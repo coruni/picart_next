@@ -27,7 +27,7 @@ export function CommentBubbleList() {
       try {
         const response = await decorationControllerGetMyDecorations({
           query: {
-            type: "COMMENT_BUBBLE",
+            type: "comment_bubble",
           },
         });
 

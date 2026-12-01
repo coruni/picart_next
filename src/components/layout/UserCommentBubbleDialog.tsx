@@ -78,7 +78,7 @@ export function UserCommentBubbleDialog() {
     try {
       const res = await decorationControllerFindAll({
         query: {
-          type: "COMMENT_BUBBLE",
+          type: "comment_bubble",
           page,
           limit: 20,
         },
