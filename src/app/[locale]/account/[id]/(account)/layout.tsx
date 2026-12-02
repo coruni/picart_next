@@ -8,6 +8,7 @@ import { Sidebar } from "@/components/sidebar/Sidebar";
 import { generateAuthorMetadata } from "@/lib/seo";
 import { getCurrentUserId } from "@/lib/current-user";
 import { getAccountUser } from "../account-user";
+import { getImageUrl } from "@/types/image";
 interface AccountLayoutProps {
   children: ReactNode;
   params: Promise<{ id: string; locale: string }>;
@@ -39,7 +40,7 @@ export default async function AccountLayout({
         <div className="absolute top-0 left-0 z-2 h-16 w-full bg-linear-to-b from-[#00000066] to-transparent md:h-20" />
         <ImageWithFallback
           quality={95}
-          src={user.background || backgroundPlaceholder.src}
+          src={getImageUrl(user.background, "large") || backgroundPlaceholder.src}
           fill
           loading="eager"
           alt={`${user.nickname || user.username} background image`}

@@ -30,7 +30,7 @@ export default function OAuthCallbackPage() {
     const errorParam = params.get("error");
 
     // GitHub 拒绝授权或缺少 code，直接回首页
-    if (errorParam || !code) {
+    if (errorParam || !code || !state) {
       backHome();
       return;
     }
@@ -38,7 +38,7 @@ export default function OAuthCallbackPage() {
     (async () => {
       try {
         const { data } = await userControllerGithubOAuthCallback({
-          body: { code, state: state || undefined },
+          body: { code, state },
         });
 
         const payload = (

@@ -29,7 +29,6 @@ import {
   sanitizeRichTextHtml,
   showToast,
 } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { useUserStore } from "@/stores";
 import { ArticleList } from "@/types";
 import { getImageUrl, ImageInfo } from "@/types/image";
@@ -201,12 +200,12 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
     const [articleSearchQuery, setArticleSearchQuery] = useState("");
 
     interface ArticleItem {
-      id: number;
-      title: string;
+      id?: string;
+      title?: string;
       cover?: string;
       images?: string | ImageInfo[];
       author: ArticleList[number]["author"];
-      views: number;
+      views?: number;
     }
     const [articles, setArticles] = useState<ArticleItem[]>([]);
     const [selectedArticles, setSelectedArticles] = useState<ArticleItem[]>([]);
@@ -524,8 +523,6 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
             return;
           }
 
-          // 计算原始文件的 hash 并构建 metadata
-          const metadata = await buildUploadMetadata(imageFiles);
           compressionResults.forEach((result, index) => {
             const item = uploadItems[index];
             if (!item) return;
@@ -541,11 +538,16 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
 
           try {
             const compressedFiles = compressionResults.map((r) => r.file);
-            const response = await uploadControllerUploadFile({
-              body: { file: compressedFiles as any, metadata },
-            });
+            const responses = await Promise.all(
+              compressedFiles.map((file) =>
+                uploadControllerUploadFile({
+                  body: { file, scene: "article" },
+                  signal: abortController.signal,
+                }),
+              ),
+            );
 
-            const uploadedUrls = response.data?.data || [];
+            const uploadedUrls = responses.map((response) => response.data?.data?.[0]);
 
             // Update each uploaded image
             uploadItems.forEach((item, idx) => {
@@ -888,29 +890,20 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
         // 预填充选中文章（转换为 ArticleItem 格式）
         if (articles && articles.length > 0) {
           const preSelectedArticles = articles.map((article) => ({
-            id: parseInt(article.id, 10),
+            id: article.id,
             title: article.title || `文章 #${article.id}`,
-            cover: article.cover,
+            cover: getImageUrl(article.cover, "small"),
             images: article.cover
               ? ([article.cover] as unknown as ImageInfo[])
               : undefined,
-            author: user || {
-              id: 0,
+            author: {
               username: article.authorName || "",
               nickname: article.authorName || "",
-              status: "active",
-              banned: "false",
-              banReason: "",
-              avatar: article.authorAvatar || "",
-              description: "",
-              background: "",
-              gender: "unknown",
-              birthDate: "",
-              articleCount: 0,
+              avatar: article.authorAvatar ? { origin: article.authorAvatar } : undefined,
             },
             views: article.views || 0,
           }));
-          setSelectedArticles(preSelectedArticles as ArticleItem[]);
+          setSelectedArticles(preSelectedArticles);
         }
 
         // 保存当前编辑的 blot 索引，用于替换
@@ -1059,13 +1052,13 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
               keyword: keyword || undefined,
             },
           });
-          const data = response.data?.data?.data || [];
+          const data = response.data?.data?.list || [];
           const total = response.data?.data?.meta?.total || 0;
 
           const newArticles = data.map((article) => ({
             id: article.id,
             title: article.title,
-            cover: article.cover,
+            cover: getImageUrl(article.cover, "small"),
             images: article.images,
             author: article.author,
             views: article.views,
@@ -1124,7 +1117,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
 
     // 通过ID搜索文章
     const searchArticleById = useCallback(
-      async (id: number) => {
+      async (id: string) => {
         if (!token) return;
         setArticleLoading(true);
         try {
@@ -1132,7 +1125,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
             path: { id: String(id) },
           });
           const article = response.data?.data;
-          if (article && article.authorId === user?.id) {
+          if (article && article.author_id === user?.id) {
             setArticles([
               {
                 id: article.id,
@@ -1166,7 +1159,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
         const match = query.match(urlRegex);
         if (match) {
           // 是URL，提取ID搜索
-          const articleId = parseInt(match[1], 10);
+          const articleId = match[1];
           searchArticleById(articleId);
         } else {
           // 普通关键词搜索
@@ -1262,7 +1255,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
             article.author?.nickname || article.author?.username || "",
           views: article.views || 0,
           cover: coverUrl,
-          authorAvatar: article.author?.avatar || "",
+          authorAvatar: getImageUrl(article.author?.avatar, "large"),
         };
       });
 
@@ -1549,7 +1542,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
                                     <ImageWithFallback
                                       fill
                                       src={coverUrl || ""}
-                                      alt={article.title}
+                                      alt={article.title ?? ""}
                                       className="object-cover rounded-md shrink-0"
                                     />
                                   </div>
@@ -1634,7 +1627,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
                                     <ImageWithFallback
                                       fill
                                       src={coverUrl || ""}
-                                      alt={article.title}
+                                      alt={article.title ?? ""}
                                       className="object-cover rounded-md shrink-0"
                                     />
                                   </div>

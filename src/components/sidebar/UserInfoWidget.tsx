@@ -32,26 +32,27 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
     String(user.id) === String(author.id);
 
   // 会员状态
-  const membershipStatus = author?.membershipStatus;
+  const membershipStatus = author?.membership_status;
   const isVip = membershipStatus === "ACTIVE";
   const siteConfig = useAppStore((state) => state.siteConfig);
   // 自定义订阅列表
-  const membershipPriceKeys = Object.keys(siteConfig).filter(key =>
-    key.startsWith('membership_price_')
-  ).filter(key => key !== 'membership_price_lifetime');
+  const membershipPlans = ["1m", "3m", "6m", "12m"] as const;
+  const membershipPriceList = membershipPlans.flatMap(plan => {
+    const value = siteConfig[`membership_price_${plan}`];
+    return typeof value === "number" || typeof value === "string"
+      ? [{ plan, value }]
+      : [];
+  });
 
-  const membershipPriceList = membershipPriceKeys.map(key => ({
-    plan: key.split('_').pop(), // 取最后一个 _ 之后的内容
-    value: siteConfig[key as keyof typeof siteConfig]
-  }));
-
-  const epayEnabled = siteConfig.payment_epay_enabled;
+  const epayEnabled = typeof siteConfig.payment_epay_enabled === "boolean" && siteConfig.payment_epay_enabled;
+  const alipayEnabled = typeof siteConfig.payment_alipay_enabled === "boolean" && siteConfig.payment_alipay_enabled;
+  const wechatEnabled = typeof siteConfig.payment_wechat_enabled === "boolean" && siteConfig.payment_wechat_enabled;
 
   // 可用支付方式
   const availablePayments: ('alipay' | 'wechat' | 'usdt')[] = [];
-  if (siteConfig.payment_alipay_enabled || (epayEnabled && siteConfig.payment_epay_alipay_enabled)) availablePayments.push('alipay');
-  if (siteConfig.payment_wechat_enabled || (epayEnabled && siteConfig.payment_epay_wxpay_enabled)) availablePayments.push('wechat');
-  if (epayEnabled && siteConfig.payment_epay_usdt_enabled) availablePayments.push('usdt');
+  if (alipayEnabled || (epayEnabled && typeof siteConfig.payment_epay_alipay_enabled === "boolean" && siteConfig.payment_epay_alipay_enabled)) availablePayments.push('alipay');
+  if (wechatEnabled || (epayEnabled && typeof siteConfig.payment_epay_wxpay_enabled === "boolean" && siteConfig.payment_epay_wxpay_enabled)) availablePayments.push('wechat');
+  if (epayEnabled && typeof siteConfig.payment_epay_usdt_enabled === "boolean" && siteConfig.payment_epay_usdt_enabled) availablePayments.push('usdt');
 
   const hanleOpenRechargeModal = () => {
     setOpenModal(true);
@@ -83,15 +84,15 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
         body: { plan: currentPlan }
       });
 
-      const orderId = orderRes.data?.data?.data.id;
+      const orderId = orderRes.data?.data?.id;
       if (!orderId) {
         showToast(t("rechargeFailed"));
         return;
       }
 
       const shouldUseEpay = selectedPaymentMethod === 'usdt' ||
-        (selectedPaymentMethod === 'alipay' && !siteConfig.payment_alipay_enabled) ||
-        (selectedPaymentMethod === 'wechat' && !siteConfig.payment_wechat_enabled);
+        (selectedPaymentMethod === 'alipay' && !alipayEnabled) ||
+        (selectedPaymentMethod === 'wechat' && !wechatEnabled);
       const paymentMethod = shouldUseEpay
         ? 'EPAY'
         : selectedPaymentMethod === 'alipay'
@@ -103,15 +104,15 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
       const paymentRes = await paymentControllerCreatePayment({
         throwOnError: true,
         body: {
-          orderId,
-          paymentMethod,
+          order_id: orderId,
+          payment_method: paymentMethod,
           type,
-          returnUrl: window.location.href
+          return_url: window.location.href
         }
       });
 
-      if (paymentRes.data?.data?.data?.paymentUrl) {
-        window.location.href = paymentRes.data.data.data.paymentUrl;
+      if (paymentRes.data?.data?.payment_url) {
+        window.location.href = paymentRes.data.data.payment_url;
       } else {
         showToast(t("rechargeFailed"));
       }
@@ -175,14 +176,14 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
                   "flex items-center justify-between cursor-pointer",
                   item.plan === currentPlan && "border-primary bg-primary/10 text-primary"
                 )}
-                onClick={() => setCurrentPlan(item.plan as "1m" | "3m" | "6m" | "12m" | "lifetime")}
+                onClick={() => setCurrentPlan(item.plan)}
               >
                 <h3 className="text-sm font-semibold">{t(`membershipPlans.${item.plan}`)}</h3>
                 <span>
                   <span className="text-xs">
                     ￥
                   </span>
-                  {item.value}
+                  {typeof item.value === "number" || typeof item.value === "string" ? item.value : ""}
                 </span>
               </div>
             ))}

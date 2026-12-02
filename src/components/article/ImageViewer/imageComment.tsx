@@ -39,17 +39,17 @@ export const ImageComment = memo(function ImageComment({
   // 使用 useMemo 缓存作者信息
   const authorInfo = useMemo(
     () => ({
-      nickname: article.author.nickname || article.author.username,
-      avatar: article.author.avatar,
+      nickname: article.author?.nickname || article.author?.username,
+      avatar: article.author?.avatar,
       frameUrl:
-        article.author.equippedDecorations?.AVATAR_FRAME?.imageUrl || "",
+        article.author?.equipped_decorations?.AVATAR_FRAME?.image_url || "",
     }),
     [article.author],
   );
 
   const [refreshKey, setRefreshKey] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [replyParentId, setReplyParentId] = useState<number | undefined>(
+  const [replyParentId, setReplyParentId] = useState<string | undefined>(
     undefined,
   );
 
@@ -64,7 +64,7 @@ export const ImageComment = memo(function ImageComment({
     setReplyParentId(undefined);
   }, [handleRefresh]);
 
-  const handleReplyClick = useCallback((commentId: number) => {
+  const handleReplyClick = useCallback((commentId: string) => {
     setReplyParentId(commentId);
     setDialogOpen(true);
   }, []);
@@ -125,7 +125,7 @@ export const ImageComment = memo(function ImageComment({
             articleId={articleId}
             articleAuthorId={article?.author?.id}
             pageSize={10}
-            commentCount={article?.commentCount || 0}
+            commentCount={article?.comment_count || 0}
             sortClassName="pb-2!"
             showTopCommentEditor={false}
             stickySort={true}

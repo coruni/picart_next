@@ -110,7 +110,7 @@ export function SearchUserListClient({
       });
 
       return {
-        users: response.data?.data?.data || [],
+        users: response.data?.data?.list || [],
         total: response.data?.data?.meta?.total || 0,
       };
     },

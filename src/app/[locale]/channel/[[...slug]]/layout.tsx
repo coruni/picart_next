@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: ChannelLayoutProps) {
 
   const categories = await getPublicCategories();
   const currentChannel = categories.find(
-    (item) => item.id === Number(pid),
+    (item) => item.id === pid,
   );
 
   if (!currentChannel) {
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: ChannelLayoutProps) {
   const title = currentChannel.name;
   const description =
     currentChannel.description ||
-    `${currentChannel.articleCount || 0} posts · ${currentChannel.followCount || 0} followers`;
+    `${currentChannel.article_count || 0} posts · ${currentChannel.follow_count || 0} followers`;
   const path = slug.length > 0 ? `/channel/${slug.join("/")}` : "/channel";
 
   return {
@@ -95,7 +95,7 @@ export default async function ChannelLayout({
 
   const categories = await getPublicCategories();
   const currentChannel = categories.find(
-    (item) => item.id === Number(pid),
+    (item) => item.id === pid,
   );
 
   if (!currentChannel) {
@@ -125,7 +125,7 @@ export default async function ChannelLayout({
         />
       </div>
 
-      <ChannelNav channels={categories} currentId={Number(pid)} />
+      <ChannelNav channels={categories} currentId={pid} />
 
       <div className="relative mt-60 w-full">
         <div className="page-container">

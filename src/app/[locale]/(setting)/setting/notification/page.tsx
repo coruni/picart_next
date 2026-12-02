@@ -45,20 +45,20 @@ function SettingItem({
 }
 
 function normalizeNotificationConfig(
-  data?: Partial<NotificationConfigState> | null,
+  data?: import("@/api").DtoUserConfigDto | null,
 ): NotificationConfigState {
   return {
-    enableSystemNotification: Boolean(data?.enableSystemNotification),
-    enableCommentNotification: Boolean(data?.enableCommentNotification),
-    enableLikeNotification: Boolean(data?.enableLikeNotification),
-    enableFollowNotification: Boolean(data?.enableFollowNotification),
-    enableMessageNotification: Boolean(data?.enableMessageNotification),
-    enableOrderNotification: Boolean(data?.enableOrderNotification),
-    enablePaymentNotification: Boolean(data?.enablePaymentNotification),
-    enableInviteNotification: Boolean(data?.enableInviteNotification),
-    enableEmailNotification: Boolean(data?.enableEmailNotification),
-    enableSmsNotification: Boolean(data?.enableSmsNotification),
-    enablePushNotification: Boolean(data?.enablePushNotification),
+    enableSystemNotification: Boolean(data?.enable_system_notification),
+    enableCommentNotification: Boolean(data?.enable_comment_notification),
+    enableLikeNotification: Boolean(data?.enable_like_notification),
+    enableFollowNotification: Boolean(data?.enable_follow_notification),
+    enableMessageNotification: Boolean(data?.enable_message_notification),
+    enableOrderNotification: Boolean(data?.enable_order_notification),
+    enablePaymentNotification: Boolean(data?.enable_payment_notification),
+    enableInviteNotification: Boolean(data?.enable_invite_notification),
+    enableEmailNotification: Boolean(data?.enable_email_notification),
+    enableSmsNotification: Boolean(data?.enable_sms_notification),
+    enablePushNotification: Boolean(data?.enable_push_notification),
   };
 }
 
@@ -86,7 +86,7 @@ export default function SettingNotificationPage() {
       try {
         const response = await userControllerGetUserConfig();
         const nextConfig = normalizeNotificationConfig(
-          response.data?.data as Partial<NotificationConfigState> | undefined,
+          response.data?.data,
         );
 
         setConfig(nextConfig);
@@ -95,7 +95,7 @@ export default function SettingNotificationPage() {
         useUserStore.getState().updateUser({
           config: {
             ...currentUser?.config,
-            ...(nextConfig as any),
+            ...response.data?.data,
           },
         });
       } catch (error) {
@@ -107,6 +107,20 @@ export default function SettingNotificationPage() {
     // 只在挂载时运行，或当 user?.config 从 undefined 变为有值时
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const notificationDtoKeys = {
+    enableSystemNotification: "enable_system_notification",
+    enableCommentNotification: "enable_comment_notification",
+    enableLikeNotification: "enable_like_notification",
+    enableFollowNotification: "enable_follow_notification",
+    enableMessageNotification: "enable_message_notification",
+    enableOrderNotification: "enable_order_notification",
+    enablePaymentNotification: "enable_payment_notification",
+    enableInviteNotification: "enable_invite_notification",
+    enableEmailNotification: "enable_email_notification",
+    enableSmsNotification: "enable_sms_notification",
+    enablePushNotification: "enable_push_notification",
+  } as const;
 
   const handleToggle = async (
     key: keyof NotificationConfigState,
@@ -123,20 +137,20 @@ export default function SettingNotificationPage() {
     try {
       await userControllerUpdateNotificationSettings({
         body: {
-          [key]: nextValue,
+          [notificationDtoKeys[key]]: nextValue,
         },
       });
 
       const response = await userControllerGetUserConfig();
       const latestConfig = normalizeNotificationConfig(
-        response.data?.data as Partial<NotificationConfigState> | undefined,
+        response.data?.data,
       );
 
       setConfig(latestConfig);
       updateUser({
         config: {
           ...user?.config,
-          ...(latestConfig as any),
+          ...response.data?.data,
         },
       });
     } catch (error) {

@@ -42,26 +42,7 @@ export function DashboardCategoriesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
-  const [allCategories, setAllCategories] = useState<DashboardCategoryItem[]>(
-    [],
-  );
-
-  // 获取父分类选项
-  const parentOptions = useMemo(() => {
-    const options = [{ value: "0", label: "顶级分类" }];
-    const addOptions = (cats: DashboardCategoryItem[]) => {
-      for (const cat of cats) {
-        options.push({ value: String(cat.id), label: cat.name });
-        if (cat.children && cat.children.length > 0) {
-          addOptions(cat.children as unknown as DashboardCategoryItem[]);
-        }
-      }
-    };
-    addOptions(allCategories);
-    return options;
-  }, [allCategories]);
-
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const editFields = useMemo<DashboardEditField[]>(
     () => [
       { name: "name", label: copy.columns.name },
@@ -109,11 +90,11 @@ export function DashboardCategoriesPage() {
         ],
       },
     ],
-    [copy, parentOptions],
+    [copy],
   );
 
   // 切换展开/收起
-  const toggleExpand = (id: number) => {
+  const toggleExpand = (id: string) => {
     setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -147,7 +128,7 @@ export function DashboardCategoriesPage() {
                   {item.name}
                 </Link>
                 <div className="truncate text-xs text-muted-foreground">
-                  {formatDashboardDate(item.createdAt)}
+                  {formatDashboardDate(item.created_at)}
                 </div>
               </div>
             </div>
@@ -175,11 +156,11 @@ export function DashboardCategoriesPage() {
           <div className="space-y-1 text-sm text-foreground">
             <div>
               {copy.columns.posts}:{" "}
-              {formatDashboardCount(item.articleCount || 0, locale)}
+              {formatDashboardCount(item.article_count || 0, locale)}
             </div>
             <div className="text-muted-foreground">
               {copy.columns.followers}:{" "}
-              {formatDashboardCount(item.followCount || 0, locale)}
+              {formatDashboardCount(item.follow_count || 0, locale)}
             </div>
           </div>
         ),
@@ -218,7 +199,7 @@ export function DashboardCategoriesPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -268,13 +249,13 @@ export function DashboardCategoriesPage() {
         body: {
           name: values.name as string,
           description: (values.description as string) || undefined,
-          parentId: values.parentId ? Number(values.parentId) : undefined,
+          parent_id: values.parentId ? String(values.parentId) : undefined,
           avatar: (values.avatar as string) || undefined,
           background: (values.background as string) || undefined,
           cover: (values.cover as string) || undefined,
           link: (values.link as string) || undefined,
           sort: (values.sort as number) || 0,
-          status: (values.status as string) || "ENABLED",
+          status: values.status === "DISABLED" ? "DISABLED" : "ENABLED",
         },
       });
       void revalidateCacheTags([CACHE_TAGS.categories]);
@@ -295,14 +276,14 @@ export function DashboardCategoriesPage() {
         body: {
           name: values.name as string | undefined,
           description: (values.description as string) || undefined,
-          parentId:
-            values.parentId !== undefined ? Number(values.parentId) : undefined,
+          parent_id:
+            values.parentId !== undefined ? String(values.parentId) : undefined,
           avatar: (values.avatar as string) || undefined,
           background: (values.background as string) || undefined,
           cover: (values.cover as string) || undefined,
           link: (values.link as string) || undefined,
           sort: values.sort as number | undefined,
-          status: values.status as string | undefined,
+          status: values.status === "ENABLED" || values.status === "DISABLED" ? values.status : undefined,
         },
       });
       void revalidateCacheTags([CACHE_TAGS.categories]);
@@ -339,26 +320,26 @@ export function DashboardCategoriesPage() {
               page: current,
               limit: pageSize,
               name: typeof name === "string" && name ? name : undefined,
-              parentId: 0,
-              sortBy: "sort",
-              sortOrder: "ASC",
+              parent_id: "0",
+              sort_by: "sort",
+              sort_order: "ASC",
             },
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.categories}
         className="h-full"
         expandable={{
           expandedRowKeys: Array.from(expandedIds),
           rowExpandable: (item) =>
             !!(item.children && item.children.length > 0),
-          onExpand: (expanded, item) => toggleExpand(item.id),
+          onExpand: (expanded, item) => item.id && toggleExpand(item.id),
           expandedRowRender: (item) => {
             if (!item.children || item.children.length === 0) return null;
             return (
@@ -384,7 +365,7 @@ export function DashboardCategoriesPage() {
                       </div>
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {copy.columns.posts}: {child.articleCount || 0}
+                      {copy.columns.posts}: {child.article_count || 0}
                     </div>
                     <DropdownMenu
                       title={copy.columns.action}
@@ -394,16 +375,16 @@ export function DashboardCategoriesPage() {
                           icon: <PencilLine size={16} />,
                           onClick: () =>
                             setEditingItem(
-                              child as unknown as DashboardCategoryItem,
+                              child,
                             ),
                         },
                         {
                           label: copy.common.delete,
                           icon: <Trash2 size={16} />,
-                          className: "text-red-500",
+                          className: "text-danger",
                           onClick: () =>
                             setDeletingItem(
-                              child as unknown as DashboardCategoryItem,
+                              child,
                             ),
                         },
                       ]}
@@ -456,8 +437,8 @@ export function DashboardCategoriesPage() {
         initialValues={{
           name: editingItem?.name,
           description: editingItem?.description,
-          parentId: editingItem?.parentId
-            ? String(editingItem.parentId)
+          parentId: editingItem?.parent_id
+            ? String(editingItem.parent_id)
             : undefined,
           avatar: editingItem?.avatar,
           background: editingItem?.background,

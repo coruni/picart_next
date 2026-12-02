@@ -13,18 +13,18 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 type UserDecorationItem =
-  DecorationControllerGetMyDecorationsResponse["data"]["data"][number];
+  NonNullable<NonNullable<DecorationControllerGetMyDecorationsResponse["data"]>["list"]>[number];
 
 function resolveBadgeName(item: UserDecorationItem) {
   return item.decoration?.name || "-";
 }
 
 function resolveBadgeImage(item: UserDecorationItem) {
-  return item.decoration?.imageUrl || "";
+  return item.decoration?.image_url || "";
 }
 
 function resolveBadgeEarnedAt(item: UserDecorationItem) {
-  return item.createdAt;
+  return item.created_at;
 }
 
 export function AchievementBadgeList() {
@@ -40,17 +40,9 @@ export function AchievementBadgeList() {
       setLoading(true);
       try {
         const response = await decorationControllerGetMyDecorations({
-          query: { type: "ACHIEVEMENT_BADGE", page: 1, limit: 100 },
+          query: { type: "achievement_badge", page: 1, limit: 100 },
         });
-        const data = response?.data as
-          | {
-              data?: {
-                data?: UserDecorationItem[];
-              };
-            }
-          | undefined;
-
-        setItems(data?.data?.data || []);
+        setItems(response.data?.data?.list ?? []);
       } catch (error) {
         console.error("Failed to fetch achievement badges:", error);
         setItems([]);
@@ -64,7 +56,7 @@ export function AchievementBadgeList() {
 
   const handleItemClick = (item: UserDecorationItem) => {
     openModal(MODAL_IDS.ACHIEVEMENT_BADGE, {
-      achievementId: item.decorationId,
+      achievementId: item.decoration_id,
     });
   };
 

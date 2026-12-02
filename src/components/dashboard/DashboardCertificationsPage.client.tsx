@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  userCertificationControllerAudit,
-  userCertificationControllerFindApplications,
-  userCertificationControllerRevoke,
+  userControllerAudit,
+  userControllerFindApplications,
+  userControllerRevoke,
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
@@ -30,10 +30,10 @@ import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import { useDashboardGuard } from "./useDashboardGuard";
 import { formatDashboardDate } from "./utils";
 
-/** 认证申请（来自 userCertificationControllerFindApplications） */
+/** 认证申请（来自 userControllerFindApplications） */
 type CertificationApplication = {
-  id?: number;
-  userId?: number;
+  id?: string;
+  userId?: string;
   type?: string;
   status?: string;
   realName?: string;
@@ -103,7 +103,7 @@ export function DashboardCertificationsPage() {
 
     setAuditSubmitting(true);
     try {
-      await userCertificationControllerAudit({
+      await userControllerAudit({
         path: { id: auditItem.id },
         body: {
           status,
@@ -136,7 +136,8 @@ export function DashboardCertificationsPage() {
 
     setRevokeLoading(true);
     try {
-      await userCertificationControllerRevoke({
+      await userControllerRevoke({
+        body: {},
         path: { id: revokeItem.id },
       });
       setRevokeItem(null);
@@ -185,8 +186,8 @@ export function DashboardCertificationsPage() {
             <span
               className={cn(
                 "rounded px-2 py-0.5 text-xs font-medium",
-                type === "OFFICIAL" && "bg-blue-100 text-blue-700",
-                type === "CREATOR" && "bg-green-100 text-green-700",
+                type === "OFFICIAL" && "bg-info/10 text-info",
+                type === "CREATOR" && "bg-success/10 text-success",
               )}
             >
               {typeText(type)}
@@ -255,7 +256,7 @@ export function DashboardCertificationsPage() {
             menuItems.push({
               label: copy.pages.certifications.actions.revoke,
               icon: <Ban size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setRevokeItem(item),
             });
           }
@@ -363,19 +364,31 @@ export function DashboardCertificationsPage() {
           ),
         }}
         request={async ({ current, pageSize, status, type }) => {
-          const response = await userCertificationControllerFindApplications({
+          const response = await userControllerFindApplications({
             query: {
               page: current,
               limit: pageSize,
               status: typeof status === "string" ? status : "",
-              type: typeof type === "string" ? type : "",
+              type: type === "personal" || type === "enterprise" ? type : undefined,
             },
           });
           const result = response?.data?.data;
           return {
-            data: result?.items || [],
-            total: result?.total || 0,
-            totalPages: Math.max(1, Math.ceil((result?.total || 0) / pageSize)),
+            data: (result?.list || []).map((item): CertificationApplication => ({
+              id: item.id,
+              userId: item.user_id,
+              type: item.type,
+              status: item.status,
+              realName: item.real_name,
+              organizationName: item.organization_name,
+              description: item.description,
+              slogan: item.slogan,
+              reviewReason: item.review_reason,
+              reviewedAt: item.reviewed_at,
+              createdAt: item.created_at,
+            })),
+            total: result?.meta?.total || 0,
+            totalPages: result?.meta?.total_pages || 1,
           };
         }}
         getRowKey={(item) =>
@@ -482,7 +495,7 @@ export function DashboardCertificationsPage() {
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder={copy.common.auditReasonPlaceholder}
                 rows={3}
-                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm transition-colors placeholder:text-gray-400 focus:outline-none focus:ring-primary focus:border-primary hover:border-primary"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus:outline-none focus:ring-primary focus:border-primary hover:border-primary"
               />
             </div>
           </div>

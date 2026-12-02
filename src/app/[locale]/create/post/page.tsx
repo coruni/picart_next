@@ -5,9 +5,11 @@ import {
   articleControllerFindOne,
   articleControllerUpdate,
   categoryControllerFindAll,
+  categoryControllerFindOne,
   CreateArticleDto,
   uploadControllerUploadFile,
 } from "@/api";
+import { getImageUrl } from "@/types/image";
 import DownloadDialog from "@/components/article/DownloadDialog";
 import { Editor } from "@/components/editor";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
@@ -36,7 +38,6 @@ import {
   sanitizeRichTextHtml,
   showToast,
 } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { buildCategoryOptions } from "@/lib/category-options";
 import { getCropExportType } from "@/lib/imageProcessing";
 import { useUserStore } from "@/stores";
@@ -52,7 +53,7 @@ type CreatePostFormData = {
   cover: string;
   title: string;
   content: string;
-  categoryId: string;
+  category_id: string;
   tagIds: string[];
   tagNames: string[];
   requireFollow?: boolean;
@@ -74,9 +75,6 @@ type CreatePostPageProps = {
   }>;
 };
 
-const toNumericTagIds = (value: string[]) =>
-  value.map((item) => Number(item)).filter((item) => Number.isFinite(item));
-
 export default function CreatePostPage(_props: CreatePostPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -91,7 +89,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
   const sharedCategories = useCategories();
   const coverEditorRef = useRef<AvatarEditor>(null);
   const currentUser = useUserStore((state) => state.user);
-  const canRequirePayment = currentUser?.isMember === true;
+  const canRequirePayment = currentUser?.is_member === true;
   const editorRef = useRef<Quill | null>(null);
   const latestContentRef = useRef("");
 
@@ -130,7 +128,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
   const [_childSearching, setChildSearching] = useState(false);
 
   const initialParentCategoriesRef = useRef<CategoryOption[]>([]);
-  const childrenMapRef = useRef<Map<number, CategoryOption[]>>(new Map());
+  const childrenMapRef = useRef<Map<string, CategoryOption[]>>(new Map());
   const parentSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -159,7 +157,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
       cover: "",
       title: "",
       content: "",
-      categoryId: "",
+      category_id: "",
       tagIds: [],
       tagNames: [],
       requireLogin: false,
@@ -184,20 +182,35 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
             ? true
             : t("form.contentRequired"),
       },
-      categoryId: { required: t("form.categoryRequired") },
+      category_id: { required: t("form.categoryRequired") },
     },
 
     async onSubmit(values) {
       const sanitizedContent = getLatestEditorContent(values.content);
-      const body = {
-        ...values,
+      const body: Parameters<typeof articleControllerCreate>[0]["body"] = {
+        title: values.title,
+        cover: values.cover,
         content: sanitizedContent,
-        categoryId: Number(values.categoryId),
+        category_id: values.category_id,
         sort: 0,
-        type: "mixed" as const,
-        tagIds: toNumericTagIds(values.tagIds),
-        tagNames: values.tagNames,
-      } as unknown as Parameters<typeof articleControllerCreate>[0]["body"];
+        type: "mixed",
+        tag_ids: values.tagIds,
+        tag_names: values.tagNames,
+        require_login: values.requireLogin,
+        require_follow: values.requireFollow,
+        require_payment: values.requirePayment,
+        require_membership: values.requireMembership,
+        list_require_login: values.listRequireLogin,
+        allow_reprint: values.allowReprint,
+        view_price: values.viewPrice,
+        downloads: values.downloads?.map((download) => ({
+          type: download.type === "telegram" ? "other" : download.type,
+          url: download.url,
+          password: download.password,
+          extraction_code: download.extractionCode,
+          visible_without_permission: download.visibleWithoutPermission,
+        })),
+      };
 
       let newArticleId: string | undefined;
 
@@ -207,7 +220,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
             path: { id: articleId },
             body,
           });
-          newArticleId = String(response?.data?.data?.data?.id ?? articleId);
+          newArticleId = String(response?.data?.data?.id ?? articleId);
         } else {
           const response = await articleControllerCreate({ body });
           newArticleId = (response as { data?: { data?: { id?: string } } })
@@ -259,8 +272,8 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
   );
 
   const selectedChildCategory = useMemo(
-    () => childCategories.find((item) => item.value === values.categoryId),
-    [childCategories, values.categoryId],
+    () => childCategories.find((item) => item.value === values.category_id),
+    [childCategories, values.category_id],
   );
 
   useEffect(() => {
@@ -277,46 +290,56 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
         const article = response.data?.data;
         if (article) {
           setFieldValues({
-            cover: article.cover || "",
+            cover: getImageUrl(article.cover, "original"),
             title: article.title || "",
             content: (latestContentRef.current = sanitizeRichTextHtml(
               article.content || "",
             )),
-            categoryId: String(article.category.id || ""),
+            category_id: String(article.category?.id || ""),
             tagIds: article.tags?.map((tag) => String(tag.id)) || [],
             tagNames: [],
-            requireLogin: article.requireLogin || false,
-            requireFollow: article.requireFollow || false,
-            requirePayment: article.requirePayment || false,
-            requireMembership: article.requireMembership || false,
-            listRequireLogin: article.listRequireLogin || false,
-            downloads: (article.downloads as CreatePostFormData["downloads"]) || [],
-            viewPrice: Number(article.viewPrice) || 0,
+            requireLogin: article.require_login || false,
+            requireFollow: article.require_follow || false,
+            requirePayment: article.require_payment || false,
+            requireMembership: article.require_membership || false,
+            listRequireLogin: article.list_require_login || false,
+            downloads: article.downloads?.map((download) => ({
+              type: download.type,
+              url: download.url,
+              password: download.password,
+              extractionCode: download.extraction_code,
+              visibleWithoutPermission: download.visible_without_permission,
+            })) || [],
+            viewPrice: Number(article.view_price) || 0,
             sort: article.sort || 0,
             type: (article.type as "mixed" | "image") || "mixed",
           });
           setInitialTagOptions(
             article.tags?.map((tag) => ({
               value: String(tag.id),
-              label: tag.name,
+              label: tag.name || "",
             })) || [],
           );
 
-          const category = article.category;
-          const parentIdNum = category.parentId;
+          const categoryId = article.category?.id;
+          if (!categoryId) return;
+          const category = (await categoryControllerFindOne({ path: { id: categoryId } })).data?.data;
+          if (!category) return;
+          const parentId = category.parent_id;
+          const parent = sharedCategories.find((item) => item.id === category.parent_id);
           const categoryIdStr = String(category.id);
 
-          if (parentIdNum && parentIdNum !== 0) {
+          if (parentId) {
             const parentOption: CategoryOption = {
-              value: String(parentIdNum),
-              label: category.parent?.name || "",
-              ...(category.parent?.avatar
-                ? { avatar: category.parent.avatar }
+              value: String(parentId),
+              label: parent?.name || "",
+              ...(parent?.avatar
+                ? { avatar: parent.avatar }
                 : {}),
             };
 
             setParentCategories((prev) => {
-              if (prev.some((p) => p.value === String(parentIdNum)))
+              if (prev.some((p) => p.value === String(parentId)))
                 return prev;
               const updated = [...prev, parentOption];
               initialParentCategoriesRef.current = updated;
@@ -325,26 +348,26 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
 
             const childOption: CategoryOption = {
               value: categoryIdStr,
-              label: category.name,
+              label: category.name || "",
               ...(category.avatar ? { avatar: category.avatar } : {}),
             };
 
             const existingChildren =
-              childrenMapRef.current.get(parentIdNum) || [];
+              childrenMapRef.current.get(parentId) || [];
             if (!existingChildren.some((c) => c.value === categoryIdStr)) {
-              childrenMapRef.current.set(parentIdNum, [
+              childrenMapRef.current.set(parentId, [
                 ...existingChildren,
                 childOption,
               ]);
             }
 
-            setSelectedParentId(String(parentIdNum));
-            setChildCategories(childrenMapRef.current.get(parentIdNum) || []);
+            setSelectedParentId(String(parentId));
+            setChildCategories(childrenMapRef.current.get(parentId) || []);
             setShowChildSelect(true);
           } else {
             const parentOption: CategoryOption = {
               value: categoryIdStr,
-              label: category.name,
+              label: category.name || "",
               ...(category.avatar ? { avatar: category.avatar } : {}),
             };
 
@@ -363,7 +386,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
       }
     };
     fetchArticle();
-  }, [isEditMode, articleId]);
+  }, [isEditMode, articleId, setFieldValues, sharedCategories]);
 
   useEffect(() => {
     // 分类树已由根布局 SSR 取过，缺失时（接口抖动）再兜底请求一次
@@ -392,7 +415,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
     categoryControllerFindAll()
       .then((response) => {
         if (cancelled) return;
-        applyOptions(response.data?.data?.data ?? []);
+        applyOptions(response.data?.data?.list ?? []);
       })
       .catch((error) => {
         console.error("获取分类失败:", error);
@@ -417,16 +440,16 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
 
   const handleParentCategoryChange = (value: string) => {
     setSelectedParentId(value);
-    const parentId = parseInt(value, 10);
+    const parentId = value;
     const children = childrenMapRef.current.get(parentId) || [];
     setChildCategories(children);
-    setFieldValues({ categoryId: "" });
+    setFieldValues({ category_id: "" });
     setShowChildSelect(children.length > 0);
     lastChildQueryRef.current = null;
   };
 
   const handleChildCategoryChange = (value: string) => {
-    setFieldValues({ categoryId: value });
+    setFieldValues({ category_id: value });
   };
 
   const handleTagChange = (value: string[]) => {
@@ -465,12 +488,12 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
           parentSearchAbortControllerRef.current !== abortController
         )
           return;
-        if (response.data?.data?.data) {
-          const parents = response.data.data.data
-            .filter((cat) => !cat.parentId || cat.parentId === 0)
+        if (response.data?.data?.list) {
+          const parents = response.data.data.list
+            .filter((cat) => !cat.parent_id || cat.parent_id === "0")
             .map((cat) => ({
               value: String(cat.id),
-              label: cat.name,
+              label: cat.name || "",
               ...(cat.avatar ? { avatar: cat.avatar } : {}),
             }));
           setParentCategories(parents);
@@ -498,9 +521,9 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
     if (childSearchTimerRef.current) clearTimeout(childSearchTimerRef.current);
 
     if (!query.trim()) {
-      const parentId = parseInt(selectedParentId, 10);
+      const parentId = selectedParentId;
       const cached = childrenMapRef.current.get(parentId) || [];
-      const currentSelectedId = values.categoryId;
+      const currentSelectedId = values.category_id;
       if (
         currentSelectedId &&
         !cached.find((c) => c.value === currentSelectedId)
@@ -524,10 +547,10 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
       childSearchAbortControllerRef.current = abortController;
       setChildSearching(true);
       try {
-        const parentId = parseInt(selectedParentId, 10);
-        const currentSelectedId = values.categoryId;
+        const parentId = selectedParentId;
+        const currentSelectedId = values.category_id;
         const response = await categoryControllerFindAll({
-          query: { name: query, parentId },
+          query: { name: query, parent_id: String(parentId) },
           signal: abortController.signal,
         });
         if (
@@ -535,12 +558,12 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
           childSearchAbortControllerRef.current !== abortController
         )
           return;
-        if (response.data?.data?.data) {
-          const results = response.data.data.data
-            .filter((cat) => cat.parentId === parentId)
+        if (response.data?.data?.list) {
+          const results: CategoryOption[] = response.data.data.list
+            .filter((cat) => cat.parent_id === String(parentId))
             .map((cat) => ({
               value: String(cat.id),
-              label: cat.name,
+              label: cat.name || "",
               ...(cat.avatar ? { avatar: cat.avatar } : {}),
             }));
 
@@ -603,7 +626,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
       const canvas = coverEditorRef.current.getImageScaledToCanvas();
       const exportType = getCropExportType(
         selectedCoverImage,
-        uploadConfig?.imageProcessing?.format ??
+        uploadConfig?.image_processing?.format ??
           uploadConfig?.compression?.image?.format,
       );
       const blob = await new Promise<Blob>((resolve) => {
@@ -614,9 +637,8 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
       const croppedFile = new File([blob], selectedCoverImage.name, {
         type: exportType,
       });
-      const metadata = await buildUploadMetadata([croppedFile]);
       const { data } = await uploadControllerUploadFile({
-        body: { file: croppedFile, metadata },
+        body: { file: croppedFile },
       });
       if (data?.data?.[0]) {
         setFieldValues({ cover: data.data[0].url! });
@@ -791,7 +813,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
                       <>
                         <span className="relative w-3 shrink-0 before:absolute mx-1 before:top-1/2 before:left-0 before:right-0 before:h-px before:bg-[#b2bdce]" />
                         <CategorySelect
-                          value={values.categoryId}
+                          value={values.category_id}
                           onChange={handleChildCategoryChange}
                           options={childCategories}
                           parentId={selectedParentId}
@@ -844,7 +866,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
                       <FormField name="requireLogin">
                         <div className="flex items-center justify-between">
                           <label className="text-black/65 dark:text-white text-sm">
-                            {t("settings.requireLogin")}
+                            {t("settings.require_login")}
                           </label>
                           <Switch
                             checked={values.requireLogin}
@@ -857,7 +879,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
                       <FormField name="requireFollow">
                         <div className="flex items-center justify-between">
                           <label className="text-black/65 dark:text-white text-sm">
-                            {t("settings.requireFollow")}
+                            {t("settings.require_follow")}
                           </label>
                           <Switch
                             checked={values.requireFollow}
@@ -870,7 +892,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
                       <FormField name="allowReprint">
                         <div className="flex items-center justify-between">
                           <label className="text-black/65 dark:text-white text-sm">
-                            {t("settings.allowReprint")}
+                            {t("settings.allow_reprint")}
                           </label>
                           <Switch
                             checked={values.allowReprint}
@@ -883,7 +905,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
                       <FormField name="requireMembership">
                         <div className="flex items-center justify-between">
                           <label className="text-black/65 dark:text-white text-sm">
-                            {t("settings.requireMembership")}
+                            {t("settings.require_membership")}
                           </label>
                           <Switch
                             checked={values.requireMembership}
@@ -897,15 +919,15 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
                         <div className="space-y-1 text-xs text-secondary p-2 border border-border rounded-lg col-span-2">
                           <p>
                             <span className="font-medium">
-                              {t("settings.allowReprintEnabledTitle")}
+                              {t("settings.allow_reprintEnabledTitle")}
                             </span>{" "}
-                            {t("settings.allowReprintEnabledDescription")}
+                            {t("settings.allow_reprintEnabledDescription")}
                           </p>
                           <p>
                             <span className="font-medium">
-                              {t("settings.allowReprintDisabledTitle")}
+                              {t("settings.allow_reprintDisabledTitle")}
                             </span>{" "}
-                            {t("settings.allowReprintDisabledDescription")}
+                            {t("settings.allow_reprintDisabledDescription")}
                           </p>
                         </div>
                       )}
@@ -917,7 +939,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center justify-between w-full">
                               <label className="text-black/65 dark:text-white text-sm">
-                                {t("settings.requirePayment")}
+                                {t("settings.require_payment")}
                               </label>
                               <Switch
                                 checked={values.requirePayment}

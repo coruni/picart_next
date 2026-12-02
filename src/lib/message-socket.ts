@@ -8,22 +8,22 @@ const RECONNECT_DELAY = 3000;
 const MAX_RECONNECT_ATTEMPTS = 5;
 
 export interface MessageSocketListItem {
-  id: number;
-  senderId?: number | null;
-  receiverId?: number | null;
+  id: string;
+  senderId?: string | null;
+  receiverId?: string | null;
   sender?: {
-    id?: number;
+    id?: string;
     username?: string;
     nickname?: string;
     avatar?: string;
   } | null;
   receiver?: {
-    id?: number;
+    id?: string;
     username?: string;
     nickname?: string;
     avatar?: string;
   } | null;
-  counterpartId?: number;
+  counterpartId?: string;
   content: string;
   messageKind?: string;
   payload?: Record<string, unknown> | null;
@@ -36,7 +36,7 @@ export interface MessageSocketListItem {
   updatedAt?: string;
   recalledAt?: string;
   isRecalled?: boolean;
-  targetId?: number;
+  targetId?: string;
   targetType?: string;
   notificationType?: string;
 }
@@ -44,7 +44,7 @@ export interface MessageSocketListItem {
 export interface MessageSocketConnectedPayload {
   message: string;
   user: {
-    id: number;
+    id: string;
     username: string;
     nickname?: string;
     avatar?: string;
@@ -59,9 +59,9 @@ export interface MessageSocketErrorPayload {
 export type MessageSocketUnreadPayload = Partial<UnreadCount>;
 
 export interface MessageSocketPrivateConversationPayload {
-  conversationId?: number;
+  conversationId?: string;
   counterpart?: {
-    id?: number;
+    id?: string;
     username?: string;
     nickname?: string;
     avatar?: string;

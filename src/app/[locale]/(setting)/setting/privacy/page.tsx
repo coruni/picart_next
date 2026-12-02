@@ -48,23 +48,30 @@ function SettingItem({
   );
 }
 
+const privacyDtoKeys = {
+  hideFavorites: "hide_favorites",
+  hideComments: "hide_comments",
+  hideCollections: "hide_collections",
+  hideFollowers: "hide_followers",
+  hideFollowings: "hide_followings",
+  hideTags: "hide_tags",
+} as const;
+
 function normalizePrivacyConfig(
-  data?: Partial<PrivacyConfigState> | null,
+  data?: import("@/api").DtoUserConfigDto | null,
 ): PrivacyConfigState {
   return {
-    hideFavorites: Boolean(data?.hideFavorites),
-    hideComments: Boolean(data?.hideComments),
-    hideCollections: Boolean(data?.hideCollections),
-    hideFollowers: Boolean(data?.hideFollowers),
-    hideFollowings: Boolean(data?.hideFollowings),
-    hideTags: Boolean(data?.hideTags),
+    hideFavorites: Boolean(data?.hide_favorites),
+    hideComments: Boolean(data?.hide_comments),
+    hideCollections: Boolean(data?.hide_collections),
+    hideFollowers: Boolean(data?.hide_followers),
+    hideFollowings: Boolean(data?.hide_followings),
+    hideTags: Boolean(data?.hide_tags),
   };
 }
 
-function hasPrivacyConfig(
-  data?: Partial<PrivacyConfigState> | null,
-): data is Partial<PrivacyConfigState> {
-  return PRIVACY_CONFIG_KEYS.some((key) => typeof data?.[key] === "boolean");
+function hasPrivacyConfig(data?: import("@/api").DtoUserConfigDto | null) {
+  return PRIVACY_CONFIG_KEYS.some((key) => typeof data?.[privacyDtoKeys[key]] === "boolean");
 }
 
 export default function SettingPrivacyPage() {
@@ -97,7 +104,7 @@ export default function SettingPrivacyPage() {
       try {
         const response = await userControllerGetUserConfig();
         const nextConfig = normalizePrivacyConfig(
-          response.data?.data as Partial<PrivacyConfigState> | undefined,
+          response.data?.data,
         );
 
         setConfig(nextConfig);
@@ -108,7 +115,7 @@ export default function SettingPrivacyPage() {
           useUserStore.getState().updateUser({
             config: {
               ...currentUser.config,
-              ...nextConfig,
+              ...response.data?.data,
             },
           });
         }
@@ -138,7 +145,7 @@ export default function SettingPrivacyPage() {
     try {
       await userControllerUpdateUserConfig({
         body: {
-          [key]: nextValue,
+          [privacyDtoKeys[key]]: nextValue,
         },
       });
 
@@ -147,7 +154,7 @@ export default function SettingPrivacyPage() {
         updateUser({
           config: {
             ...user.config,
-            ...nextConfig,
+            [privacyDtoKeys[key]]: nextValue,
           },
         });
       }

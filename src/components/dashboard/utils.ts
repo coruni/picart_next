@@ -46,11 +46,11 @@ export function getStatusClassName(value?: string | boolean | null) {
       : String(value || "").toUpperCase();
 
   if (normalized === "PUBLISHED" || normalized === "PAID" || normalized === "ACTIVE") {
-    return "border-emerald-500/20 bg-emerald-500/10 text-emerald-700";
+    return "border-success/25 bg-success/10 text-success";
   }
 
   if (normalized === "PENDING" || normalized === "PROCESSING" || normalized === "DRAFT") {
-    return "border-amber-500/20 bg-amber-500/10 text-amber-700";
+    return "border-warning/25 bg-warning/10 text-warning";
   }
 
   if (
@@ -61,23 +61,23 @@ export function getStatusClassName(value?: string | boolean | null) {
     normalized === "INACTIVE" ||
     normalized === "PRIVATE"
   ) {
-    return "border-rose-500/20 bg-rose-500/10 text-rose-700";
+    return "border-danger/25 bg-danger/10 text-danger";
   }
 
   if (normalized === "UNDER_REVIEW") {
-    return "border-violet-500/20 bg-violet-500/10 text-violet-700";
+    return "border-info/25 bg-info/10 text-info";
   }
 
   if (normalized === "APPROVED") {
-    return "border-emerald-500/20 bg-emerald-500/10 text-emerald-700";
+    return "border-success/25 bg-success/10 text-success";
   }
 
   if (normalized === "REVOKED") {
-    return "border-gray-400/20 bg-gray-400/10 text-gray-500";
+    return "border-border bg-muted text-muted-foreground";
   }
 
   if (normalized === "RESOLVED" || normalized === "PUBLIC") {
-    return "border-sky-500/20 bg-sky-500/10 text-sky-700";
+    return "border-info/25 bg-info/10 text-info";
   }
 
   return "border-border bg-muted text-muted-foreground";

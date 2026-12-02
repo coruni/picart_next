@@ -5,6 +5,7 @@ import imageError from "@/assets/images/placeholder/image_error.webp";
 import ImagePending from "@/assets/images/placeholder/image_pending.webp";
 import imagePlaceholder from "@/assets/images/placeholder/image_placeholder.webp";
 import { cn } from "@/lib";
+import { getImageUrl, type ImageInfo, type ImageSize } from "@/types/image";
 import type { StaticImageData } from "next/image";
 import Image, { type ImageProps } from "next/image";
 import type StaticImport from "next/image.js";
@@ -15,6 +16,7 @@ type StaticRequire = { default: StaticImageData };
 type AnySrc =
   | string
   | StaticImageData
+  | ImageInfo
   | StaticRequire
   | typeof StaticImport
   | undefined;
@@ -34,7 +36,7 @@ function toSrcString(src: AnySrc): string {
   if ("default" in (src as object)) return (src as StaticRequire).default.src;
   // StaticImageData: { src: string }
   if ("src" in (src as object)) return (src as StaticImageData).src;
-  return "";
+  return getImageUrl(src as ImageInfo, "large");
 }
 
 function normalizeSrc(raw: AnySrc): string {
@@ -65,7 +67,9 @@ const imageCache = new Map<string, CacheStatus>();
 
 type LoadStatus = "idle" | "loading" | "loaded" | "error";
 
-type ImageWithFallbackProps = Omit<ImageProps, "onError"> & {
+type ImageWithFallbackProps = Omit<ImageProps, "onError" | "src"> & {
+  src: AnySrc;
+  imageSize?: ImageSize;
   wrapperClassName?: string;
   placeholderSrc?: AnySrc;
   errorSrc?: AnySrc;
@@ -87,6 +91,7 @@ export function ImageWithFallback({
   placeholderSrc = DEFAULT_PLACEHOLDER,
   errorSrc = DEFAULT_ERROR,
   src,
+  imageSize = "large",
   onLoad,
   onError,
   fill,
@@ -98,7 +103,8 @@ export function ImageWithFallback({
   lazyThreshold = 0,
   ...rest
 }: ImageWithFallbackProps) {
-  const srcString = normalizeSrc(src);
+  const srcString = normalizeSrc(src && typeof src === "object" && !("src" in src) && !("default" in src)
+    ? getImageUrl(src as ImageInfo, imageSize) : src);
   const placeholderUrl = toSrcString(placeholderSrc);
   const errorUrl = toSrcString(errorSrc);
   const unoptimized = shouldDisableOptimize(src);

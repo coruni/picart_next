@@ -14,16 +14,16 @@ const MAX_PAGES = 10;
 export const revalidate = 3600;
 
 type SitemapItem = {
-  id: string | number;
-  createdAt?: string;
-  updatedAt?: string;
+  id: string;
+  created_at?: string;
+  updated_at?: string;
   children?: SitemapItem[];
 };
 
 type PagedApiResponse<T> = {
   data?: {
     data?: {
-      data?: T[];
+      list?: T[];
     };
   };
 };
@@ -39,7 +39,7 @@ async function collectPagedItems<T>(
 
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const response = (await fetchPage(page, PAGE_SIZE)) as PagedApiResponse<T>;
-    const pageItems = response.data?.data?.data ?? [];
+    const pageItems = response.data?.data?.list ?? [];
 
     if (!Array.isArray(pageItems) || pageItems.length === 0) {
       break;
@@ -117,11 +117,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   });
 
-  publishedArticles.forEach((article) => {
-    addPath(`/article/${article.id}`, {
+  publishedArticles.forEach((articleId) => {
+    addPath(`/article/${articleId}`, {
       changeFrequency: "weekly",
       priority: 0.9,
-      lastModified: article.updatedAt,
     });
   });
 
@@ -129,7 +128,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     addPath(`/account/${user.id}`, {
       changeFrequency: "monthly",
       priority: 0.5,
-      lastModified: user.updatedAt || user.createdAt,
+      lastModified: user.updated_at || user.created_at,
     });
   });
 

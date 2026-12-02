@@ -10,8 +10,6 @@ import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { GuardedLink } from "../shared";
 import { AchievementBadge } from "../shared/AchievementBadge";
-import { CertificationBadge } from "../shared/CertificationBadge";
-import { ImageWithFallback } from "../shared/ImageWithFallback";
 import { Avatar } from "../ui/Avatar";
 import { FollowButtonWithStatus } from "../ui/FollowButtonWithStatus";
 
@@ -20,8 +18,8 @@ const getUserSlogan = (
   user: UserList[number],
   t: (key: string) => string,
 ): string => {
-  const articleCount = user.articleCount || 0;
-  const followerCount = (user as any).followerCount || 0;
+  const articleCount = user.article_count || 0;
+  const followerCount = user.follower_count || 0;
 
   // 高文章数 + 高粉丝数
   if (articleCount >= 50 && followerCount >= 1000) {
@@ -58,7 +56,7 @@ export const RecommendUserWidget = async () => {
         limit: 3,
       },
     });
-    users = data?.data?.data || [];
+    users = data?.data?.list || [];
   } catch (error) {
     console.error("Failed to fetch users:", error);
     return (
@@ -74,7 +72,7 @@ export const RecommendUserWidget = async () => {
   }
 
   const userCard = (user: UserList[number]) => {
-    const isFollowed = Boolean(user.isFollowed);
+    const isFollowed = Boolean(user.is_followed);
 
     return (
       <GuardedLink
@@ -88,17 +86,14 @@ export const RecommendUserWidget = async () => {
             <span
               className={cn(
                 "font-bold text-base leading-5 text-foreground/90 hover:text-primary",
-                user?.isMember ,
+                user?.is_member ,
               )}
             >
               {user?.nickname || user?.username}
             </span>
-            {user?.certification && (
-              <CertificationBadge certification={user.certification} />
-            )}
-            {user?.equippedDecorations?.ACHIEVEMENT_BADGE && (
+            {user?.equipped_decorations?.achievement_badge && (
               <AchievementBadge
-                achievement={user.equippedDecorations.ACHIEVEMENT_BADGE}
+                achievement={user.equipped_decorations.achievement_badge}
               />
             )}
           </div>
@@ -107,22 +102,6 @@ export const RecommendUserWidget = async () => {
               <Plus size={16} strokeWidth={3} />
             </FollowButtonWithStatus>
           )}
-        </div>
-        <div className="grid grid-cols-3 gap-2 pb-2">
-          {user.articles?.map((article) => (
-            <div
-              className="size-24 relative rounded-lg overflow-hidden"
-              key={article.id}
-            >
-              <ImageWithFallback
-                src={article.cover || article.images || ""}
-                fill
-                sizes="96px"
-                className="object-cover rounded-lg"
-                alt={`articleId_${String(article.id)}`}
-              />
-            </div>
-          ))}
         </div>
         <div
           className="px-4 flex items-center justify-center h-12 w-full bg-no-repeat"

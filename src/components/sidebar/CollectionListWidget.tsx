@@ -1,7 +1,7 @@
 "use client";
 
-import { CollectionControllerGetCollectionItemsResponse } from "@/api";
-import { collectionControllerGetCollectionItems } from "@/api/sdk.gen";
+import { CollectionControllerFindItemsResponse } from "@/api";
+import { collectionControllerFindItems } from "@/api/sdk.gen";
 import { Link } from "@/i18n/routing";
 import { formatCompactNumber } from "@/lib";
 import { getImageUrl } from "@/types/image";
@@ -10,13 +10,13 @@ import { useEffect, useState } from "react";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 
 type CollectionArticleItem =
-  CollectionControllerGetCollectionItemsResponse["data"]["data"][number];
+  NonNullable<NonNullable<CollectionControllerFindItemsResponse["data"]>["list"]>[number];
 
 interface CollectionListWidgetProps {
-  collectionId: number;
+  collectionId: string;
   userId: number | string;
   collectionName?: string;
-  currentArticleId?: number;
+  currentArticleId?: string;
 }
 
 export const CollectionListWidget = ({
@@ -35,7 +35,7 @@ export const CollectionListWidget = ({
   useEffect(() => {
     const fetchCollectionItems = async () => {
       try {
-        const response = await collectionControllerGetCollectionItems({
+        const response = await collectionControllerFindItems({
           path: { id: collectionId },
           query: {
             limit: 6,
@@ -43,11 +43,11 @@ export const CollectionListWidget = ({
           },
         });
 
-        if (response.data?.data?.data) {
-          const items = response.data.data.data;
+        if (response.data?.data?.list) {
+          const items = response.data.data.list;
           // Filter out current article
           const filtered = currentArticleId
-            ? items.filter((item) => item.articleId !== currentArticleId)
+            ? items.filter((item) => item.article_id !== currentArticleId)
             : items;
           setArticles(filtered);
           setTotal(response.data.data.meta?.total || 0);
@@ -98,7 +98,7 @@ export const CollectionListWidget = ({
         {articles.map((item) => (
           <article key={item.id}>
             <Link
-              href={`/article/${item.articleId}`}
+              href={`/article/${item.article_id}`}
               prefetch={false}
               className="group flex items-center gap-3 hover:bg-primary/15 p-2 rounded-md"
             >
@@ -134,9 +134,8 @@ export const CollectionListWidget = ({
               <div className="relative w-24 h-14 rounded-md overflow-hidden bg-muted shrink-0">
                 <ImageWithFallback
                   src={
-                    item.article?.cover ||
-                    getImageUrl(item.article.images?.[0], "small") ||
-                    item.article.images?.[0].url
+                    getImageUrl(item.article?.cover, "small") ||
+                    getImageUrl(item.article?.images?.[0], "small")
                   }
                   alt={item.article?.title || ""}
                   fill

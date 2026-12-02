@@ -57,15 +57,15 @@ export function DashboardBannersPage() {
         type: "textarea",
       },
       {
-        name: "imageUrl",
+        name: "image_url",
         label: copy.fields.image,
         type: "image",
         imagePreviewClassName: "aspect-video h-auto w-full max-w-52",
         imageObjectFit: "cover",
       },
-      { name: "linkUrl", label: copy.fields.link },
+      { name: "link_url", label: copy.fields.link },
       {
-        name: "sortOrder",
+        name: "sort_order",
         label: copy.columns.sort,
         type: "number",
         step: 1,
@@ -93,9 +93,9 @@ export function DashboardBannersPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
-              {item.imageUrl ? (
+              {item.image_url ? (
                 <ImageWithFallback
-                  src={item.imageUrl}
+                  src={item.image_url}
                   alt={item.title || "banner"}
                   fill
                   className="object-cover"
@@ -107,7 +107,7 @@ export function DashboardBannersPage() {
                 {item.title || "-"}
               </div>
               <div className="text-xs text-muted-foreground">
-                {formatDashboardDate(item.updatedAt)}
+                {formatDashboardDate(item.updated_at)}
               </div>
             </div>
           </div>
@@ -119,10 +119,10 @@ export function DashboardBannersPage() {
         hideInSearch: true,
         ellipsis: true,
         ellipsisClassName: "max-w-[360px]",
-        getTooltip: (item) => item.linkUrl || undefined,
+        getTooltip: (item) => item.link_url || undefined,
         render: (item) => (
           <div className="truncate text-sm text-muted-foreground">
-            {item.linkUrl || "-"}
+            {item.link_url || "-"}
           </div>
         ),
       },
@@ -132,7 +132,7 @@ export function DashboardBannersPage() {
         hideInSearch: true,
         render: (item) => (
           <div className="text-sm text-muted-foreground">
-            {item.sortOrder ?? 0}
+            {item.sort_order ?? 0}
           </div>
         ),
       },
@@ -152,7 +152,7 @@ export function DashboardBannersPage() {
           (() => {
             const bannerId = item.id;
 
-            return typeof bannerId === "number" ? (
+            return typeof bannerId === "string" ? (
               <DropdownMenu
                 title={copy.columns.action}
                 items={[
@@ -164,7 +164,7 @@ export function DashboardBannersPage() {
                   {
                     label: copy.common.delete,
                     icon: <Trash2 size={16} />,
-                    className: "text-red-500",
+                    className: "text-danger",
                     onClick: () => setDeletingItem(item),
                   },
                 ]}
@@ -228,13 +228,13 @@ export function DashboardBannersPage() {
             query: {
               page: current,
               limit: pageSize,
-              status: typeof status === "string" && status ? status : undefined,
-              sortBy: "sortOrder",
-              sortOrder: "DESC",
+              status: status === "active" || status === "inactive" ? status : undefined,
+              sort_by: "sort",
+              sort_order: "desc",
             },
           });
 
-          const rows = response?.data?.data?.data || [];
+          const rows = response?.data?.data?.list || [];
           const normalizedKeyword =
             typeof keyword === "string" ? keyword.trim().toLowerCase() : "";
           const filteredRows = rows.filter((item) => {
@@ -255,12 +255,12 @@ export function DashboardBannersPage() {
           return {
             data: filteredRows,
             total: response?.data?.data?.meta?.total || filteredRows.length,
-            totalPages: Number(response?.data?.data?.meta?.totalPages || 1),
+            totalPages: Number(response?.data?.data?.meta?.total_pages || 1),
           };
         }}
         getRowKey={(item) =>
           item.id ||
-          `${item.title || "banner"}-${item.linkUrl || item.imageUrl || ""}`
+          `${item.title || "banner"}-${item.link_url || item.image_url || ""}`
         }
         emptyText={copy.empty.banners}
         className="h-full"
@@ -272,9 +272,9 @@ export function DashboardBannersPage() {
         initialValues={{
           title: editingItem?.title,
           description: editingItem?.description,
-          imageUrl: editingItem?.imageUrl,
-          linkUrl: editingItem?.linkUrl,
-          sortOrder: editingItem?.sortOrder,
+          image_url: editingItem?.image_url,
+          link_url: editingItem?.link_url,
+          sort_order: editingItem?.sort_order,
           status: editingItem?.status,
         }}
         loading={submitting}
@@ -294,12 +294,12 @@ export function DashboardBannersPage() {
             await bannerControllerUpdate({
               path: { id: editingItem.id },
               body: {
-                title: values.title,
-                description: values.description,
-                imageUrl: values.imageUrl,
-                linkUrl: values.linkUrl,
-                sortOrder: values.sortOrder,
-                status: values.status,
+                title: typeof values.title === "string" ? values.title : undefined,
+                description: typeof values.description === "string" ? values.description : undefined,
+                image_url: typeof values.image_url === "string" ? values.image_url : undefined,
+                link_url: typeof values.link_url === "string" ? values.link_url : undefined,
+                sort_order: typeof values.sort_order === "number" ? values.sort_order : undefined,
+                status: typeof values.status === "string" ? values.status : undefined,
               },
             });
             setEditingItem(null);
@@ -316,9 +316,9 @@ export function DashboardBannersPage() {
         initialValues={{
           title: "",
           description: "",
-          imageUrl: "",
-          linkUrl: "",
-          sortOrder: 0,
+          image_url: "",
+          link_url: "",
+          sort_order: 0,
           status: "active",
         }}
         loading={submitting}
@@ -335,9 +335,9 @@ export function DashboardBannersPage() {
               body: {
                 title: String(values.title || ""),
                 description: String(values.description || ""),
-                imageUrl: String(values.imageUrl || ""),
-                linkUrl: values.linkUrl ? String(values.linkUrl) : undefined,
-                sortOrder: Number(values.sortOrder) || 0,
+                image_url: String(values.image_url || ""),
+                link_url: values.link_url ? String(values.link_url) : undefined,
+                sort_order: Number(values.sort_order) || 0,
                 status: values.status as "active" | "inactive",
               },
             });

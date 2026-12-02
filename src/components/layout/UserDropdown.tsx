@@ -173,7 +173,7 @@ export function UserDropdown() {
           <Avatar
             bordered
             url={user?.avatar}
-            frameUrl={user?.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+            frameUrl={user?.equipped_decorations?.avatar_frame?.image_url}
             className="size-10"
           />
         </button>
@@ -431,7 +431,7 @@ export function UserDropdown() {
               <Avatar
                 bordered
                 url={user?.avatar}
-                frameUrl={user?.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+                frameUrl={user?.equipped_decorations?.avatar_frame?.image_url}
                 className="size-11"
               />
               <div className="min-w-0">

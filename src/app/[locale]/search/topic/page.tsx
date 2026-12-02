@@ -26,7 +26,7 @@ export default async function SearchTopicPage(props: SearchTopicPageProps) {
       })
     : null;
 
-  const tags = response?.data?.data?.data || [];
+  const tags = response?.data?.data?.list || [];
   const total = response?.data?.data?.meta?.total || 0;
 
   return (

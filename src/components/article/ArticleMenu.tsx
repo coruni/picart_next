@@ -7,6 +7,7 @@ import {
   articleControllerSetProfilePin,
   messageControllerBlockPrivateUser,
   reportControllerCreate,
+  roleControllerFindOne,
   type CreateArticleDto,
 } from "@/api";
 import ArticleDownloadsPanel from "@/components/article/ArticleDownloadsPanel";
@@ -41,7 +42,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type ArticleMenuProps = {
   articleId: string;
@@ -91,12 +92,23 @@ export function ArticleMenu({
     (currentUser?.id != null && String(currentUser.id) === String(authorId));
 
   // 检查用户是否有 article:manage 权限
-  const hasManagePermission =
-    currentUser?.roles?.some((role) =>
-      role.permissions?.some(
-        (permission) => permission.name === "article:manage",
+  const [hasManagePermission, setHasManagePermission] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setHasManagePermission(false);
+    void Promise.all(
+      (currentUser?.roles ?? []).flatMap((role) =>
+        role.id ? [roleControllerFindOne({ path: { id: role.id } })] : [],
       ),
-    ) ?? false;
+    ).then((responses) => {
+      if (active) {
+        setHasManagePermission(responses.some((response) =>
+          response.data?.data?.permissions?.some((permission) => permission.name === "article:manage"),
+        ));
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [currentUser?.roles]);
 
   // 可以编辑的条件：是作者或有管理权限
   const canEdit = isOwner || hasManagePermission;
@@ -127,8 +139,8 @@ export function ArticleMenu({
           type: "ARTICLE",
           category: payload.category,
           reason: payload.reason,
-          reportedArticleId: Number(articleId),
-          reportedUserId: authorId ? Number(authorId) : undefined,
+          reported_article_id: articleId,
+          reported_user_id: authorId || undefined,
         },
       });
     } catch {
@@ -149,7 +161,8 @@ export function ArticleMenu({
     setBlockSubmitting(true);
     try {
       await messageControllerBlockPrivateUser({
-        path: { userId: String(authorId) },
+        path: { user_id: authorId },
+        body: {},
       });
       setBlockDialogOpen(false);
     } catch (error) {
@@ -198,7 +211,7 @@ export function ArticleMenu({
     try {
       await articleControllerSetFeatured({
         path: { id: articleId },
-        body: { isFeatured: nextFeatured },
+        body: { is_featured: nextFeatured },
       });
       setFeaturedState(nextFeatured);
       router.refresh();
@@ -218,7 +231,7 @@ export function ArticleMenu({
     try {
       await articleControllerSetProfilePin({
         path: { id: articleId },
-        body: { isPinned: nextPinned },
+        body: { is_pinned: nextPinned },
       });
       setProfilePinnedState(nextPinned);
       router.refresh();

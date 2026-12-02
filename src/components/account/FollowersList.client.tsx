@@ -48,7 +48,7 @@ export function FollowersListClient({
         },
       });
 
-      const newUsers = ((response.data?.data?.data as UserList | undefined) || []);
+      const newUsers = ((response.data?.data?.list as UserList | undefined) || []);
 
       if (newUsers.length === 0) {
         setHasMore(false);

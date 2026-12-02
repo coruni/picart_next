@@ -1,9 +1,10 @@
 "use client";
 
+import { getDeviceFingerprint } from "@/lib/fingerprint";
+
 import {
   userControllerGetGithubOAuthUrl,
   userControllerLogin,
-  UserControllerLoginResponse,
   userControllerRegisterUser,
   userControllerResetPassword,
   userControllerSendVerificationCode,
@@ -14,7 +15,6 @@ import { Link } from "@/i18n/routing";
 import { cn, showToast } from "@/lib";
 import { MODAL_IDS } from "@/lib/modal-helpers";
 import { useAppStore, useModalStore, useUserStore } from "@/stores";
-import { UserProfile } from "@/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "../ui/Button";
@@ -104,13 +104,16 @@ export function UserLoginDialog() {
   );
   const closeModal = useModalStore((state) => state.closeModal);
   const siteConfig = useAppStore((state) => state.siteConfig);
-  const loginLogo = siteConfig?.site_logo || loginLogoPng.src;
+  const loginLogo = typeof siteConfig?.site_logo === "string" && siteConfig.site_logo
+    ? siteConfig.site_logo
+    : loginLogoPng.src;
 
   // 使用 selector 获取所需状态方法
   const login = useUserStore((state) => state.login);
 
   // 是否需要邮箱验证
-  const needEmailVerification = siteConfig?.user_email_verification === true;
+  const needEmailVerification = typeof siteConfig?.user_email_verification === "boolean"
+    && siteConfig.user_email_verification;
 
   const getLoginErrorMessage = (error: { message: string }) => {
     const message = extractApiMessage(error);
@@ -152,11 +155,9 @@ export function UserLoginDialog() {
         const { data } = await userControllerLogin({
           body: values,
         });
-        const { token, refreshToken, ...userData } =
-          data?.data as UserControllerLoginResponse["data"];
-        // 登录/注册的 schema 落后于 /user/profile：config 缺隐私开关字段、
-        // remark 未定类型，且登录响应不带 certification，后端对齐后可去掉这里的双重断言
-        login(userData as unknown as UserProfile, token, refreshToken || "");
+        if (!data?.data?.token) throw new Error(t("loginFailed"));
+        const { token, refresh_token, ...userData } = data.data;
+        login(userData, token, refresh_token || "");
         window.location.reload();
       } catch (error) {
         const message = getLoginErrorMessage(error as { message: string });
@@ -235,21 +236,21 @@ export function UserLoginDialog() {
             username,
             email: email || undefined,
             password,
-            inviteCode: inviteCode || undefined,
-            verificationCode: needEmailVerification
+            invite_code: inviteCode || undefined,
+            verification_code: needEmailVerification
               ? verificationCode
               : undefined,
           },
         });
 
-        if (data?.data) {
+        if (data?.data?.token) {
           const {
             token: regToken,
-            refreshToken: regRefreshToken,
+            refresh_token: regRefreshToken,
             ...regUserData
           } = data.data;
           login(
-            regUserData as unknown as Parameters<typeof login>[0],
+            regUserData,
             regToken,
             regRefreshToken || "",
           );
@@ -316,7 +317,7 @@ export function UserLoginDialog() {
         await userControllerResetPassword({
           body: {
             email: values.email,
-            newPassword: values.password,
+            new_password: values.password,
             code: values.code,
           },
         });
@@ -408,7 +409,7 @@ export function UserLoginDialog() {
     setIsSubmitting(true);
     setError("");
     try {
-      const { data } = await userControllerGetGithubOAuthUrl();
+      const { data } = await userControllerGetGithubOAuthUrl({ headers: { did: await getDeviceFingerprint() } });
       const url = (data as { data?: { url?: string } } | undefined)?.data?.url;
       if (!url) {
         setError(t("githubNotConfigured"));

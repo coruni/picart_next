@@ -111,7 +111,7 @@ export function SearchTopicListClient({
       });
 
       return {
-        tags: response.data?.data?.data || [],
+        tags: response.data?.data?.list || [],
         total: response.data?.data?.meta?.total || 0,
       };
     },

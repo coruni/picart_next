@@ -26,7 +26,7 @@ export default async function FollowPage() {
 
   return (
     <ArticleFollowList
-      initArticles={result?.data || []}
+      initArticles={result?.list || []}
       initPage={2}
       initTotal={result?.meta?.total || 0}
     />

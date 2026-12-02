@@ -225,16 +225,16 @@ export function DashboardReportsPage() {
         render: (item) => {
           const category = getStringField(item, "category");
           const categoryColors: Record<string, string> = {
-            SPAM: "bg-orange-100 text-orange-700",
-            ABUSE: "bg-red-100 text-red-700",
-            INAPPROPRIATE: "bg-yellow-100 text-yellow-700",
-            COPYRIGHT: "bg-indigo-100 text-indigo-700",
-            OTHER: "bg-gray-100 text-gray-700",
+            SPAM: "bg-warning/10 text-warning",
+            ABUSE: "bg-danger/10 text-danger",
+            INAPPROPRIATE: "bg-warning/10 text-warning",
+            COPYRIGHT: "bg-info/10 text-info",
+            OTHER: "bg-muted text-muted-foreground",
           };
           return (
             <span className={cn(
               "rounded px-2 py-0.5 text-xs font-medium",
-              categoryColors[category || ""] || "bg-gray-100 text-gray-700"
+              categoryColors[category || ""] || "bg-muted text-muted-foreground"
             )}>
               {category || "-"}
             </span>
@@ -266,10 +266,9 @@ export function DashboardReportsPage() {
         header: copy.columns.action,
         hideInSearch: true,
         render: (item) => {
-          const reportId =
-            getNumberField(item, "id") || Number(getStringField(item, "id"));
+          const reportId = getStringField(item, "id");
 
-          return Number.isFinite(reportId) && reportId > 0 ? (
+          return reportId ? (
             <DropdownMenu
               title={copy.columns.action}
               items={[
@@ -281,7 +280,7 @@ export function DashboardReportsPage() {
                 {
                   label: copy.common.delete,
                   icon: <Trash2 size={16} />,
-                  className: "text-red-500",
+                  className: "text-danger",
                   onClick: () => setDeletingItem(item),
                 },
               ]}
@@ -308,10 +307,9 @@ export function DashboardReportsPage() {
   const handleDelete = async () => {
     if (!deletingItem) return;
 
-    const reportId =
-      getNumberField(deletingItem, "id") || Number(getStringField(deletingItem, "id"));
+    const reportId = getStringField(deletingItem, "id");
 
-    if (!Number.isFinite(reportId) || reportId <= 0) return;
+    if (!reportId) return;
 
     setDeleteLoading(true);
     try {
@@ -341,14 +339,8 @@ export function DashboardReportsPage() {
               page: current,
               limit: pageSize,
               keyword: typeof keyword === "string" && keyword ? keyword : undefined,
-              status:
-                typeof status === "string" && status
-                  ? (status as "PENDING" | "PROCESSING" | "RESOLVED" | "REJECTED")
-                  : undefined,
-              type:
-                typeof type === "string" && type
-                  ? (type as "USER" | "ARTICLE" | "COMMENT")
-                  : undefined,
+              status: status === "PENDING" ? "pending" : status === "RESOLVED" ? "approved" : status === "REJECTED" ? "rejected" : undefined,
+              type: type === "USER" ? "user" : type === "ARTICLE" ? "article" : type === "COMMENT" ? "comment" : undefined,
               category:
                 typeof category === "string" && category
                   ? (
@@ -360,8 +352,8 @@ export function DashboardReportsPage() {
                         | "OTHER"
                     )
                   : undefined,
-              sortBy: "createdAt",
-              sortOrder: "DESC",
+              sort_by: "created_at",
+              sort_order: "desc",
             },
           });
 
@@ -394,10 +386,9 @@ export function DashboardReportsPage() {
             return;
           }
 
-          const reportId =
-            getNumberField(editingItem, "id") || Number(getStringField(editingItem, "id"));
+          const reportId = getStringField(editingItem, "id");
 
-          if (!Number.isFinite(reportId) || reportId <= 0) {
+          if (!reportId) {
             return;
           }
 

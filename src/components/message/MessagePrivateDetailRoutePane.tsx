@@ -65,9 +65,9 @@ type PrivateMessageRowProps = {
   item: PrivateHistoryItem;
   showDayDivider: boolean;
   dayLabel?: string;
-  userId?: number | string;
+  userId?: string;
   copy: PrivateRoutePaneProps["copy"];
-  onRecall: (messageId: number, x: number, y: number) => void;
+  onRecall: (messageId: string, x: number, y: number) => void;
   onOpenImageViewer: (images: string[], index: number) => void;
   onImageLoaded: () => void;
 };
@@ -82,7 +82,7 @@ const PrivateMessageRow = memo(function PrivateMessageRow({
   onOpenImageViewer,
   onImageLoaded,
 }: PrivateMessageRowProps) {
-  const isOwn = Number(item.senderId || 0) === Number(userId || 0);
+  const isOwn = item.senderId != null && item.senderId === userId;
   const canRecall = isOwn && !item.isRecalled && !item.pending;
   const imageUrls = resolveMessageImageUrls(item.payload);
   const hasText = Boolean(item.content?.trim());
@@ -291,8 +291,8 @@ export function MessagePrivateDetailRoutePane({
   const previousThreadKeyRef = useRef<string | null>(null);
   const previousHistorySnapshotRef = useRef({
     length: 0,
-    firstId: null as number | null,
-    lastId: null as number | null,
+    firstId: null as string | null,
+    lastId: null as string | null,
   });
   const historyRestoreRef = useRef<{
     previousScrollHeight: number;
@@ -302,7 +302,7 @@ export function MessagePrivateDetailRoutePane({
   const [pendingMessageCount, setPendingMessageCount] = useState(0);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [messageMenu, setMessageMenu] = useState<{
-    messageId: number;
+    messageId: string;
     x: number;
     y: number;
   } | null>(null);
@@ -828,7 +828,7 @@ export function MessagePrivateDetailRoutePane({
     setImageViewerOpen(true);
   }, []);
 
-  const handleOpenRecallMenu = useCallback((messageId: number, x: number, y: number) => {
+  const handleOpenRecallMenu = useCallback((messageId: string, x: number, y: number) => {
     const menuWidth = 176;
     const menuHeight = 56;
     const padding = 12;

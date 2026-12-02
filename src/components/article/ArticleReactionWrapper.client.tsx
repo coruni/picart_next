@@ -60,7 +60,7 @@ export function ArticleReactionWrapper({
         onReactionChange={handleReactionChange}
       />
       <ArticleActions
-        articleId={Number(articleId)}
+        articleId={articleId}
         commentCount={commentCount}
         favoriteCount={favoriteCount}
         initialIsFavorited={initialIsFavorited}

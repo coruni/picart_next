@@ -113,12 +113,12 @@ export const Select = ({
           className,
         )}
       >
-        <span className={cn(!selectedOption && "text-gray-400")}>
+        <span className={cn(!selectedOption && "text-muted-foreground")}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
           className={cn(
-            "size-4 text-gray-500 transition-transform",
+            "size-4 text-muted-foreground transition-transform",
             isOpen && "rotate-180",
           )}
         />
@@ -143,7 +143,7 @@ export const Select = ({
                 onClick={() => handleSelect(option.value)}
                 className={cn(
                   "w-full px-2 py-2 text-sm text-left box-border rounded-lg cursor-pointer hover:text-primary",
-                  "hover:bg-primary/20 dark:hover:bg-gray-700",
+                  "hover:bg-primary/15",
                   "flex items-center justify-between",
                   "transition-colors",
                   option.value === value && "text-primary",

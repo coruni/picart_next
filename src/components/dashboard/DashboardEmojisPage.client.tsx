@@ -31,7 +31,7 @@ import { useDashboardGuard } from "./useDashboardGuard";
 import { formatDashboardDate } from "./utils";
 
 type EmojiItem = {
-  id: number;
+  id: string;
   name: string;
   url: string;
   code?: string;
@@ -155,7 +155,7 @@ export function DashboardEmojisPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -209,7 +209,7 @@ export function DashboardEmojisPage() {
           code: values.code,
           category: values.category,
           tags: values.tags,
-          isPublic: values.isPublic,
+          is_public: values.isPublic,
         },
       });
       setEditingItem(null);
@@ -270,12 +270,23 @@ export function DashboardEmojisPage() {
           });
 
           const data = response?.data?.data;
-          const items = data?.groups?.flatMap((g) => g.items || []) || (data as unknown as EmojiItem[]) || [];
+          const items: EmojiItem[] = (data?.list || []).flatMap((item) => item.id ? [{
+            id: item.id,
+            name: item.name || "",
+            url: item.url?.origin || "",
+            code: item.code,
+            type: item.type === "system" ? "system" : "user",
+            category: item.category,
+            tags: item.tags,
+            isPublic: item.is_public ?? false,
+            useCount: item.use_count,
+            updatedAt: item.updated_at,
+          }] : []);
 
           return {
-            data: items as EmojiItem[],
-            total: data?.total || 0,
-            totalPages: Math.ceil((data?.total || 0) / pageSize) || 1,
+            data: items,
+            total: data?.meta?.total || 0,
+            totalPages: data?.meta?.total_pages || 1,
           };
         }}
         getRowKey={(item) => item.id}
@@ -517,7 +528,7 @@ function EmojiCreateDialog({
           {/* File Upload */}
           <div className="space-y-2">
             <label className="text-sm font-medium">
-              表情图片 <span className="text-red-500">*</span>
+              表情图片 <span className="text-danger">*</span>
             </label>
             <div className="flex flex-col items-center gap-3">
               {previewUrl ? (
@@ -549,7 +560,7 @@ function EmojiCreateDialog({
 
           <div className="space-y-2">
             <label className="text-sm font-medium">
-              名称 <span className="text-red-500">*</span>
+              名称 <span className="text-danger">*</span>
             </label>
             <Input
               value={name}

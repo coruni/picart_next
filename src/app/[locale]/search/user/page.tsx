@@ -26,7 +26,7 @@ export default async function SearchUserPage(props: SearchUserPageProps) {
       })
     : null;
 
-  const users = response?.data?.data?.data || [];
+  const users = response?.data?.data?.list || [];
   const total = response?.data?.data?.meta?.total || 0;
 
   return (

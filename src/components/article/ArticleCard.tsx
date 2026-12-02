@@ -15,7 +15,7 @@ import {
 import { MODAL_IDS, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import type { ArticleDetail, ArticleList } from "@/types";
-import { getImageUrl, getImageUrls, type ImageInfo } from "@/types/image";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import {
   ChevronUp,
   Eye,
@@ -72,8 +72,8 @@ export const ArticleCard = memo(function ArticleCard({
   // Handle new image format (ImageInfo[])
   const rawImages = (article.images || []) as (string | ImageInfo)[];
   const previewImages = rawImages.filter((img) => {
-    const url = typeof img === "string" ? img : img.url;
-    const coverUrl = article.cover;
+    const url = getImageUrl(img, "original");
+    const coverUrl = getImageUrl(article.cover, "original");
     return url && url !== coverUrl;
   });
 
@@ -108,7 +108,7 @@ export const ArticleCard = memo(function ArticleCard({
 
   const renderMediaElement = () => {
     if (article.cover) {
-      const coverUrl = article.cover;
+      const coverUrl = getImageUrl(article.cover, "small");
       const isVideo = article.type === "video";
 
       return (
@@ -147,7 +147,7 @@ export const ArticleCard = memo(function ArticleCard({
 
     if (imageCount === 1) {
       const img = previewImages[0];
-      const imgUrl = typeof img === "string" ? img : getImageUrl(img, "medium");
+      const imgUrl = typeof img === "string" ? img : getImageUrl(img, "small");
       const image = typeof img === "string" ? undefined : img;
       const aspectRatio =
         image?.width && image?.height ? image.width / image.height : 16 / 9;
@@ -286,7 +286,6 @@ export const ArticleCard = memo(function ArticleCard({
   };
 
   // Prepare viewer URLs (original size for full view)
-  const viewerUrls = getImageUrls(previewImages, "original");
 
   return (
     <article className="p-4 md:p-6 border-border border-b">
@@ -300,7 +299,7 @@ export const ArticleCard = memo(function ArticleCard({
               className={cn("size-10 md:size-12")}
               url={article.author?.avatar}
               frameUrl={
-                article.author?.equippedDecorations?.AVATAR_FRAME?.imageUrl
+                article.author?.equipped_decorations?.AVATAR_FRAME?.image_url
               }
             />
           </Link>
@@ -312,7 +311,7 @@ export const ArticleCard = memo(function ArticleCard({
               <span
                 className={cn(
                   "font-bold hover:text-primary",
-                  article?.author?.isMember,
+                  article?.author?.is_member,
                 )}
               >
                 {
@@ -325,7 +324,7 @@ export const ArticleCard = memo(function ArticleCard({
                   certification={article.author.certification}
                 />
               )}
-              {article?.author?.equippedDecorations?.ACHIEVEMENT_BADGE && (
+              {article?.author?.equipped_decorations?.ACHIEVEMENT_BADGE && (
                 <span
                   className="relative size-4 cursor-pointer "
                   data-auto-translate-content
@@ -334,7 +333,7 @@ export const ArticleCard = memo(function ArticleCard({
                     stopLinkNavigationEvent(e);
                     openModal(MODAL_IDS.ACHIEVEMENT_BADGE, {
                       achievementId:
-                        article.author?.equippedDecorations?.ACHIEVEMENT_BADGE
+                        article.author?.equipped_decorations?.ACHIEVEMENT_BADGE
                           ?.id,
                     });
                   }}
@@ -343,7 +342,7 @@ export const ArticleCard = memo(function ArticleCard({
                     stopLinkNavigationEvent(e);
                     openModal(MODAL_IDS.ACHIEVEMENT_BADGE, {
                       achievementId:
-                        article.author?.equippedDecorations?.ACHIEVEMENT_BADGE
+                        article.author?.equipped_decorations?.ACHIEVEMENT_BADGE
                           ?.id,
                     });
                   }}
@@ -352,15 +351,15 @@ export const ArticleCard = memo(function ArticleCard({
                 >
                   <ImageWithFallback
                     src={
-                      article.author?.equippedDecorations?.ACHIEVEMENT_BADGE
-                        ?.imageUrl
+                      article.author?.equipped_decorations?.ACHIEVEMENT_BADGE
+                        ?.image_url
                     }
                     alt={
-                      article?.author?.equippedDecorations?.ACHIEVEMENT_BADGE
-                        ?.name
+                      article?.author?.equipped_decorations?.ACHIEVEMENT_BADGE
+                        ?.name ?? ""
                     }
                     title={
-                      article?.author?.equippedDecorations?.ACHIEVEMENT_BADGE
+                      article?.author?.equipped_decorations?.ACHIEVEMENT_BADGE
                         ?.name
                     }
                     fill
@@ -371,7 +370,7 @@ export const ArticleCard = memo(function ArticleCard({
             </Link>
             <div className="mt-1 leading-4">
               <span className="text-xs text-secondary ">
-                {formatRelativeTime(article.createdAt!, t, locale)} {" - "}
+                {formatRelativeTime(article.created_at!, t, locale)} {" - "}
                 {article?.category?.name}
               </span>
             </div>
@@ -391,8 +390,8 @@ export const ArticleCard = memo(function ArticleCard({
             authorId={String(article?.author?.id || "")}
             articleType={article?.type}
             isOwner={isOwner}
-            isFeatured={Boolean(article?.isFeatured)}
-            isPinnedOnProfile={Boolean(article?.isPinnedOnProfile)}
+            isFeatured={Boolean(article?.is_featured)}
+            isPinnedOnProfile={Boolean(article?.is_pinned_on_profile)}
           />
         </div>
       </div>
@@ -403,29 +402,21 @@ export const ArticleCard = memo(function ArticleCard({
             data-auto-translate-content
             className="mt-2 font-bold hover:text-primary cursor-pointer wrap-break-word leading-8"
           >
-            {showProfilePinLabel && Boolean(article?.isPinnedOnProfile) && (
+            {showProfilePinLabel && Boolean(article?.is_pinned_on_profile) && (
               <span
-                aria-label="isPinnedOnProfile"
+                aria-label="is_pinned_on_profile"
                 className="mr-1 inline-flex items-center gap-0.5 rounded-md bg-[#5FD6C8] px-1 py-1 text-xs font-semibold leading-none text-white align-middle"
               >
                 <ChevronUp size={12} />
                 {tArticleCard("pinned")}
               </span>
             )}
-            {article.isFeatured && (
+            {article.is_featured && (
               <span
-                aria-label="isFeatured"
+                aria-label="is_featured"
                 className="mr-1 inline-flex rounded-md bg-primary px-1 py-1 text-xs font-semibold leading-none text-white align-middle"
               >
                 {tArticleCard("featured")}
-              </span>
-            )}
-            {article.isHot && (
-              <span
-                aria-label="isHot"
-                className="mr-1 inline-flex rounded-md bg-[#FF6B6B] px-1 py-1 text-xs font-semibold leading-none text-white align-middle"
-              >
-                {tArticleCard("hot")}
               </span>
             )}
 
@@ -475,7 +466,7 @@ export const ArticleCard = memo(function ArticleCard({
           <div className="flex items-center">
             <MessageCircleMore size={20} />
             <span className="ml-2 text-xs">
-              {formatCompactNumber(article.commentCount, {
+              {formatCompactNumber(article.comment_count, {
                 locale,
                 labels: compactNumberLabels,
               })}
@@ -486,7 +477,7 @@ export const ArticleCard = memo(function ArticleCard({
           <ReactionPanel
             showReaction={true}
             articleId={article.id!}
-            reactionStats={article.reactionStats!}
+            reactionStats={article.reaction_stats!}
             userReaction={
               "userReaction" in article
                 ? (article as { userReaction?: string }).userReaction
@@ -496,10 +487,10 @@ export const ArticleCard = memo(function ArticleCard({
         </div>
       </div>
 
-      {viewerVisible && viewerUrls.length > 0 && (
+      {viewerVisible && previewImages.length > 0 && (
         <ImageViewer
           article={article}
-          images={viewerUrls}
+          images={previewImages}
           initialIndex={viewerIndex}
           visible={viewerVisible}
           onClose={() => setViewerVisible(false)}

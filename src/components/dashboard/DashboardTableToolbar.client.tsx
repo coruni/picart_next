@@ -79,7 +79,7 @@ export function DashboardTableToolbar<T>({
     "inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground";
 
   return (
-    <div className="flex items-center justify-between gap-3  px-3 py-2.5">
+    <div className="flex items-center justify-between gap-3 px-2.5 py-2">
       <div className="text-sm font-semibold text-foreground">{title}</div>
       <div className="flex items-center gap-1.5">
         {action}

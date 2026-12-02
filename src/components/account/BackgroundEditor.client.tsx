@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogHeader } from "@/components/ui/Dialog";
 import { useRouter } from "@/i18n/routing";
 import { getErrorMessage, showToast } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { getCropExportType } from "@/lib/imageProcessing";
 import type { UserDetail } from "@/types";
+import { getImageUrl } from "@/types/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import AvatarEditor from "react-avatar-editor";
@@ -65,13 +65,9 @@ export const BackgroundEditor = ({
         type: exportType,
       });
 
-      // 计算裁剪后文件的 hash
-      const metadata = await buildUploadMetadata([croppedFile]);
-
       const { data } = await uploadControllerUploadFile({
         body: {
           file: croppedFile,
-          metadata,
           scene: "other",
         },
       });
@@ -165,7 +161,7 @@ export const BackgroundEditor = ({
       <DialogContent className="max-w-2xl p-0! border-0 overflow-hidden">
         <DialogHeader className="mb-0 p-0">
           <div
-            style={{ backgroundImage: `url(${user?.background})` }}
+            style={{ backgroundImage: `url(${getImageUrl(user?.background, "large")})` }}
             className="h-46 bg-center bg-no-repeat bg-cover relative"
           >
             <div className="pl-6 bg-linear-to-b from-black/60 to-transparent">

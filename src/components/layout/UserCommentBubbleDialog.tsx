@@ -15,30 +15,21 @@ import { useUserStore } from "@/stores/useUserStore";
 import { DecorationControllerFindAllResponse } from "@/types";
 import { CheckCircle2Icon, ChevronLeft, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
+import { ImageWithFallback } from "../shared/ImageWithFallback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { Dialog, DialogContent, DialogHeader, DialogOverlay } from "../ui/Dialog";
 
-type CommentBubble = DecorationControllerFindAllResponse["data"]["data"][0];
+type CommentBubble = NonNullable<NonNullable<DecorationControllerFindAllResponse["data"]>["list"]>[number];
 
 // Type for non-owned decoration details from API
-type DecorationDetail = {
-  id: number;
-  name: string;
-  description: string;
-  imageUrl: string;
-  bubbleColor: string;
-  type: string;
-  isPermanent?: boolean;
-  expiresAt?: string;
-};
+type DecorationDetail = CommentBubble;
 
 // Union type for selected item
 type SelectedBubble =
-  | ({ isOwned: true } & CommentBubble)
-  | ({ isOwned: false; isUsing: false } & DecorationDetail);
+  | ({ is_owned: true } & CommentBubble)
+  | ({ is_owned: false; is_using: false } & DecorationDetail);
 
 export function UserCommentBubbleDialog() {
   const t = useTranslations("commentBubbleDialog");
@@ -78,13 +69,13 @@ export function UserCommentBubbleDialog() {
     try {
       const res = await decorationControllerFindAll({
         query: {
-          type: "COMMENT_BUBBLE",
+          type: "comment_bubble",
           page,
           limit: 20,
         },
       });
 
-      const newBubbles = res?.data?.data?.data || [];
+      const newBubbles = res?.data?.data?.list || [];
       const meta = res?.data?.data?.meta;
 
       if (newBubbles.length === 0) {
@@ -106,7 +97,7 @@ export function UserCommentBubbleDialog() {
   }, [isLoading, hasMore, page, commentBubbles.length]);
 
   // 获取非拥有的装饰品详情
-  const fetchDecorationDetail = async (decorationId: number) => {
+  const fetchDecorationDetail = async (decorationId: string | number) => {
     try {
       const response = await decorationControllerFindOne({
         path: { id: String(decorationId) },
@@ -115,8 +106,8 @@ export function UserCommentBubbleDialog() {
       if (decoration) {
         setSelectedBubble({
           ...(decoration as DecorationDetail),
-          isOwned: false,
-          isUsing: false,
+          is_owned: false,
+          is_using: false,
         });
         // 移动端有初始数据时直接展示详情
         setShowMobileDetail(true);
@@ -141,9 +132,9 @@ export function UserCommentBubbleDialog() {
     if (!commentBubbleDialogOpen || !initialBubbleId || selectedBubble) return;
 
     // 在已拥有的列表中查找
-    const targetBubble = commentBubbles.find((b) => b.id === initialBubbleId);
+    const targetBubble = commentBubbles.find((b) => b.id === String(initialBubbleId));
     if (targetBubble) {
-      setSelectedBubble({ ...targetBubble, isOwned: true });
+      setSelectedBubble({ ...targetBubble, is_owned: true });
       // 移动端有初始数据时直接展示详情
       setShowMobileDetail(true);
     } else if (commentBubbles.length > 0 && !dialogLoading) {
@@ -176,29 +167,29 @@ export function UserCommentBubbleDialog() {
   });
 
   const handleUseDecoration = async () => {
-    if (!selectedBubble || isSubmitting || !selectedBubble.isOwned) return;
+    if (!selectedBubble || isSubmitting || !selectedBubble.is_owned) return;
 
     setIsSubmitting(true);
     try {
-      if (selectedBubble.isUsing) {
+      if (selectedBubble.is_using) {
         // 卸载装饰品
         await decorationControllerUnuseDecoration({
-          path: { decorationId: String(selectedBubble.id) },
+          path: { decoration_id: String(selectedBubble.id) },
         });
       } else {
         // 装备装饰品
         await decorationControllerUseDecoration({
-          path: { decorationId: String(selectedBubble.id) },
+          path: { decoration_id: String(selectedBubble.id) },
         });
       }
 
       // 更新本地状态
-      if (!selectedBubble.isUsing) {
+      if (!selectedBubble.is_using) {
         // 装备新装饰品：将选中的设为使用中，其他同类型的设为未使用
         setCommentBubbles((prev) =>
           prev.map((bubble) => ({
             ...bubble,
-            isUsing: bubble.id === selectedBubble.id,
+            is_using: bubble.id === selectedBubble.id,
           })),
         );
       } else {
@@ -206,15 +197,15 @@ export function UserCommentBubbleDialog() {
         setCommentBubbles((prev) =>
           prev.map((bubble) => ({
             ...bubble,
-            isUsing: bubble.id === selectedBubble.id ? false : bubble.isUsing,
+            is_using: bubble.id === selectedBubble.id ? false : bubble.is_using,
           })),
         );
       }
 
       setSelectedBubble((prev) => {
         if (!prev) return null;
-        if (prev.isOwned) {
-          return { ...prev, isUsing: !prev.isUsing };
+        if (prev.is_owned) {
+          return { ...prev, is_using: !prev.is_using };
         }
         return prev;
       });
@@ -227,7 +218,7 @@ export function UserCommentBubbleDialog() {
 
   // Helper functions to safely access bubble properties
   const getBubbleId = (bubble: SelectedBubble | CommentBubble) => {
-    if ("isOwned" in bubble && !bubble.isOwned) {
+    if ("is_owned" in bubble && !bubble.is_owned) {
       return (bubble as DecorationDetail).id;
     }
     return (bubble as CommentBubble).id;
@@ -235,7 +226,7 @@ export function UserCommentBubbleDialog() {
 
   const getBubbleName = (bubble: SelectedBubble | null) => {
     if (!bubble) return "";
-    if ("isOwned" in bubble && !bubble.isOwned) {
+    if ("is_owned" in bubble && !bubble.is_owned) {
       return (bubble as DecorationDetail).name;
     }
     return (bubble as CommentBubble).name;
@@ -243,52 +234,52 @@ export function UserCommentBubbleDialog() {
 
   const getBubbleColor = (bubble: SelectedBubble | null) => {
     if (!bubble) return "";
-    if ("isOwned" in bubble && !bubble.isOwned) {
-      return (bubble as DecorationDetail).bubbleColor;
+    if ("is_owned" in bubble && !bubble.is_owned) {
+      return (bubble as DecorationDetail).bubble_color;
     }
-    return (bubble as CommentBubble).bubbleColor;
+    return (bubble as CommentBubble).bubble_color;
   };
 
   const getBubbleImageUrl = (bubble: SelectedBubble | null) => {
     if (!bubble) return "";
-    if ("isOwned" in bubble && !bubble.isOwned) {
-      return (bubble as DecorationDetail).imageUrl;
+    if ("is_owned" in bubble && !bubble.is_owned) {
+      return (bubble as DecorationDetail).image_url;
     }
-    return (bubble as CommentBubble).imageUrl;
+    return (bubble as CommentBubble).image_url;
   };
 
   const getBubbleIsUsing = (bubble: SelectedBubble | null) => {
     if (!bubble) return false;
-    if ("isOwned" in bubble && !bubble.isOwned) {
+    if ("is_owned" in bubble && !bubble.is_owned) {
       return false;
     }
-    return (bubble as CommentBubble).isUsing;
+    return (bubble as CommentBubble).is_using;
   };
 
   const isBubbleOwned = (bubble: SelectedBubble | null) => {
     if (!bubble) return false;
-    return !("isOwned" in bubble) || bubble.isOwned;
+    return !("is_owned" in bubble) || bubble.is_owned;
   };
 
   const canBubbleEquip = (bubble: SelectedBubble | null) => {
     if (!bubble) return false;
-    if ("isOwned" in bubble && !bubble.isOwned) {
+    if ("is_owned" in bubble && !bubble.is_owned) {
       return false;
     }
     const b = bubble as CommentBubble;
-    return b.isOwned || b.canDirectEquip;
+    return Boolean(b.is_owned);
   };
 
   const getBubbleExpiryInfo = (
     bubble: SelectedBubble | null,
   ): { isPermanent?: boolean; userExpiresAt?: string } | null => {
     if (!bubble) return null;
-    if ("isOwned" in bubble && !bubble.isOwned) {
+    if ("is_owned" in bubble && !bubble.is_owned) {
       const d = bubble as DecorationDetail;
-      return { isPermanent: d.isPermanent, userExpiresAt: d.expiresAt };
+      return { isPermanent: d.is_permanent, userExpiresAt: undefined };
     }
     const b = bubble as CommentBubble;
-    return { isPermanent: b.userIsPermanent, userExpiresAt: b.userExpiresAt };
+    return { isPermanent: b.is_permanent, userExpiresAt: undefined };
   };
 
   return (
@@ -331,7 +322,7 @@ export function UserCommentBubbleDialog() {
                     onClick={() => {
                       setSelectedBubble({
                         ...bubble,
-                        isOwned: bubble.isOwned,
+                        is_owned: bubble.is_owned,
                       } as SelectedBubble);
                       setShowMobileDetail(true);
                     }}
@@ -343,12 +334,12 @@ export function UserCommentBubbleDialog() {
                         "ring-2 ring-primary ring-offset-1",
                     )}
                   >
-                    {bubble.isUsing && (
+                    {bubble.is_using && (
                       <div className="absolute top-2 right-2">
                         <CheckCircle2Icon size={16} className="text-primary" />
                       </div>
                     )}
-                    {!bubble.isOwned && (
+                    {!bubble.is_owned && (
                       <>
                         <div className="absolute left-2 top-2 z-10 rounded-full bg-black/60 p-1 text-white">
                           <Lock size={14} />
@@ -361,16 +352,16 @@ export function UserCommentBubbleDialog() {
                       <div className="pt-6 w-full relative">
                         <div
                           className="h-11 w-full text-center leading-11 rounded-lg text-xs text-muted-foreground"
-                          style={{ backgroundColor: bubble?.bubbleColor }}
+                          style={{ backgroundColor: bubble?.bubble_color }}
                         >
                           <span>Hello~</span>
                         </div>
                         {/* 定位图片 */}
-                        {bubble.imageUrl && (
+                        {bubble.image_url && (
                           <div className="w-40 h-10 absolute top-0 overflow-hidden right-0">
-                            <Image
-                              src={bubble.imageUrl}
-                              alt={bubble.name}
+                            <ImageWithFallback
+                              src={bubble.image_url}
+                              alt={bubble.name ?? ""}
                               fill
                             />
                           </div>
@@ -427,9 +418,9 @@ export function UserCommentBubbleDialog() {
                         </div>
                         {getBubbleImageUrl(selectedBubble) && (
                           <div className="w-32 h-8 absolute top-0 overflow-hidden right-0">
-                            <Image
+                            <ImageWithFallback
                               src={getBubbleImageUrl(selectedBubble)!}
-                              alt={getBubbleName(selectedBubble)}
+                              alt={getBubbleName(selectedBubble) ?? ""}
                               fill
                             />
                           </div>

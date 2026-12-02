@@ -15,9 +15,9 @@ export default async function AccountPage({
   });
   return (
     <ArticleListClient
-      initArticles={(data?.data.data as ArticleList) || []}
+      initArticles={(data?.data?.list as ArticleList) || []}
       initPage={2}
-      initTotal={data?.data.meta.total || 0}
+      initTotal={data?.data?.meta?.total || 0}
       showFollow={false}
       id={id}
     />

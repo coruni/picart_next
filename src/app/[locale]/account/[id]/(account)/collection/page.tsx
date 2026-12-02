@@ -23,17 +23,17 @@ export default async function AccountCollectionPage({
     query: {
       page: 1,
       limit: 10,
-      userId: Number(id),
+      user_id: id,
     },
   });
 
   return (
     <div className=" px-2">
       <CollectionListClient
-        initCollections={response.data?.data?.data || []}
+        initCollections={response.data?.data?.list || []}
         initPage={2}
         initTotal={response.data?.data?.meta?.total || 0}
-        userId={Number(id)}
+        userId={id}
         emptyMessage={t("message")}
       />
     </div>

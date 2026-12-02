@@ -30,16 +30,16 @@ type LoadedMessageTabMap = Record<MessageTab, boolean>;
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
 type SearchMessageList = NonNullable<
-  NonNullable<MessageControllerSearchResponse["data"]>["data"]
+  NonNullable<MessageControllerSearchResponse["data"]>["list"]
 >;
 type SearchMessageItem = SearchMessageList[number];
 type PrivateConversationList = NonNullable<
-  NonNullable<MessageControllerGetPrivateConversationsResponse["data"]>["data"]
+  NonNullable<MessageControllerGetPrivateConversationsResponse["data"]>["list"]
 >;
 type PrivateConversationItem = PrivateConversationList[number];
 
 export interface MessageDropdownItem {
-  id: number;
+  id: string;
   type: Exclude<MessageTab, "all">;
   title: string;
   content: string;
@@ -47,7 +47,7 @@ export interface MessageDropdownItem {
   isRead: boolean;
   href: string;
   avatarUrl?: string;
-  counterpartId?: number;
+  counterpartId?: string;
   unreadCount?: number;
   messageKind?: string;
   payload?: Record<string, unknown> | null;
@@ -213,23 +213,23 @@ function getSocketErrorMessage(payload: unknown): string | null {
 function applyPrivateMessagePreview(
   messages: MessageDropdownItem[],
   message: MessageSocketListItem,
-  currentUserId: number | null,
+  currentUserId: string | null,
 ): MessageDropdownItem[] | null {
   if (currentUserId == null) {
     return null;
   }
 
-  const senderId = Number(message.senderId || 0);
-  const receiverId = Number(message.receiverId || 0);
+  const senderId = String(message.senderId || "");
+  const receiverId = String(message.receiverId || "");
   const counterpartId =
-    senderId === currentUserId ? receiverId : receiverId === currentUserId ? senderId : 0;
+    senderId === currentUserId ? receiverId : receiverId === currentUserId ? senderId : "";
 
   if (!counterpartId) {
     return null;
   }
 
   const existingConversation = messages.find(
-    (item) => item.type === "private" && Number(item.counterpartId || 0) === counterpartId,
+    (item) => item.type === "private" && String(item.counterpartId || "") === counterpartId,
   );
 
   if (!existingConversation) {
@@ -276,7 +276,7 @@ function normalizeSocketPrivateConversation(
     conversation.conversationId ||
     latestMessage?.id ||
     conversation.counterpart?.id ||
-    Date.now();
+    "";
 
   return {
     id: itemId,
@@ -316,19 +316,19 @@ function normalizeMessageItem(
       : "notification";
 
   // 检查消息 metadata 中是否有 articleId，如果有则跳转到文章详情页
-  const metadata = (message as { metadata?: { articleId?: number } }).metadata;
-  const articleId = metadata?.articleId;
+  const metadata = (message as { metadata?: { articleId?: string; article_id?: string } }).metadata;
+  const articleId = metadata?.article_id ?? metadata?.articleId;
   const href = articleId
     ? `/article/${articleId}`
-    : buildMessageCenterHref(type, message.id);
+    : message.id != null ? buildMessageCenterHref(type, message.id) : "/message";
 
   return {
-    id: message.id,
+    id: message.id ?? "",
     type,
     title: message.title || "",
     content: message.content || "",
-    createdAt: message.createdAt || "",
-    isRead: Boolean(message.isRead),
+    createdAt: ("created_at" in message ? message.created_at : "createdAt" in message ? message.createdAt : "") || "",
+    isRead: Boolean("is_read" in message ? message.is_read : "isRead" in message && message.isRead),
     href,
     messageKind: "messageKind" in message ? message.messageKind : undefined,
     payload:
@@ -349,31 +349,31 @@ function normalizePrivateConversation(
     conversation.counterpart?.nickname ||
     conversation.counterpart?.username ||
     "Private Chat";
-  const latestMessage = conversation.latestMessage;
+  const latestMessage = conversation.latest_message;
   const itemId =
-    conversation.conversationId ||
+    conversation.conversation_id ||
     latestMessage?.id ||
     conversation.counterpart?.id ||
-    Date.now();
+    "";
 
   return {
     id: itemId,
     type: "private",
     title: counterpartName,
     content: latestMessage?.content || "",
-    createdAt: conversation.lastMessageAt || latestMessage?.createdAt || "",
-    isRead: (conversation.unreadCount || 0) <= 0,
+    createdAt: conversation.last_message_at || latestMessage?.created_at || "",
+    isRead: (conversation.unread_count || 0) <= 0,
     href: buildMessageCenterHref(
       "private",
       conversation.counterpart?.id || itemId,
     ),
     avatarUrl: conversation.counterpart?.avatar,
     counterpartId: conversation.counterpart?.id,
-    unreadCount: conversation.unreadCount || 0,
-    messageKind: latestMessage?.messageKind,
-    payload: (latestMessage?.payload as Record<string, unknown> | null) || null,
-    recalledAt: latestMessage?.recalledAt || undefined,
-    isRecalled: Boolean(latestMessage?.isRecalled),
+    unreadCount: conversation.unread_count || 0,
+    messageKind: latestMessage?.message_kind,
+    payload: latestMessage?.payload || null,
+    recalledAt: latestMessage?.recalled_at || undefined,
+    isRecalled: Boolean(latestMessage?.is_recalled),
   };
 }
 
@@ -399,10 +399,8 @@ async function fetchMessageList(
                 limit: DEFAULT_LIMIT,
               },
             })
-          ).data?.data?.data || []
-        ).map((item) =>
-          normalizePrivateConversation(item as PrivateConversationItem),
-        );
+          ).data?.data?.list || []
+        ).map(normalizePrivateConversation);
   }
 
   const { data } = await messageControllerSearch({
@@ -413,7 +411,9 @@ async function fetchMessageList(
     },
   });
 
-  return (data?.data?.data || []).map(normalizeMessageItem);
+  return (data?.data?.list || [])
+    .filter((message) => message.id != null)
+    .map(normalizeMessageItem);
 }
 
 export const useMessageNotificationStore = create<MessageNotificationState>()(
@@ -736,7 +736,7 @@ export const useMessageNotificationStore = create<MessageNotificationState>()(
           dropdownLoadedTab,
         } = get();
         const currentUserId = useUserStore.getState().user?.id
-          ? Number(useUserStore.getState().user?.id)
+          ? String(useUserStore.getState().user?.id)
           : null;
 
         if (
@@ -836,7 +836,7 @@ export const useMessageNotificationStore = create<MessageNotificationState>()(
         }
 
         // 显示系统通知 (Windows Toast Notification)
-        if (type === "private" && message.senderId !== currentUserId) {
+        if (type === "private" && String(message.senderId) !== currentUserId) {
           const content = message.isRecalled
             ? "[已撤回]"
             : message.content || "[图片]";

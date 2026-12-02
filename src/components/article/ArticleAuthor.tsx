@@ -37,7 +37,7 @@ export function ArticleAuthor({
     enabled: stickyThreshold !== null,
     hysteresis,
   });
-  const isSelf = useUserStore((state) => state.user)?.id === author.id || false;
+  const isSelf = useUserStore((state) => state.user)?.id === author?.id || false;
   const createdDate = toDate(createdAt);
   const updatedDate = toDate(updatedAt);
   const isEdited = Boolean(
@@ -119,34 +119,34 @@ export function ArticleAuthor({
       className="sticky top-full z-10 flex h-12 items-center px-4 md:px-6"
     >
       <div className="mx-auto flex w-full flex-1 cursor-pointer items-center">
-        <Link href={`/account/${author.id}`} className="shrink-0">
+        <Link href={`/account/${author?.id}`} className="shrink-0">
           <Avatar
             className={cn(
               "transition-[width,height] duration-250 ease-out",
               !isSticky ? "size-10 md:size-12" : "size-8",
             )}
             url={author?.avatar}
-            frameUrl={author?.equippedDecorations?.AVATAR_FRAME?.imageUrl || ""}
+            frameUrl={author?.equipped_decorations?.AVATAR_FRAME?.image_url || ""}
           />
         </Link>
 
         <div className="ml-3 flex min-w-0 flex-1 flex-col">
           <Link
-            href={`/account/${author.id}`}
+            href={`/account/${author?.id}`}
             className="flex items-center leading-5 space-x-1"
           >
-            <span className={cn("truncate font-bold hover:text-primary", author?.isMember )}>
+            <span className={cn("truncate font-bold hover:text-primary", author?.is_member )}>
               {(author?.nickname || author?.username) as string}
             </span>
             {author?.certification && (
               <CertificationBadge certification={author.certification} />
             )}
-            {author?.equippedDecorations?.ACHIEVEMENT_BADGE && (
+            {author?.equipped_decorations?.ACHIEVEMENT_BADGE && (
               <span className="relative block size-4" data-auto-translate-conten>
                 <ImageWithFallback
-                  src={author?.equippedDecorations?.ACHIEVEMENT_BADGE?.imageUrl}
-                  alt={author?.equippedDecorations?.ACHIEVEMENT_BADGE?.name}
-                  title={author?.equippedDecorations?.ACHIEVEMENT_BADGE?.name}
+                  src={author?.equipped_decorations?.ACHIEVEMENT_BADGE?.image_url}
+                  alt={author?.equipped_decorations?.ACHIEVEMENT_BADGE?.name ?? ""}
+                  title={author?.equipped_decorations?.ACHIEVEMENT_BADGE?.name}
                   fill
                   className="object-cover"
                 />

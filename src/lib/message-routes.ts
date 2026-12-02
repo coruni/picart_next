@@ -25,7 +25,7 @@ export function resolveMessageRouteType(
 
 export function buildMessageCenterHref(
   type: MessageRouteType,
-  targetId: number | string,
+  targetId: string,
   tab: MessageTab = type,
 ) {
   const query = new URLSearchParams();
@@ -43,7 +43,7 @@ export function buildMessageHrefFromItem(
   tab: MessageTab = item.type,
 ) {
   const targetId =
-    item.type === "private" ? Number(item.counterpartId || item.id) : item.id;
+    item.type === "private" ? (item.counterpartId || item.id) : item.id;
 
   return buildMessageCenterHref(item.type, targetId, tab);
 }

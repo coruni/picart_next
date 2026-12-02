@@ -224,7 +224,7 @@ export interface ConfigGroup {
  * 配置项（运行时 - API 返回）
  */
 export interface ConfigItem {
-  id: number;
+  id: string;
   key: string;
   value: string;
   description: string;
@@ -2280,6 +2280,8 @@ export function getConfigSchemaByKey(item: ConfigItem): ConfigSchema {
       ...mappedSchema,
       defaultValue: item.value,
       public: item.public,
+      // 映射表没有描述时，回退到后端描述
+      description: mappedSchema.description || item.description || undefined,
       // 如果后端有分组，使用后端的分组
       group: item.group || mappedSchema.group,
     };

@@ -8,9 +8,9 @@ export type PrivateMessagePayload = {
 };
 
 export type PrivateHistoryItem = {
-  id: number;
-  senderId?: number;
-  receiverId?: number;
+  id: string;
+  senderId?: string;
+  receiverId?: string;
   content?: string;
   createdAt?: string;
   isRead?: boolean;
@@ -84,7 +84,7 @@ export type MessageCenterCopy = {
 };
 
 export type PrivateUserStatus = {
-  userId: number;
+  userId: string;
   isOnline: boolean;
   lastSeenAt?: string | null;
 };
@@ -97,11 +97,11 @@ export type MessageConversationListProps = {
   isMobileDetailOpen: boolean;
   locale: string;
   search: string;
-  selectedItemId: number | null;
+  selectedItemId: string | null;
   selectedTab: MessageTab;
   onTabChange: (tab: MessageTab) => void;
   setSearch: (value: string) => void;
-  onSelectItem: (itemId: number, itemHref?: string) => void;
+  onSelectItem: (itemId: string, itemHref?: string) => void;
   socketConnected: boolean;
   tabs: MessageCenterTabItem[];
   tCommon: (key: string) => string;
@@ -124,7 +124,7 @@ export type MessageDetailPaneProps = {
     showDayDivider: boolean;
     dayLabel: string;
   }>;
-  handleRecallPrivateMessage: (messageId: number) => Promise<void>;
+  handleRecallPrivateMessage: (messageId: string) => Promise<void>;
   handleSendPrivateMessage: (content: string) => Promise<void>;
   isLoadingOlderHistory: boolean;
   isSending: boolean;
@@ -150,5 +150,5 @@ export type MessageDetailPaneProps = {
   tMsg: (key: string, values?: Record<string, string | number | Date>) => string;
   tTime: (key: string, values?: Record<string, string | number | Date>) => string;
   unreadCount: number;
-  userId?: string | number;
+  userId?: string;
 };

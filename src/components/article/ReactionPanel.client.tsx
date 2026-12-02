@@ -34,25 +34,17 @@ type ReactionType =
   | "angry"
   | "dislike";
 
-type ReactionStats = {
-  like: number;
-  love: number;
-  haha: number;
-  wow: number;
-  sad: number;
-  angry: number;
-  dislike: number;
-};
+type ReactionStats = Record<string, number>;
 
 type ReactionPanelProps = {
-  articleId: number;
-  reactionStats: ReactionStats;
+  articleId: string;
+  reactionStats: Record<string, number>;
   userReaction?: string;
   showCount?: boolean;
   showReaction?: boolean;
   placement?: "top" | "bottom";
   onReactionChange?: (
-    reactionType: ReactionType,
+    reaction_type: ReactionType,
     newStats: ReactionStats,
   ) => void;
 };
@@ -154,7 +146,7 @@ export const ReactionPanel = ({
     },
   ];
 
-  const handleReaction = async (reactionType: ReactionType) => {
+  const handleReaction = async (reaction_type: ReactionType) => {
     if (!isAuthenticated) {
       openLoginDialog();
       return;
@@ -166,7 +158,7 @@ export const ReactionPanel = ({
     try {
       await articleControllerLike({
         path: { id: articleId.toString() },
-        body: { reactionType },
+        body: { reaction_type },
       });
 
       const newStats = { ...stats };
@@ -178,13 +170,13 @@ export const ReactionPanel = ({
         );
       }
 
-      newStats[reactionType] = newStats[reactionType] + 1;
+      newStats[reaction_type] = (newStats[reaction_type] ?? 0) + 1;
 
       setStats(newStats);
-      setCurrentReaction(reactionType);
+      setCurrentReaction(reaction_type);
       setIsOpen(false);
 
-      onReactionChange?.(reactionType, newStats);
+      onReactionChange?.(reaction_type, newStats);
     } catch (error) {
       console.error("Reaction failed:", error);
       showToast(getErrorMessage(error, "操作失败"));

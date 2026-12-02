@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  articleControllerFindHotSearch,
+  articleControllerGetHotSearches,
   searchControllerClearArticles,
   searchControllerGetStatus,
   searchControllerSyncArticles,
 } from "@/api";
 import type {
-  ArticleControllerFindHotSearchResponse,
+  ArticleControllerGetHotSearchesResponse,
   SearchControllerGetStatusResponse,
 } from "@/api/types.gen";
 import { Button } from "@/components/ui/Button";
@@ -39,11 +39,11 @@ import { formatDashboardCount } from "./utils";
 
 type SearchStatus = NonNullable<
   SearchControllerGetStatusResponse["data"]
->["data"];
+>;
 
 type HotSearchItem = NonNullable<
-  ArticleControllerFindHotSearchResponse["data"]
->["data"][number];
+  ArticleControllerGetHotSearchesResponse["data"]
+>[number];
 
 export function DashboardSearchPage() {
   const locale = useLocale();
@@ -61,13 +61,13 @@ export function DashboardSearchPage() {
     try {
       const [statusRes, hotRes] = await Promise.all([
         searchControllerGetStatus(),
-        articleControllerFindHotSearch(),
+        articleControllerGetHotSearches(),
       ]);
 
-      const statusData = statusRes.data?.data?.data;
+      const statusData = statusRes.data?.data;
       setStatus(statusData || null);
 
-      const hotData = hotRes.data?.data?.data;
+      const hotData = hotRes.data?.data;
       setHotSearches(Array.isArray(hotData) ? hotData : []);
     } catch (error) {
       console.error("Failed to load search data:", error);
@@ -123,7 +123,7 @@ export function DashboardSearchPage() {
       {
         key: "documents",
         label: copy.pages.search.documentCount,
-        value: status?.documentCount || 0,
+        value: status?.documents || 0,
         icon: Search,
         accent: "from-violet-500/18 via-violet-500/8 to-transparent",
       },
@@ -133,7 +133,7 @@ export function DashboardSearchPage() {
         icon: Database,
         accent: "from-emerald-500/18 via-emerald-500/8 to-transparent",
         valueNode: (
-          <span className="text-base">{status?.indexSize || "-"}</span>
+          <span className="text-base">{status?.index || "-"}</span>
         ),
       },
       {

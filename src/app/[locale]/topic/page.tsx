@@ -38,9 +38,9 @@ export default async function TopicPage() {
                     </div>
                 </div>
                 <TagListClient
-                    initTags={data?.data.data || []}
+                    initTags={data?.data?.list || []}
                     initPage={2}
-                    initTotal={data?.data.meta.total || 0}
+                    initTotal={data?.data?.meta?.total || 0}
                     pageSize={10}
                     cacheKey="topic-list"
                 />

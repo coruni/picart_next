@@ -55,7 +55,7 @@ export function DashboardPermissionsPage() {
         columns={columns}
         request={async ({ current, pageSize, keyword }) => {
           const response = await permissionControllerFindAll();
-          const rows = response?.data?.data?.data || [];
+          const rows = response?.data?.data || [];
           const normalizedKeyword =
             typeof keyword === "string" ? keyword.trim().toLowerCase() : "";
           const filteredRows = rows.filter((item) => {
@@ -76,7 +76,7 @@ export function DashboardPermissionsPage() {
             totalPages: Math.max(1, Math.ceil(filteredRows.length / pageSize)),
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.permissions}
         className="h-full"
       />

@@ -2,6 +2,7 @@
 
 import avatarPlaceholder from "@/assets/images/placeholder/avatar_placeholder.webp";
 import { cn } from "@/lib";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import Image, { StaticImageData } from "next/image";
 
 /**
@@ -16,7 +17,7 @@ import Image, { StaticImageData } from "next/image";
  * @property {boolean} [bordered] - 是否显示边框
  */
 type AvatarProps = {
-  url?: string | StaticImageData;
+  url?: string | ImageInfo | StaticImageData;
   frameUrl?: string;
 
   /** 外层：决定头像本体大小 */
@@ -69,7 +70,9 @@ export function Avatar({
   alt = "avatar",
 }: AvatarProps) {
   // 如果图片被屏蔽，使用占位图
-  const imageUrl = url === "/images/blocked.webp" ? avatarPlaceholder : url || avatarPlaceholder;
+  const resolvedUrl = url && typeof url === "object" && "src" in url
+    ? url : getImageUrl(url, "large");
+  const imageUrl = resolvedUrl === "/images/blocked.webp" ? avatarPlaceholder : resolvedUrl || avatarPlaceholder;
 
   return (
     <div

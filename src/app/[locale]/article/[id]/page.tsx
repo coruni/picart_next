@@ -23,6 +23,7 @@ import {
 } from "@/lib";
 import { generateArticleMetadata } from "@/lib/seo";
 import { serverApi } from "@/lib/server-api";
+import { getImageUrl } from "@/types/image";
 import {
   Ban,
   ChevronLeft,
@@ -162,6 +163,18 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
     notFound();
   }
 
+  const collectionInfo = await serverApi.collectionControllerArticleCollectionInfo({
+    path: { article_id: id },
+  });
+  const firstCollection = collectionInfo.data?.data?.collections?.[0];
+  const collection = firstCollection?.id
+    ? (await serverApi.collectionControllerFindOne({ path: { id: firstCollection.id } })).data?.data
+    : undefined;
+  const collectionItems = collection?.items ?? [];
+  const collectionIndex = collectionItems.findIndex((item) => item.article_id === id);
+  const previousArticleId = collectionItems[collectionIndex - 1]?.article_id;
+  const nextArticleId = collectionIndex >= 0 ? collectionItems[collectionIndex + 1]?.article_id : undefined;
+
   const rawContent =
     article?.content?.replace(
       /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
@@ -214,9 +227,9 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
               articleId={id}
               authorId={article?.author?.id?.toString() || ""}
               articleType={article?.type}
-              isFeatured={Boolean(article?.isFeatured)}
-              isPinnedOnProfile={Boolean(article?.isPinnedOnProfile)}
-              downloadCount={article?.downloadCount}
+              isFeatured={Boolean(article?.is_featured)}
+              isPinnedOnProfile={Boolean(article?.is_pinned_on_profile)}
+              downloadCount={article?.download_count}
               downloads={article?.downloads
                 ?.filter((d) => d.url)
                 .map(
@@ -224,8 +237,8 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                     type,
                     url,
                     password,
-                    extractionCode,
-                    visibleWithoutPermission,
+                    extraction_code,
+                    visible_without_permission,
                   }) => ({
                     type: (type || "direct") as
                       | "baidu"
@@ -241,19 +254,19 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                       | "other",
                     url: url!,
                     ...(password && { password }),
-                    ...(extractionCode && { extractionCode }),
-                    visibleWithoutPermission: visibleWithoutPermission || false,
+                    ...(extraction_code && { extractionCode: extraction_code }),
+                    visibleWithoutPermission: visible_without_permission || false,
                   }),
                 )}
             />
           </div>
         </div>
         <section className="relative">
-          {article?.type === "video" && article.videoUrl ? (
+          {article?.type === "video" && article.video_url ? (
             <div className="relative w-full">
               <VideoPlayer
-                videoUrl={article.videoUrl}
-                cover={article.cover}
+                videoUrl={article.video_url}
+                cover={getImageUrl(article.cover, "large")}
                 title={article.title}
               />
             </div>
@@ -272,7 +285,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 quality={95}
                 className="object-cover"
-                alt={article?.title}
+                alt={article?.title || ""}
               />
             </div>
           ) : null}
@@ -287,8 +300,8 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
           <div className="top-header-tabs mt-4 h-14 sticky z-10 bg-card ">
             <ArticleAuthor
               author={article?.author}
-              createdAt={article?.createdAt}
-              updatedAt={article?.updatedAt}
+              createdAt={article?.created_at || ""}
+              updatedAt={article?.updated_at}
             />
           </div>
           <div className="px-6">
@@ -331,12 +344,12 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
         <div className="px-4 md:px-6 mt-4">
           <div className="text-secondary text-xs leading-4 ">
             <span>
-              {article?.category?.parent?.name} - {article?.category?.name}
+              {article?.category?.name}
             </span>
           </div>
 
           <div className="mt-2 flex items-center space-x-1 text-secondary text-xs leading-4">
-            {article?.allowReprint ? (
+            {article?.allow_reprint ? (
               <>
                 <Forward size={14} />
                 <span>{t("repostable")}</span>
@@ -348,7 +361,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
               </>
             )}
           </div>
-          {article.tags?.length > 0 && (
+          {(article.tags?.length || 0) > 0 && (
             <div
               data-auto-translate-content={
                 shouldTranslateArticleDetail ? true : undefined
@@ -368,17 +381,17 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
             </div>
           )}
           {/* 合集占位 */}
-          {article.collection && (
+          {collection && (
             <div className="mt-2 flex items-center gap-3 p-2 rounded-md bg-muted text-sm">
               <Link
                 className={cn(
                   "rounded-full text-white p-1 ",
                   "disabled:cursor-not-allowed!",
-                  !article.collection.navigation?.prev?.articleId
+                  !previousArticleId
                     ? " bg-black/45 cursor-not-allowed pointer-events-none"
                     : " bg-black/75 hover:bg-primary",
                 )}
-                href={`/article/${article.collection.navigation?.prev?.articleId}`}
+                href={`/article/${previousArticleId}`}
                 prefetch={false}
               >
                 <ChevronLeft size={16} />
@@ -387,23 +400,23 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                 <div className="flex items-center gap-1 text-secondary ">
                   <Library size={16} />
                   <span className=" font-semibold">
-                    {article.collection.name}
+                    {collection.name}
                   </span>
                 </div>
                 <div>
-                  ( {article.collection.current.index}/
-                  {article.collection.itemCount} )
+                  ( {collectionIndex + 1}/
+                  {collection.item_count || 0} )
                 </div>
               </div>
               <Link
                 className={cn(
                   "rounded-full text-white p-1 ",
                   "disabled:cursor-not-allowed!",
-                  !article.collection.navigation?.next?.articleId
+                  !nextArticleId
                     ? " bg-black/45 cursor-not-allowed"
                     : " bg-black/75 hover:bg-primary",
                 )}
-                href={`/article/${article.collection.navigation?.next?.articleId}`}
+                href={`/article/${nextArticleId}`}
                 prefetch={false}
               >
                 <ChevronRight size={16} />
@@ -413,13 +426,13 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
 
           <ArticleReactionWrapper
             articleId={id}
-            initialStats={article?.reactionStats || {}}
-            initialUserReaction={article.userReaction}
-            commentCount={article.commentCount!}
-            favoriteCount={article.favoriteCount || 0}
-            initialIsFavorited={Boolean(article.isFavorited)}
+            initialStats={article?.reaction_stats || {}}
+            initialUserReaction={article.user_reaction}
+            commentCount={article.comment_count!}
+            favoriteCount={article.favorite_count || 0}
+            initialIsFavorited={Boolean(article.is_favorited)}
             likes={article.likes!}
-            cover={article?.cover}
+            cover={getImageUrl(article?.cover, "large")}
             title={article.title}
             summary={
               decodeHtmlEntities(stripHtmlTags(article.summary || ""))
@@ -429,7 +442,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
           />
         </div>
         <ArticleCommentList
-          commentCount={article?.commentCount || 0}
+          commentCount={article?.comment_count || 0}
           articleId={id}
           articleAuthorId={article.author?.id}
         />
@@ -440,9 +453,9 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
           showRecommendTag={false}
           showArticleCreate={false}
           author={article?.author}
-          showCollectionList={Boolean(article.collection)}
-          collectionId={article.collection?.id}
-          collectionName={article.collection?.name}
+          showCollectionList={Boolean(collection)}
+          collectionId={collection?.id}
+          collectionName={collection?.name}
           currentArticleId={article.id}
         />
       </div>

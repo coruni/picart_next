@@ -126,14 +126,14 @@ export function SearchArticleListClient({
           page: pageToLoad,
           limit: pageSize,
           ...(normalizedCategoryId && {
-            categoryId: Number(normalizedCategoryId),
+            category_id: normalizedCategoryId,
           }),
-          sortBy: sort,
+          sort_by: sort,
         },
       });
 
       return {
-        articles: response.data?.data?.data || [],
+        articles: response.data?.data?.list || [],
         total: response.data?.data?.meta?.total || 0,
       };
     },

@@ -21,16 +21,16 @@ export default async function TopicDetailNewPage(
     query: {
       page: 1,
       limit: 20,
-      tagId: Number(id),
+      tag_id: id,
       type: sortType,
     },
   });
 
   return (
     <TopicArticleListClient
-      initArticles={data?.data.data || []}
+      initArticles={data?.data?.list || []}
       initPage={2}
-      initTotal={data?.data.meta.total || 0}
+      initTotal={data?.data?.meta?.total || 0}
       id={id}
       fetchParams={{
         query: {

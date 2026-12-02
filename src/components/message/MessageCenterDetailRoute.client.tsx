@@ -8,11 +8,11 @@ import {
   uploadControllerUploadFile,
   userControllerFindOne,
 } from "@/api";
+import { getImageUrl } from "@/types/image";
 import type {
   ComposerImageItem,
   MessageCenterCopy,
   PrivateHistoryItem,
-  PrivateMessagePayload,
   PrivateRealtimePayload,
   PrivateUserStatus,
 } from "@/components/message/MessageCenter.types";
@@ -27,7 +27,6 @@ import { useIsMobile } from "@/hooks";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { useRouter } from "@/i18n/routing";
 import { getErrorMessage, showToast } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import {
   buildMessageHrefFromItem,
   resolveMessageRouteType,
@@ -44,19 +43,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-type PrivateHistorySourceItem = {
-  id?: number;
-  senderId?: number | null;
-  receiverId?: number | null;
-  messageKind?: string;
-  content?: string;
-  payload?: PrivateMessagePayload;
-  createdAt?: string;
-  isRead?: boolean;
-  recalledAt?: string;
-  recallReason?: string;
-  isRecalled?: boolean;
-};
+type PrivateHistorySourceItem = import("@/api").DtoPrivateMessageDto;
 
 function buildPrivateHistoryCursor(items: PrivateHistoryItem[]): string | null {
   const oldestItem = items[0];
@@ -100,22 +87,22 @@ function normalizePrivateHistoryItem(
   }
 
   const imageUrl = resolveMessageImageUrl(item.payload);
-  if (!item.content && !imageUrl && !item.isRecalled) {
+  if (!item.content && !imageUrl && !item.is_recalled) {
     return null;
   }
 
   return {
     id: item.id,
-    senderId: item.senderId ?? undefined,
-    receiverId: item.receiverId ?? undefined,
+    senderId: item.sender_id,
+    receiverId: item.receiver_id,
     content: item.content,
-    messageKind: item.messageKind,
+    messageKind: item.message_kind,
     payload: item.payload,
-    createdAt: item.createdAt,
-    isRead: item.isRead,
-    recalledAt: item.recalledAt,
-    recallReason: item.recallReason,
-    isRecalled: item.isRecalled,
+    createdAt: item.created_at,
+    isRead: item.is_read,
+    recalledAt: item.recalled_at,
+    recallReason: item.recall_reason,
+    isRecalled: item.is_recalled,
   };
 }
 
@@ -128,7 +115,7 @@ function matchesPendingPrivateMessage(
   }
 
   if (
-    Number(pending.senderId || 0) !== Number(incoming.senderId || 0) ||
+    pending.senderId !== incoming.senderId ||
     pending.messageKind !== incoming.messageKind ||
     (pending.content || "") !== (incoming.content || "")
   ) {
@@ -173,7 +160,7 @@ export function MessageCenterDetailRouteClient() {
   const routeType = resolveMessageRouteType(
     typeof params.type === "string" ? params.type : null,
   );
-  const routeId = Number(typeof params.id === "string" ? params.id : 0);
+  const routeId = typeof params.id === "string" ? params.id : null;
   const selectedTab = resolveInitialTab(searchParams.get("tab"), routeType);
   const copy = useMemo<MessageCenterCopy>(
     () => ({
@@ -240,10 +227,10 @@ export function MessageCenterDetailRouteClient() {
   const [selectedUserStatus, setSelectedUserStatus] =
     useState<PrivateUserStatus | null>(null);
   const [pendingPrivateTarget, setPendingPrivateTarget] = useState<{
-    id: number;
+    id: string;
     title: string;
     avatarUrl?: string;
-    counterpartId: number;
+    counterpartId: string;
   } | null>(null);
   const composerImagesRef = useRef<ComposerImageItem[]>([]);
   const { compressImages, validateFiles } = useImageCompression();
@@ -254,7 +241,7 @@ export function MessageCenterDetailRouteClient() {
     }
 
     return {
-      id: -pendingPrivateTarget.counterpartId,
+      id: `pending-${pendingPrivateTarget.counterpartId}`,
       type: "private",
       title: pendingPrivateTarget.title,
       content: "",
@@ -262,7 +249,7 @@ export function MessageCenterDetailRouteClient() {
       isRead: true,
       href: buildMessageHrefFromItem(
         {
-          id: -pendingPrivateTarget.counterpartId,
+          id: `pending-${pendingPrivateTarget.counterpartId}`,
           type: "private",
           counterpartId: pendingPrivateTarget.counterpartId,
         },
@@ -287,7 +274,7 @@ export function MessageCenterDetailRouteClient() {
     const existingConversation = messages.find(
       (item) =>
         item.type === "private" &&
-        Number(item.counterpartId || 0) === Number(routeId),
+        item.counterpartId === routeId,
     );
     if (existingConversation) {
       setPendingPrivateTarget(null);
@@ -308,10 +295,10 @@ export function MessageCenterDetailRouteClient() {
         }
 
         setPendingPrivateTarget({
-          id: -Number(targetUser.id),
+          id: `pending-${String(targetUser.id)}`,
           title: targetUser.nickname || targetUser.username || tMsg("untitled"),
-          avatarUrl: targetUser.avatar || undefined,
-          counterpartId: Number(targetUser.id),
+          avatarUrl: getImageUrl(targetUser.avatar, "large") || undefined,
+          counterpartId: String(targetUser.id),
         });
       } catch (error) {
         console.error("Failed to load private message target:", error);
@@ -338,7 +325,7 @@ export function MessageCenterDetailRouteClient() {
         messages.find(
           (item) =>
             item.type === "private" &&
-            Number(item.counterpartId || 0) === Number(routeId),
+            item.counterpartId === routeId,
         ) ||
         pendingPrivateItem ||
         null
@@ -347,7 +334,7 @@ export function MessageCenterDetailRouteClient() {
 
     return (
       messages.find(
-        (item) => item.type === routeType && Number(item.id) === Number(routeId),
+        (item) => item.type === routeType && item.id === routeId,
       ) || null
     );
   }, [messages, pendingPrivateItem, routeId, routeType]);
@@ -389,7 +376,7 @@ export function MessageCenterDetailRouteClient() {
       setDetailLoading(true);
       try {
         const restResponse = await messageControllerGetPrivateConversation({
-          path: { userId: String(selectedPrivateCounterpartId) },
+          path: { user_id: String(selectedPrivateCounterpartId) },
           query: { limit: 50 },
         });
         const nextHistorySource = restResponse?.data?.data?.data || [];
@@ -409,9 +396,9 @@ export function MessageCenterDetailRouteClient() {
         }
 
         setPrivateHistory(nextHistory);
-        setHasMorePrivateHistory(Boolean(nextMeta?.hasMore));
+        setHasMorePrivateHistory(Boolean(nextMeta?.has_more));
         setPrivateHistoryCursor(
-          resolvePrivateHistoryCursor(nextMeta?.nextCursor, nextHistory),
+          resolvePrivateHistoryCursor(nextMeta?.next_cursor, nextHistory),
         );
 
         const unreadIds = nextHistory
@@ -419,7 +406,7 @@ export function MessageCenterDetailRouteClient() {
             (item) =>
               item.receiverId != null &&
               user?.id != null &&
-              Number(item.receiverId) === Number(user.id) &&
+              item.receiverId === user.id &&
               !item.isRead,
           )
           .map((item) => item.id);
@@ -431,7 +418,8 @@ export function MessageCenterDetailRouteClient() {
           } else {
             await messageControllerMarkPrivateMessagesRead({
               body: {
-                messageIds: unreadIds as unknown as string[],
+                message_ids: unreadIds.map(String),
+                action: "read",
               },
             });
           }
@@ -439,23 +427,20 @@ export function MessageCenterDetailRouteClient() {
           useMessageNotificationStore.setState((state) => ({
             centerMessages: state.centerMessages.map((message) =>
               message.type === "private" &&
-              Number(message.counterpartId || 0) ===
-                Number(selectedPrivateCounterpartId)
+              message.counterpartId === selectedPrivateCounterpartId
                 ? { ...message, isRead: true, unreadCount: 0 }
                 : message,
             ),
             centerMessagesByTab: {
               all: state.centerMessagesByTab.all.map((message) =>
                 message.type === "private" &&
-                Number(message.counterpartId || 0) ===
-                  Number(selectedPrivateCounterpartId)
+                message.counterpartId === selectedPrivateCounterpartId
                   ? { ...message, isRead: true, unreadCount: 0 }
                   : message,
               ),
               notification: state.centerMessagesByTab.notification,
               private: state.centerMessagesByTab.private.map((message) =>
-                Number(message.counterpartId || 0) ===
-                Number(selectedPrivateCounterpartId)
+                message.counterpartId === selectedPrivateCounterpartId
                   ? { ...message, isRead: true, unreadCount: 0 }
                   : message,
               ),
@@ -495,14 +480,14 @@ export function MessageCenterDetailRouteClient() {
       return;
     }
 
-    const targetUserId = Number(selectedPrivateCounterpartId);
+    const targetUserId = selectedPrivateCounterpartId;
 
     const handleUserStatus = (payload: {
-      userId?: number;
+      userId?: string;
       isOnline?: boolean;
       lastSeenAt?: string | null;
     }) => {
-      if (Number(payload.userId || 0) !== targetUserId) {
+      if (payload.userId !== targetUserId) {
         return;
       }
 
@@ -535,10 +520,10 @@ export function MessageCenterDetailRouteClient() {
     }
 
     const handlePrivateMessage = (payload: PrivateRealtimePayload) => {
-      const senderId = Number(payload.senderId || 0);
-      const receiverId = Number(payload.receiverId || 0);
-      const counterpartId = Number(selectedPrivateCounterpartId || 0);
-      const viewerId = Number(user?.id || 0);
+      const senderId = payload.senderId;
+      const receiverId = payload.receiverId;
+      const counterpartId = selectedPrivateCounterpartId;
+      const viewerId = user?.id;
       const matched =
         (senderId === counterpartId && receiverId === viewerId) ||
         (senderId === viewerId && receiverId === counterpartId);
@@ -593,7 +578,7 @@ export function MessageCenterDetailRouteClient() {
     };
 
     const handlePrivateMessageRecalled = (payload: {
-      id?: number;
+      id?: string;
       recalledAt?: string;
       recallReason?: string;
       isRecalled?: boolean;
@@ -655,7 +640,7 @@ export function MessageCenterDetailRouteClient() {
 
     try {
       const restResponse = await messageControllerGetPrivateConversation({
-        path: { userId: String(selectedPrivateCounterpartId) },
+        path: { user_id: String(selectedPrivateCounterpartId) },
         query: {
           cursor: privateHistoryCursor,
           limit: 50,
@@ -679,7 +664,7 @@ export function MessageCenterDetailRouteClient() {
       if (olderHistory.length > 0) {
         mergedHistory = (() => {
           const merged = [...olderHistory, ...privateHistory];
-          const unique = new Map<number, PrivateHistoryItem>();
+          const unique = new Map<string, PrivateHistoryItem>();
 
           for (const item of merged) {
             unique.set(item.id, item);
@@ -696,11 +681,11 @@ export function MessageCenterDetailRouteClient() {
       }
 
       setHasMorePrivateHistory(
-        olderHistory.length > 0 && Boolean(olderMeta?.hasMore),
+        olderHistory.length > 0 && Boolean(olderMeta?.has_more),
       );
       setPrivateHistoryCursor(
         olderHistory.length > 0
-          ? resolvePrivateHistoryCursor(olderMeta?.nextCursor, mergedHistory)
+          ? resolvePrivateHistoryCursor(olderMeta?.next_cursor, mergedHistory)
           : null,
       );
     } catch (error) {
@@ -759,17 +744,12 @@ export function MessageCenterDetailRouteClient() {
       ]);
 
       try {
-        const metadata = await buildUploadMetadata(
-          drafts.map((draft) => draft.originalFile),
+        const responses = await Promise.all(
+          drafts.map((draft) => uploadControllerUploadFile({
+            body: { file: draft.file, scene: "message" },
+          })),
         );
-
-        const response = await uploadControllerUploadFile({
-          body: {
-            file: drafts.map((draft) => draft.file) as unknown as File,
-            metadata,
-          },
-        });
-        const uploadedItems = response?.data?.data || [];
+        const uploadedItems = responses.flatMap((response) => response.data?.data ?? []);
 
         setComposerImages((current) =>
           current.flatMap((item) => {
@@ -852,9 +832,9 @@ export function MessageCenterDetailRouteClient() {
         .filter((url): url is string => Boolean(url));
       const nowIso = new Date().toISOString();
       const pendingMessage: PrivateHistoryItem = {
-        id: -Date.now(),
-        senderId: Number(user?.id || 0),
-        receiverId: Number(selectedPrivateCounterpartId),
+        id: `pending-${Date.now()}`,
+        senderId: user?.id,
+        receiverId: selectedPrivateCounterpartId,
         content: hasContent ? content : undefined,
         createdAt: nowIso,
         isRead: true,
@@ -902,7 +882,7 @@ export function MessageCenterDetailRouteClient() {
     }
   };
 
-  const handleRecallPrivateMessage = async (messageId: number) => {
+  const handleRecallPrivateMessage = async (messageId: string) => {
     const socket = messageSocketClient.instance;
 
     if (!socket?.connected || !messageId) {
@@ -952,7 +932,7 @@ export function MessageCenterDetailRouteClient() {
           type: "USER",
           category: payload.category,
           reason: payload.reason,
-          reportedUserId: Number(selectedPrivateCounterpartId),
+          reported_user_id: String(selectedPrivateCounterpartId),
         },
       });
     } catch (error) {
@@ -984,7 +964,8 @@ export function MessageCenterDetailRouteClient() {
     setBlockSubmitting(true);
     try {
       await messageControllerBlockPrivateUser({
-        path: { userId: String(selectedPrivateCounterpartId) },
+        body: {},
+        path: { user_id: String(selectedPrivateCounterpartId) },
       });
 
       useMessageNotificationStore.setState((state) => {
@@ -995,8 +976,7 @@ export function MessageCenterDetailRouteClient() {
             }
 
             return (
-              Number(message.counterpartId || 0) !==
-              Number(selectedPrivateCounterpartId)
+              message.counterpartId !== selectedPrivateCounterpartId
             );
           });
 

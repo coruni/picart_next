@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState } from "react";
 
 type BlockedUser = {
   id: number;
-  userId: number;
+  user_id: number;
   username: string;
   nickname?: string;
   avatar?: string;
@@ -71,7 +71,7 @@ export function BlockedUsersClient() {
     setUnblockSubmitting(true);
     try {
       await messageControllerUnblockPrivateUser({
-        path: { userId: String(selectedUser.userId) },
+        path: { user_id: String(selectedUser.user_id) },
       });
       setUnblockDialogOpen(false);
       setSelectedUser(null);
@@ -136,7 +136,7 @@ export function BlockedUsersClient() {
                 variant="outline"
                 size="sm"
                 className="h-8 rounded-full px-4"
-                onClick={() => router.push(`/account/${user.userId}`)}
+                onClick={() => router.push(`/account/${user.user_id}`)}
               >
                 {t("viewProfile")}
               </Button>

@@ -6,11 +6,12 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { Download } from "lucide-react";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 
 interface ArticleShareDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  cover?: string;
+  cover?: string | ImageInfo;
   link: string;
   title?: string;
   summary?: string;
@@ -154,7 +155,7 @@ export function ArticleShareDialog({
       // 背景：有 cover 用 cover（顶部对齐裁剪）；加载失败则 card 色占位
       let hasCover = false;
       if (cover) {
-        const img = await loadImage(getCleanImageSrc(cover));
+        const img = await loadImage(getCleanImageSrc(getImageUrl(cover, "large")));
         if (img && img.naturalWidth > 0) {
           const crop = coverCrop(img.naturalWidth, img.naturalHeight, W, H);
           ctx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, W, H);
@@ -260,7 +261,7 @@ export function ArticleShareDialog({
           {cover ? (
             <ImageWithFallback
               fill
-              src={cover}
+              src={getImageUrl(cover, "large")}
               alt={t("coverAlt")}
               className="object-top object-cover"
             />

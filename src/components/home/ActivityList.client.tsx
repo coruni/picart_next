@@ -12,7 +12,7 @@ import { useCallback, useRef, useState } from "react";
 import { ActivityCard } from "./ActivityCard";
 
 type ActivityItem =
-  DecorationControllerFindAllActivitiesResponse["data"]["data"][0];
+  NonNullable<NonNullable<DecorationControllerFindAllActivitiesResponse["data"]>["list"]>[number];
 
 type ActivityListProps = {
   initActivities: ActivityItem[];
@@ -49,8 +49,8 @@ export const ActivityList = (props: ActivityListProps) => {
         },
       });
 
-      if (response.data?.data?.data) {
-        const newActivities = response.data.data.data;
+      if (response.data?.data?.list) {
+        const newActivities = response.data.data.list;
         const meta = response.data.data.meta;
 
         if (newActivities.length === 0) {
@@ -60,7 +60,7 @@ export const ActivityList = (props: ActivityListProps) => {
           setPage((p) => p + 1);
 
           const totalLoaded = activities.length + newActivities.length;
-          if (totalLoaded >= meta.total) {
+          if (meta?.total !== undefined && totalLoaded >= meta.total) {
             setHasMore(false);
           }
         }

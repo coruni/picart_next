@@ -2,8 +2,8 @@
 
 import {
   uploadControllerUploadFile,
-  userCertificationControllerApply,
-  type UserCertificationControllerGetMyCertificationStatusResponses,
+  userControllerApply,
+  type UserControllerGetMyCertificationResponses,
 } from "@/api";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { Button } from "@/components/ui/Button";
@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useRouter } from "@/i18n/routing";
 import { getErrorMessage, showToast } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -20,7 +19,7 @@ import { useState } from "react";
  * 我的认证状态类型（来自 userCertificationControllerGetMyCertificationStatus）
  */
 export type CertificationRecord = NonNullable<
-  UserCertificationControllerGetMyCertificationStatusResponses[200]["data"]
+  UserControllerGetMyCertificationResponses[200]["data"]
 >;
 
 /** 认证申请状态 */
@@ -73,9 +72,8 @@ export const CertificationForm = ({
     for (const file of files) {
       setUploading(true);
       try {
-        const metadata = await buildUploadMetadata([file]);
         const { data } = await uploadControllerUploadFile({
-          body: { file, metadata, scene: "other" },
+          body: { file, scene: "other" },
         });
         const url = data?.data?.[0]?.url;
         if (url) {
@@ -104,11 +102,11 @@ export const CertificationForm = ({
 
     setSubmitting(true);
     try {
-      await userCertificationControllerApply({
+      await userControllerApply({
         body: {
           type,
-          realName: realName.trim() || undefined,
-          organizationName: organizationName.trim() || undefined,
+          real_name: realName.trim() || undefined,
+          organization_name: organizationName.trim() || undefined,
           description: description.trim() || undefined,
           slogan: slogan.trim() || undefined,
           materials: materials.length ? materials.map((m) => m.url) : undefined,

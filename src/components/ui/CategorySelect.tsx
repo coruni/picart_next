@@ -4,6 +4,7 @@ import { categoryControllerFindAll } from "@/api";
 import { InfiniteScrollStatus } from "@/components/shared";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
 import { cn } from "@/lib/utils";
+import type { ImageInfo } from "@/types/image";
 import { ChevronDown, Loader2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -12,7 +13,7 @@ import { ImageWithFallback } from "../shared/ImageWithFallback";
 export type CategoryOption = {
   value: string;
   label: string;
-  avatar?: string;
+  avatar?: string | ImageInfo;
 };
 
 type CategorySelectProps = {
@@ -95,13 +96,13 @@ export const CategorySelect = ({
       requestAbortControllerRef.current = abortController;
       setLoading(true);
       try {
-        const numericParentId = parentId ? Number(parentId) : undefined;
+        const selectedParentId = parentId || undefined;
         const response = await categoryControllerFindAll({
           query: {
             page: pageToLoad,
             limit: PAGE_SIZE,
             ...(query.trim() ? { name: query.trim() } : {}),
-            ...(numericParentId ? { parentId: numericParentId } : {}),
+            ...(selectedParentId ? { parent_id: selectedParentId } : {}),
           },
           signal: abortController.signal,
         });
@@ -110,25 +111,24 @@ export const CategorySelect = ({
           return;
         }
 
-        const rawCategories = response.data?.data?.data;
+        const rawCategories = response.data?.data?.list;
         const categories = Array.isArray(rawCategories) ? rawCategories : [];
         const mappedOptions = categories
           .filter((category) =>
-            numericParentId
-              ? category.parentId === numericParentId
-              : !category.parentId || category.parentId === 0,
+            selectedParentId
+              ? category.parent_id === selectedParentId
+              : !category.parent_id || category.parent_id === "0",
           )
           .map((category) => ({
             value: String(category.id),
-            label: category.name,
+            label: category.name ?? "",
             ...(category.avatar ? { avatar: category.avatar } : {}),
           }));
 
-        const meta = (response.data?.data as { meta?: { totalPages?: number } })
-          ?.meta;
+        const meta = response.data?.data?.meta;
         setHasMore(
-          typeof meta?.totalPages === "number"
-            ? pageToLoad < meta.totalPages
+          typeof meta?.total_pages === "number"
+            ? pageToLoad < meta.total_pages
             : mappedOptions.length >= PAGE_SIZE,
         );
         setPage(pageToLoad);
@@ -264,7 +264,7 @@ export const CategorySelect = ({
           <span className="inline-flex h-7.5 max-w-full shrink items-center gap-2 overflow-hidden rounded-full bg-muted px-2 py-1">
             {selectedOption.avatar ? (
               <span className="relative block size-5 shrink-0">
-                <ImageWithFallback
+                <ImageWithFallback imageSize="large"
                   src={selectedOption.avatar}
                   alt={selectedOption.label}
                   fill
@@ -383,7 +383,7 @@ export const CategorySelect = ({
               >
                 {option.avatar ? (
                   <span className="relative block size-7.5 shrink-0">
-                    <ImageWithFallback
+                    <ImageWithFallback imageSize="large"
                       src={option.avatar}
                       alt={option.label}
                       fill

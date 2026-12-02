@@ -1,6 +1,6 @@
 "use client";
 
-import { reportControllerCreate } from "@/api";
+import { reportControllerCreate, userControllerGetIdentityByUserId } from "@/api";
 import {
   createDefaultReportReasons,
   DropdownMenu,
@@ -27,7 +27,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CertificationBadge } from "../shared/CertificationBadge";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 import { Avatar } from "../ui/Avatar";
@@ -64,7 +64,16 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
   const [showEditMenu, setShowEditMenu] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [reportSubmitting, setReportSubmitting] = useState(false);
-  const [isFollowed, setIsFollowed] = useState(Boolean(user.isFollowed));
+  const [isFollowed, setIsFollowed] = useState(Boolean(user.is_followed));
+  const [certification, setCertification] = useState<import("@/api").DtoIdentityDto>();
+  useEffect(() => {
+    if (!user.id) return;
+    let active = true;
+    userControllerGetIdentityByUserId({ path: { user_id: user.id } }).then((response) => {
+      if (active) setCertification(response.data?.data);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [user.id]);
   const reportReasons = createDefaultReportReasons(tMenu);
   const compactNumberLabels = {
     thousand: t("numberUnits.thousand"),
@@ -94,7 +103,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
       return;
     }
 
-    router.push(buildMessageCenterHref("private", user.id));
+    router.push(buildMessageCenterHref("private", user.id || ""));
   };
 
   const handleOpenReportDialog = () => {
@@ -124,7 +133,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
           type: "USER",
           category: payload.category,
           reason: payload.reason,
-          reportedUserId: Number(user.id),
+          reported_user_id: user.id,
         },
       });
       setShowReportDialog(false);
@@ -163,7 +172,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
           <Avatar
             bordered
             url={user?.avatar}
-            frameUrl={user?.equippedDecorations?.AVATAR_FRAME?.imageUrl}
+            frameUrl={user?.equipped_decorations?.AVATAR_FRAME?.image_url}
             className={cn(
               "transition-[width,height,top] duration-250 ease-out",
               !scrolled
@@ -176,7 +185,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
             <div className="flex h-full flex-1 items-center overflow-x-auto whitespace-nowrap [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               <div className="flex cursor-pointer items-center hover:text-primary">
                 <span className="text-lg md:text-[22px]">
-                  {formatCompactNumber(user?.articleCount, {
+                  {formatCompactNumber(user?.article_count, {
                     locale,
                     labels: compactNumberLabels,
                   })}
@@ -189,7 +198,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
               {followingsHidden ? (
                 <div className="flex items-center">
                   <span className="text-lg md:text-[22px]">
-                    {formatCompactNumber(user.followingCount, {
+                    {formatCompactNumber(user.following_count, {
                       locale,
                       labels: compactNumberLabels,
                     })}
@@ -205,7 +214,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
                   className="flex items-center hover:text-primary"
                 >
                   <span className="text-lg md:text-[22px]">
-                    {formatCompactNumber(user.followingCount, {
+                    {formatCompactNumber(user.following_count, {
                       locale,
                       labels: compactNumberLabels,
                     })}
@@ -219,7 +228,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
               {followersHidden ? (
                 <div className="flex items-center">
                   <span className="text-lg md:text-[22px]">
-                    {formatCompactNumber(user.followerCount, {
+                    {formatCompactNumber(user.follower_count, {
                       locale,
                       labels: compactNumberLabels,
                     })}
@@ -235,7 +244,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
                   className="flex items-center hover:text-primary"
                 >
                   <span className="text-lg md:text-[22px]">
-                    {formatCompactNumber(user.followerCount, {
+                    {formatCompactNumber(user.follower_count, {
                       locale,
                       labels: compactNumberLabels,
                     })}
@@ -271,25 +280,25 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
                 <span
                   className={cn(
                     "text-base text-white md:text-xl",
-                    user?.isMember,
+                    user?.is_member,
                   )}
                 >
                   {user.nickname || user.username}
                 </span>
-                {user?.certification && (
-                  <CertificationBadge certification={user.certification} />
+                {certification?.type && (
+                  <CertificationBadge certification={certification} />
                 )}
-                {user?.equippedDecorations?.ACHIEVEMENT_BADGE && (
+                {user?.equipped_decorations?.ACHIEVEMENT_BADGE && (
                   <span
                     className="relative block size-4"
                     data-auto-translate-conten
                   >
                     <ImageWithFallback
                       src={
-                        user?.equippedDecorations?.ACHIEVEMENT_BADGE?.imageUrl
+                        user?.equipped_decorations?.ACHIEVEMENT_BADGE?.image_url
                       }
-                      alt={user?.equippedDecorations?.ACHIEVEMENT_BADGE?.name}
-                      title={user?.equippedDecorations?.ACHIEVEMENT_BADGE?.name}
+                      alt={user?.equipped_decorations?.ACHIEVEMENT_BADGE?.name || ""}
+                      title={user?.equipped_decorations?.ACHIEVEMENT_BADGE?.name}
                       fill
                       className="object-cover"
                     />

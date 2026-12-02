@@ -2,7 +2,6 @@
 import type BlotFormatter from "@enzedonline/quill-blot-formatter2";
 import { uploadControllerUploadFile } from "@/api/sdk.gen";
 import { showToast, getErrorMessage } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 
 export class ReplaceAction extends Action {
   constructor(formatter: BlotFormatter) {
@@ -30,11 +29,8 @@ export class ReplaceAction extends Action {
       if (!file) return;
 
       try {
-        // 计算文件的 hash
-        const metadata = await buildUploadMetadata([file]);
-
         const response = await uploadControllerUploadFile({
-          body: { file, metadata },
+          body: { file, scene: "article" },
         });
 
         if (response.data?.data?.[0]?.url) {

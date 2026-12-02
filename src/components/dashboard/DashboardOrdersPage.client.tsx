@@ -49,9 +49,9 @@ export function DashboardOrdersPage() {
         searchPlaceholder: copy.filters.orderPlaceholder,
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
-            <div className="font-medium">{item.orderNo}</div>
+            <div className="font-medium">{item.order_no}</div>
             <div className="text-muted-foreground">
-              {formatDashboardDate(item.createdAt)}
+              {formatDashboardDate(item.created_at)}
             </div>
           </div>
         ),
@@ -79,7 +79,7 @@ export function DashboardOrdersPage() {
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
             <div>{item.amount}</div>
-            <div className="text-muted-foreground">User #{item.userId}</div>
+            <div className="text-muted-foreground">User #{item.user_id}</div>
           </div>
         ),
       },
@@ -97,7 +97,7 @@ export function DashboardOrdersPage() {
         hideInSearch: true,
         render: (item) => (
           <div className="text-sm text-muted-foreground">
-            {formatDashboardDate(item.updatedAt)}
+            {formatDashboardDate(item.updated_at)}
           </div>
         ),
       },
@@ -163,6 +163,7 @@ export function DashboardOrdersPage() {
     try {
       if (actionType === "cancel") {
         await orderControllerCancelOrder({
+          body: {},
           path: { id: String(actionItem.id) },
         });
       } else if (actionType === "refund") {
@@ -211,12 +212,12 @@ export function DashboardOrdersPage() {
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => item.id ?? item.order_no ?? ""}
         emptyText={copy.empty.orders}
         className="h-full"
       />

@@ -139,7 +139,7 @@ export function MessageConversationList({
               const active = selectedItemId === item.id;
               const previewText = resolveMessagePreviewText(item, copy);
               const hasUnread =
-                !item.isRead || Number(item.unreadCount || 0) > 0;
+                !item.isRead || (item.unreadCount ?? 0) > 0;
 
               return (
                 <Button

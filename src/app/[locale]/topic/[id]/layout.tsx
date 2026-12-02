@@ -53,7 +53,7 @@ export default async function TopicDetailLayout({ children, params }: TopicDetai
             {/* 页面内容 */}
             <div className="mt-75 w-full relative bg-border ">
                 {/* 标签信息 */}
-                <TopicInfo tag={tag} isFollowed={tag.isFollowed} />
+                <TopicInfo tag={tag} isFollowed={tag.is_followed} />
                 {/* 子页面内容 */}
                 <div className="page-container pt-4!">
                     <div className="left-container">

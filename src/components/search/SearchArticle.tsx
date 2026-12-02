@@ -88,13 +88,13 @@ export function SearchArticle({
               <div className="flex items-center flex-1 min-w-0">
                 <Avatar
                   url={article.author?.avatar}
-                  alt={article.author?.nickname || article.author.username}
+                  alt={article.author?.nickname || article.author?.username}
                   frameUrl={
-                    article.author.equippedDecorations?.AVATAR_FRAME?.imageUrl
+                    article.author?.equipped_decorations?.avatar_frame?.image_url
                   }
                   className="size-6"
                 />
-                <span className={cn("ml-2 text-xs font-medium text-muted-foreground truncate max-w-25", article.author?.isMember )}>
+                <span className={cn("ml-2 text-xs font-medium text-muted-foreground truncate max-w-25", article.author?.is_member )}>
                   {article.author?.nickname || article.author?.username}
                 </span>
               </div>
@@ -110,14 +110,14 @@ export function SearchArticle({
             </div>
           </div>
         </div>
-        {(article.cover || article?.images?.length > 0) && (
+        {(article.cover || (article?.images?.length ?? 0) > 0) && (
           <div className="w-full md:max-w-56 max-w-36  aspect-5/3 overflow-hidden relative rounded-lg shrink-0">
             <ImageWithFallback
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover rounded-lg"
               fill
               src={
-                article.cover ||
+                getImageUrl(article.cover, "small") ||
                 getImageUrl(article.images?.[0], "small") ||
                 ""
               }

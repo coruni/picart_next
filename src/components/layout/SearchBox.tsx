@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { articleControllerFindHotSearch } from "@/api";
+import { articleControllerGetHotSearches } from "@/api";
 import menuPng from "@/assets/images/placeholder/menu.png";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -143,7 +143,7 @@ export function SearchBox({
 
   const fetchHotSearches = useCallback(
     async (keyword?: string, signal?: AbortSignal) => {
-      const response = await articleControllerFindHotSearch({
+      const response = await articleControllerGetHotSearches({
         query: {
           limit: 8,
           ...(keyword ? { keyword } : {}),
@@ -151,7 +151,7 @@ export function SearchBox({
         signal,
       });
 
-      const items = response.data?.data?.data;
+      const items = response.data?.data;
       if (!Array.isArray(items)) {
         return [];
       }
@@ -393,39 +393,14 @@ export function SearchBox({
             }}
             className="flex items-center h-full rounded-l-full transition-colors cursor-pointer"
           >
-            <div
-              className="size-7 rounded-full bg-cover bg-center flex items-center justify-center text-lg overflow-hidden"
-              style={{
-                backgroundImage:
-                  typeof currentCategory.avatar === "string" &&
-                  currentCategory.avatar.startsWith("http")
-                    ? `url(${currentCategory.avatar})`
-                    : "",
-              }}
-            >
-              {typeof currentCategory.avatar === "string" &&
-                currentCategory.avatar.startsWith("/") && (
-                  <ImageWithFallback
-                    src={currentCategory.avatar || ""}
-                    width={28}
-                    height={28}
-                    alt={currentCategory.name}
-                    className="rounded-full"
-                  />
-                )}
-              {typeof currentCategory.avatar === "object" && (
-                <ImageWithFallback
-                  src={currentCategory.avatar || ""}
-                  width={28}
-                  height={28}
-                  alt={currentCategory.name}
-                  className="rounded-full"
-                />
-              )}
-              {typeof currentCategory.avatar === "string" &&
-                !currentCategory.avatar.startsWith("http") &&
-                !currentCategory.avatar.startsWith("/") &&
-                currentCategory.avatar}
+            <div className="size-7 rounded-full bg-cover bg-center flex items-center justify-center text-lg overflow-hidden">
+              <ImageWithFallback
+                src={currentCategory.avatar}
+                width={28}
+                height={28}
+                alt={currentCategory.name ?? ""}
+                className="rounded-full"
+              />
             </div>
             <div className="flex items-center justify-center size-5 ml-1">
               <ChevronDown
@@ -676,7 +651,7 @@ export function SearchBox({
                       <ImageWithFallback
                         src={category.avatar}
                         fill
-                        alt={category.name}
+                        alt={category.name ?? ""}
                         className="rounded-full object-cover"
                       />
                     )}

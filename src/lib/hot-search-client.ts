@@ -1,6 +1,6 @@
 "use client";
 
-import { articleControllerFindHotSearch } from "@/api";
+import { articleControllerGetHotSearches } from "@/api";
 
 const HOT_SEARCH_CACHE_KEY = "hot-search-widget";
 const HOT_SEARCH_CACHE_TIME = 30 * 60 * 1000;
@@ -57,13 +57,13 @@ export async function getHotSearchKeywords(fallbackHotSearches: string[]) {
 
   hotSearchPendingRequest = (async () => {
     try {
-      const response = await articleControllerFindHotSearch({
+      const response = await articleControllerGetHotSearches({
         query: {
           limit: 8,
         },
       });
 
-      const items = response.data?.data?.data;
+      const items = response.data?.data;
       if (!Array.isArray(items)) {
         return fallbackHotSearches;
       }

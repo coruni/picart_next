@@ -2,9 +2,9 @@
 
 import {
   articleControllerFindByAuthor,
-  collectionControllerAddToCollection,
-  collectionControllerCheckArticleInCollections,
-  collectionControllerRemoveFromCollection,
+  collectionControllerAddArticle,
+  collectionControllerCheckArticle,
+  collectionControllerRemoveArticle,
 } from "@/api";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { Button } from "@/components/ui/Button";
@@ -24,7 +24,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type CollectionAddArticlesButtonProps = {
-  collectionId: number;
+  collectionId: string;
   currentUserId: string;
 };
 
@@ -48,8 +48,8 @@ export function CollectionAddArticlesButton({
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [existingIds, setExistingIds] = useState<number[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [existingIds, setExistingIds] = useState<string[]>([]);
 
   const existingIdSet = useMemo(() => new Set(existingIds), [existingIds]);
   const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -79,18 +79,18 @@ export function CollectionAddArticlesButton({
         });
 
         const nextArticles =
-          (response.data?.data?.data as AuthorArticle[] | undefined) || [];
+          (response.data?.data?.list as AuthorArticle[] | undefined) || [];
         const total = response.data?.data?.meta?.total || 0;
 
         const checkResponses = await Promise.all(
           nextArticles.map(async (article) => {
             const checkResponse =
-              await collectionControllerCheckArticleInCollections({
-                path: { articleId: article.id },
+              await collectionControllerCheckArticle({
+                path: { article_id: article.id || "" },
               });
             const collections = checkResponse.data?.data?.collections || [];
             const inCurrentCollection = collections.some(
-              (item) => Number(item.id || 0) === Number(collectionId),
+              (item) => item.id === collectionId,
             );
 
             return inCurrentCollection ? article.id : null;
@@ -98,7 +98,7 @@ export function CollectionAddArticlesButton({
         );
 
         const checkedIds = checkResponses.filter(
-          (value): value is number => typeof value === "number",
+          (value): value is string => typeof value === "string",
         );
 
         setArticles((prev) =>
@@ -137,7 +137,7 @@ export function CollectionAddArticlesButton({
     void loadArticles(1, keyword, false);
   }, [keyword, loadArticles, open]);
 
-  const toggleSelected = (articleId: number) => {
+  const toggleSelected = (articleId: string) => {
     setSelectedIds((prev) =>
       prev.includes(articleId)
         ? prev.filter((id) => id !== articleId)
@@ -156,18 +156,18 @@ export function CollectionAddArticlesButton({
     try {
       await Promise.all([
         ...addIds.map((articleId) =>
-          collectionControllerAddToCollection({
+          collectionControllerAddArticle({
             path: {
-              id: collectionId,
-              articleId,
+              id: String(collectionId),
+              article_id: articleId,
             },
           }),
         ),
         ...removeIds.map((articleId) =>
-          collectionControllerRemoveFromCollection({
+          collectionControllerRemoveArticle({
             path: {
-              id: collectionId,
-              articleId,
+              id: String(collectionId),
+              article_id: articleId,
             },
           }),
         ),
@@ -252,14 +252,14 @@ export function CollectionAddArticlesButton({
             ) : (
               <div className="space-y-3">
                 {articles.map((article) => {
-                  const checked = selectedIdSet.has(article.id);
-                  const alreadyAdded = existingIdSet.has(article.id);
+                  const checked = selectedIdSet.has(article.id || "");
+                  const alreadyAdded = existingIdSet.has(article.id || "");
 
                   return (
                     <button
                       key={article.id}
                       type="button"
-                      onClick={() => toggleSelected(article.id)}
+                      onClick={() => toggleSelected(article.id || "")}
                       className={cn(
                         "flex w-full items-start gap-4 rounded-xl border px-3 py-3 text-left transition-colors",
                         checked
@@ -270,8 +270,9 @@ export function CollectionAddArticlesButton({
                       <div className="relative mt-0.5 size-18 shrink-0 overflow-hidden rounded-lg bg-muted">
                         {article.cover ? (
                           <ImageWithFallback
+                            imageSize="small"
                             src={article.cover}
-                            alt={article.title}
+                            alt={article.title || ""}
                             fill
                             className="object-cover"
                           />
@@ -295,7 +296,7 @@ export function CollectionAddArticlesButton({
                         </div>
                         <div className="mt-1 text-xs text-secondary">
                           {formatShortDate(
-                            article.updatedAt || article.createdAt || "",
+                            article.updated_at || article.created_at || "",
                             locale,
                           )}
                         </div>

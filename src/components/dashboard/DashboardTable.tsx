@@ -6,7 +6,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "../ui/Button";
 
-const DEFAULT_ELLIPSIS_WIDTH_CLASS = "w-[420px] max-w-[420px]";
+const DEFAULT_ELLIPSIS_WIDTH_CLASS = "md:w-[420px] md:max-w-[420px]";
 
 export type DashboardValueEnum = Record<string, { text: string }>;
 
@@ -147,6 +147,54 @@ export function DashboardTable<T>({
   const isActionColumn = (column: DashboardTableColumn<T>) =>
     column.key === "action";
 
+  // 每列的最小可用宽度：容器不够宽时让表格横向滚动，而不是把列压扁
+  const getColumnMinWidth = (column: DashboardTableColumn<T>) => {
+    if (typeof column.width === "number") {
+      return column.width;
+    }
+
+    if (column.key === "action") {
+      return 84;
+    }
+
+    if (column.key === "status") {
+      return 120;
+    }
+
+    if (column.key === "updatedAt") {
+      return 132;
+    }
+
+    return 160;
+  };
+
+  // 省略列在 md 以上会按固定宽度显示（默认 420px），窄屏则与其它列一样宽
+  const getEllipsisBaseWidth = (column: DashboardTableColumn<T>) => {
+    if (!column.ellipsis) {
+      return 0;
+    }
+
+    const matched = column.ellipsisClassName?.match(/w-\[(\d+)px\]/);
+
+    return matched ? Number(matched[1]) : 420;
+  };
+
+  const expandColumnWidth = expandable ? 48 : 0;
+  const tableMinWidth =
+    expandColumnWidth +
+    columns.reduce(
+      (total, column) => total + getColumnMinWidth(column),
+      0,
+    );
+  const tableMinWidthWide =
+    expandColumnWidth +
+    columns.reduce(
+      (total, column) =>
+        total +
+        Math.max(getColumnMinWidth(column), getEllipsisBaseWidth(column)),
+      0,
+    );
+
   const cellPadding =
     density === "small"
       ? "px-3 py-2"
@@ -219,99 +267,27 @@ export function DashboardTable<T>({
       className={`relative flex min-h-0 flex-1 flex-col h-full overflow-hidden border border-border/70 bg-card ${className || ""}`}
     >
       {loading ? (
-        <>
-          <div
-            className="absolute inset-x-0 bottom-0 z-30 flex items-center justify-center bg-card/72 backdrop-blur-[2px] md:hidden"
-            style={{ bottom: footerHeight }}
-          >
-            <div className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm text-muted-foreground">
-              {loadingText || emptyText}
-            </div>
+        <div
+          className="absolute inset-x-0 z-30 flex items-center justify-center bg-card/72 backdrop-blur-[2px]"
+          style={{ top: headerHeight, bottom: footerHeight }}
+        >
+          <div className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm text-muted-foreground">
+            {loadingText || emptyText}
           </div>
-          <div
-            className="absolute inset-x-0 z-30 hidden items-center justify-center bg-card/72 backdrop-blur-[2px] md:flex"
-            style={{ top: headerHeight, bottom: footerHeight }}
-          >
-            <div className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm text-muted-foreground">
-              {loadingText || emptyText}
-            </div>
-          </div>
-        </>
+        </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto md:hidden">
-        <div className="space-y-3 p-3">
-          {rows.map((row) => {
-            const rowKey = getRowKey(row);
-            const isExpanded = expandedKeys.has(rowKey);
-            const isExpandable = expandable?.rowExpandable?.(row) ?? true;
-
-            return (
-              <article
-                key={rowKey}
-                className="rounded-xl border border-border/70 bg-card p-3"
-              >
-                <div className="flex min-w-0 items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    {columns[0] ? columns[0].render(row) : null}
-                  </div>
-                  {expandable ? (
-                    expandable.expandIcon ? (
-                      expandable.expandIcon({
-                        expanded: isExpanded,
-                        onExpand: () => toggleExpand(row),
-                        record: row,
-                        expandable: isExpandable,
-                      })
-                    ) : (
-                      <DefaultExpandIcon
-                        expanded={isExpanded}
-                        onExpand={() => toggleExpand(row)}
-                        expandable={isExpandable}
-                      />
-                    )
-                  ) : null}
-                </div>
-                {columns.slice(1).length > 0 ? (
-                  <div className="mt-3 space-y-2 border-t border-border/70 pt-3">
-                    {columns.slice(1).map((column) => (
-                      <div
-                        key={column.key}
-                        className="flex items-start justify-between gap-3"
-                      >
-                        <div className="shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                          {column.header}
-                        </div>
-                        <div className="min-w-0 flex-1 text-right">
-                          {column.ellipsis ? (
-                            <div
-                              className="ml-auto min-w-0 max-w-full overflow-hidden"
-                              title={column.getTooltip?.(row)}
-                            >
-                              {column.render(row)}
-                            </div>
-                          ) : (
-                            column.render(row)
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-                {expandable?.expandedRowRender && isExpanded ? (
-                  <div className="mt-3 border-t border-border/70 pt-3">
-                    {expandable.expandedRowRender(row)}
-                  </div>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="relative hidden min-h-0 flex-1 flex-col md:flex">
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <div className="flex-1 overflow-auto">
-          <table className="min-w-full table-fixed border-separate border-spacing-0">
+          <table
+            className="w-full table-fixed border-separate border-spacing-0 [min-width:var(--table-min)] md:[min-width:var(--table-min-wide)]"
+            style={
+              {
+                "--table-min": `${tableMinWidth}px`,
+                "--table-min-wide": `${tableMinWidthWide}px`,
+              } as React.CSSProperties
+            }
+          >
             <thead ref={theadRef} className="sticky top-0 z-10">
               <tr>
                 {expandable && (
@@ -416,36 +392,36 @@ export function DashboardTable<T>({
       {pagination && paginationLabels ? (
         <div
           ref={footerRef}
-          className="shrink-0 border-t border-border px-3 py-2.5"
+          className="shrink-0 border-t border-border px-2.5 py-2"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <span>{paginationLabels.pageSize}</span>
-                <div className="w-20 shrink-0">
-                  <Select
-                    value={String(pagination.pageSize)}
-                    onChange={(value) =>
-                      pagination.onPageSizeChange(Number(value))
-                    }
-                    options={pagination.pageSizeOptions}
-                    className="h-8"
-                    dropdownPlacement="top"
-                  />
-                </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="whitespace-nowrap">
+                {paginationLabels.pageSize}
+              </span>
+              <div className="w-16 shrink-0">
+                <Select
+                  value={String(pagination.pageSize)}
+                  onChange={(value) =>
+                    pagination.onPageSizeChange(Number(value))
+                  }
+                  options={pagination.pageSizeOptions}
+                  className="h-8"
+                  dropdownPlacement="top"
+                />
               </div>
             </div>
-            <div className="flex w-full flex-1 items-center justify-end gap-3">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="h-7 truncate rounded-full"
+                className="h-7 shrink-0 rounded-full px-3 text-xs"
                 disabled={pagination.previousDisabled}
                 onClick={pagination.onPrevious}
               >
                 {paginationLabels.previous}
               </Button>
-              <div className="text-secondary text-xs truncate">
+              <div className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
                 {paginationLabels.page
                   .replace("{page}", String(pagination.page))
                   .replace("{totalPages}", String(pagination.totalPages))}
@@ -454,7 +430,7 @@ export function DashboardTable<T>({
               <Button
                 type="button"
                 variant="outline"
-                className="h-7 truncate rounded-full"
+                className="h-7 shrink-0 rounded-full px-3 text-xs"
                 disabled={pagination.nextDisabled}
                 onClick={pagination.onNext}
               >

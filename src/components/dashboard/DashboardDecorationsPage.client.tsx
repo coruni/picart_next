@@ -68,7 +68,7 @@ export function DashboardDecorationsPage() {
         type: "textarea",
       },
       {
-        name: "imageUrl",
+        name: "image_url",
         label: copy.fields.image,
         type: "image",
         imagePreviewClassName: "aspect-square h-auto w-full max-w-52",
@@ -146,10 +146,10 @@ export function DashboardDecorationsPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
-              {item.imageUrl ? (
+              {item.image_url ? (
                 <ImageWithFallback
-                  src={item.imageUrl}
-                  alt={item.name}
+                  src={item.image_url}
+                  alt={item.name || "decoration"}
                   fill
                   className="object-cover"
                 />
@@ -160,7 +160,7 @@ export function DashboardDecorationsPage() {
                 {item.name}
               </div>
               <div className="text-xs text-muted-foreground">
-                {formatDashboardDate(item.updatedAt)}
+                {formatDashboardDate(item.updated_at)}
               </div>
             </div>
           </div>
@@ -181,7 +181,7 @@ export function DashboardDecorationsPage() {
           <div className="space-y-1 text-sm text-foreground">
             <div>{item.type || "-"}</div>
             <div className="text-muted-foreground">
-              {item.obtainMethod || "-"}
+              {item.obtain_method || "-"}
             </div>
           </div>
         ),
@@ -225,7 +225,7 @@ export function DashboardDecorationsPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -275,29 +275,27 @@ export function DashboardDecorationsPage() {
       | "ACHIEVEMENT_BADGE"
       | undefined,
     description: values.description as string | undefined,
-    imageUrl: values.imageUrl as string | undefined,
-    previewUrl: values.previewUrl as string | undefined,
+    image_url: values.image_url as string | undefined,
+    preview_url: values.preview_url as string | undefined,
     rarity: values.rarity as
       | "COMMON"
       | "RARE"
       | "EPIC"
       | "LEGENDARY"
       | undefined,
-    obtainMethod: values.obtainMethod as
+    obtain_method: values.obtainMethod as
       | "PURCHASE"
       | "ACTIVITY"
       | "GIFT"
       | "ACHIEVEMENT"
       | "DEFAULT"
       | undefined,
-    isPurchasable: values.isPurchasable as boolean | undefined,
+    is_purchasable: values.isPurchasable as boolean | undefined,
     price: values.price as number | undefined,
-    isPermanent: values.isPermanent as boolean | undefined,
-    validDays: values.validDays as number | undefined,
+    is_permanent: values.isPermanent as boolean | undefined,
+    valid_days: values.validDays as number | undefined,
     sort: values.sort as number | undefined,
-    requiredLikes: values.requiredLikes as number | undefined,
-    requiredComments: values.requiredComments as number | undefined,
-    bubbleColor: values.bubbleColor as string | undefined,
+    bubble_color: values.bubbleColor as string | undefined,
   });
 
   const handleCreate = async (values: Record<string, unknown>) => {
@@ -312,29 +310,27 @@ export function DashboardDecorationsPage() {
               | "COMMENT_BUBBLE"
               | "ACHIEVEMENT_BADGE") || "AVATAR_FRAME",
           description: values.description as string | undefined,
-          imageUrl: (values.imageUrl as string) || "",
-          previewUrl: values.previewUrl as string | undefined,
+          image_url: (values.image_url as string) || "",
+          preview_url: values.preview_url as string | undefined,
           rarity: values.rarity as
             | "COMMON"
             | "RARE"
             | "EPIC"
             | "LEGENDARY"
             | undefined,
-          obtainMethod:
+          obtain_method:
             (values.obtainMethod as
               | "PURCHASE"
               | "ACTIVITY"
               | "GIFT"
               | "ACHIEVEMENT"
               | "DEFAULT") || "DEFAULT",
-          isPurchasable: values.isPurchasable as boolean | undefined,
+          is_purchasable: values.isPurchasable as boolean | undefined,
           price: values.price as number | undefined,
-          isPermanent: values.isPermanent as boolean | undefined,
-          validDays: values.validDays as number | undefined,
+          is_permanent: values.isPermanent as boolean | undefined,
+          valid_days: values.validDays as number | undefined,
           sort: values.sort as number | undefined,
-          requiredLikes: values.requiredLikes as number | undefined,
-          requiredComments: values.requiredComments as number | undefined,
-          bubbleColor: values.bubbleColor as string | undefined,
+          bubble_color: values.bubbleColor as string | undefined,
         },
       });
       setCreating(false);
@@ -390,20 +386,18 @@ export function DashboardDecorationsPage() {
               limit: pageSize,
               keyword:
                 typeof keyword === "string" && keyword ? keyword : undefined,
-              status: typeof status === "string" && status ? status : undefined,
-              type: type === "AVATAR_FRAME" || type === "COMMENT_BUBBLE" || type === "ACHIEVEMENT_BADGE"
-                ? type
-                : undefined,
+              status: status === "ACTIVE" ? "active" : status === "INACTIVE" ? "inactive" : undefined,
+              type: type === "AVATAR_FRAME" ? "avatar_frame" : type === "COMMENT_BUBBLE" ? "comment_bubble" : type === "ACHIEVEMENT_BADGE" ? "achievement_badge" : undefined,
             },
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.decorations}
         className="h-full"
       />
@@ -415,8 +409,8 @@ export function DashboardDecorationsPage() {
           name: "",
           type: "AVATAR_FRAME",
           description: "",
-          imageUrl: "",
-          previewUrl: "",
+          image_url: "",
+          preview_url: "",
           rarity: "COMMON",
           obtainMethod: "DEFAULT",
           isPurchasable: false,
@@ -444,18 +438,18 @@ export function DashboardDecorationsPage() {
           name: editingItem?.name,
           type: editingItem?.type,
           description: editingItem?.description,
-          imageUrl: editingItem?.imageUrl,
-          previewUrl: editingItem?.previewUrl,
+          image_url: editingItem?.image_url,
+          preview_url: editingItem?.preview_url,
           rarity: editingItem?.rarity,
-          obtainMethod: editingItem?.obtainMethod,
-          isPurchasable: editingItem?.isPurchasable,
+          obtainMethod: editingItem?.obtain_method,
+          isPurchasable: editingItem?.is_purchasable,
           price: editingItem?.price ? Number(editingItem.price) : undefined,
-          isPermanent: editingItem?.isPermanent,
-          validDays: editingItem?.validDays,
+          isPermanent: editingItem?.is_permanent,
+          validDays: editingItem?.valid_days,
           sort: editingItem?.sort,
-          requiredLikes: editingItem?.requiredLikes,
-          requiredComments: editingItem?.requiredComments,
-          bubbleColor: editingItem?.bubbleColor,
+          requiredLikes: editingItem?.required_likes,
+          requiredComments: editingItem?.required_comments,
+          bubbleColor: editingItem?.bubble_color,
         }}
         loading={submitting}
         onOpenChange={(open) => {

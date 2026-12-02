@@ -41,7 +41,7 @@ export function DashboardRolesPage() {
   const [editingPermissionsItem, setEditingPermissionsItem] = useState<DashboardRoleItem | null>(null);
   const [deletingItem, setDeletingItem] = useState<DashboardRoleItem | null>(null);
   const [permissions, setPermissions] = useState<DashboardPermissionItem[]>([]);
-  const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
   const [permissionsLoading, setPermissionsLoading] = useState(false);
   const [permissionsSubmitting, setPermissionsSubmitting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -72,7 +72,7 @@ export function DashboardRolesPage() {
     setPermissionsLoading(true);
     try {
       const response = await permissionControllerFindAll();
-      const data = response?.data?.data?.data || [];
+      const data = response?.data?.data || [];
       setPermissions(data);
     } catch (error) {
       console.error("Failed to load permissions:", error);
@@ -84,12 +84,12 @@ export function DashboardRolesPage() {
   const handleOpenPermissionsDialog = useCallback(async (item: DashboardRoleItem) => {
     setEditingPermissionsItem(item);
     // 设置已选中的权限
-    const currentIds = item.permissions?.map((p) => p.id) || [];
+    const currentIds = item.permissions?.flatMap((p) => p.id ? [p.id] : []) || [];
     setSelectedPermissions(currentIds);
     await loadPermissions();
   }, [loadPermissions]);
 
-  const handleTogglePermission = (permissionId: number) => {
+  const handleTogglePermission = (permissionId: string) => {
     setSelectedPermissions((prev) =>
       prev.includes(permissionId)
         ? prev.filter((id) => id !== permissionId)
@@ -105,7 +105,7 @@ export function DashboardRolesPage() {
       await roleControllerAssignPermissions({
         path: { id: String(editingPermissionsItem.id) },
         body: {
-          permissionIds: selectedPermissions,
+          permission_ids: selectedPermissions,
         },
       });
       setEditingPermissionsItem(null);
@@ -126,7 +126,7 @@ export function DashboardRolesPage() {
         searchPlaceholder: copy.filters.roleNamePlaceholder,
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
-            <div className="font-medium">{item.displayName || item.name}</div>
+            <div className="font-medium">{item.display_name || item.name}</div>
             <div className="text-muted-foreground">{item.name}</div>
           </div>
         ),
@@ -152,7 +152,7 @@ export function DashboardRolesPage() {
           <div className="space-y-1 text-sm text-foreground">
             <div>{item.permissions?.length || 0}</div>
             <div className="text-muted-foreground">
-              {copy.columns.system}: {item.isSystem ? copy.status.active : copy.status.inactive}
+              {copy.columns.system}: {item.is_system ? copy.status.active : copy.status.inactive}
             </div>
           </div>
         ),
@@ -164,7 +164,7 @@ export function DashboardRolesPage() {
         valueType: "select",
         valueEnum: statusValueEnum,
         render: (item) => (
-          <DashboardStatusBadge value={item.isActive ? "active" : "inactive"} />
+          <DashboardStatusBadge value={item.is_active ? "active" : "inactive"} />
         ),
       },
       {
@@ -173,7 +173,7 @@ export function DashboardRolesPage() {
         hideInSearch: true,
         render: (item) => (
           <div className="text-sm text-muted-foreground">
-            {formatDashboardDate(item.updatedAt)}
+            {formatDashboardDate(item.updated_at)}
           </div>
         ),
       },
@@ -196,10 +196,10 @@ export function DashboardRolesPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
-              disabled: item.isSystem,
+              className: "text-danger",
+              disabled: item.is_system,
               onClick: () => {
-                if (item.isSystem) return;
+                if (item.is_system) return;
                 setDeletingItem(item);
               },
             },
@@ -228,7 +228,7 @@ export function DashboardRolesPage() {
   );
 
   const handleDelete = async () => {
-    if (!deletingItem?.id || deletingItem.isSystem) return;
+    if (!deletingItem?.id || deletingItem.is_system) return;
 
     setDeleteLoading(true);
     try {
@@ -248,13 +248,13 @@ export function DashboardRolesPage() {
       await roleControllerCreate({
         body: {
           name: String(values.name || ""),
-          displayName: values.displayName
+          display_name: values.displayName
             ? String(values.displayName)
             : undefined,
           description: String(values.description || ""),
-          isActive:
+          is_active:
             typeof values.isActive === "boolean" ? values.isActive : true,
-          isSystem:
+          is_system:
             typeof values.isSystem === "boolean" ? values.isSystem : false,
         },
       });
@@ -291,18 +291,18 @@ export function DashboardRolesPage() {
               page: current,
               limit: pageSize,
               name: typeof name === "string" && name ? name : undefined,
-              isActive:
+              is_active:
                 isActive === "true" ? true : isActive === "false" ? false : undefined,
             },
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: Number(response?.data?.data?.meta?.totalPages || 1),
+            totalPages: Number(response?.data?.data?.meta?.total_pages || 1),
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.roles}
         className="h-full"
       />
@@ -331,10 +331,10 @@ export function DashboardRolesPage() {
         fields={editFields}
         initialValues={{
           name: editingItem?.name,
-          displayName: editingItem?.displayName,
+          displayName: editingItem?.display_name,
           description: editingItem?.description,
-          isActive: editingItem?.isActive,
-          isSystem: editingItem?.isSystem,
+          isActive: editingItem?.is_active,
+          isSystem: editingItem?.is_system,
         }}
         loading={submitting}
         onOpenChange={(open) => {
@@ -354,10 +354,10 @@ export function DashboardRolesPage() {
               path: { id: String(editingItem.id) },
               body: {
                 name: values.name as string | undefined,
-                displayName: values.displayName as string | undefined,
+                display_name: values.displayName as string | undefined,
                 description: values.description as string | undefined,
-                isActive: values.isActive as boolean | undefined,
-                isSystem: values.isSystem as boolean | undefined,
+                is_active: values.isActive as boolean | undefined,
+                is_system: values.isSystem as boolean | undefined,
               },
             });
             setEditingItem(null);
@@ -382,7 +382,7 @@ export function DashboardRolesPage() {
             <DialogTitle className="flex items-center gap-2 text-base">
               <Shield className="size-5 text-primary" />
               {copy.pages.permissions.title} ·{" "}
-              {editingPermissionsItem?.displayName || editingPermissionsItem?.name}
+              {editingPermissionsItem?.display_name || editingPermissionsItem?.name}
             </DialogTitle>
           </DialogHeader>
           <div className="py-4 px-6 overflow-y-auto max-h-[60vh]">
@@ -400,11 +400,11 @@ export function DashboardRolesPage() {
                   <div
                     key={permission.id}
                     className="flex items-start gap-3 p-3 rounded-lg border border-border/70 hover:border-primary/30 hover:bg-primary/5 transition-colors cursor-pointer"
-                    onClick={() => handleTogglePermission(permission.id)}
+                    onClick={() => permission.id && handleTogglePermission(permission.id)}
                   >
                     <input
                       type="checkbox"
-                      checked={selectedPermissions.includes(permission.id)}
+                      checked={Boolean(permission.id && selectedPermissions.includes(permission.id))}
                       onChange={() => {}}
                       className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
                     />

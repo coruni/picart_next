@@ -18,13 +18,13 @@ export function DashboardPageFrame({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-[1600px] flex-col gap-6 px-4 py-6 md:px-6",
+        "mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-0 py-3",
         className,
       )}
     >
       {(title || description || actions) && (
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-1">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-0.5">
             {title && (
               <h1 className="text-xl font-semibold tracking-tight text-foreground">
                 {title}

@@ -131,7 +131,7 @@ export function HeaderTabs({ categories, labelClassName }: HeaderTabsProps) {
                               {channel.avatar ? (
                                 <ImageWithFallback
                                   src={channel.avatar}
-                                  alt={channel.name}
+                                  alt={channel.name ?? ""}
                                   width={32}
                                   height={32}
                                   loading="eager"

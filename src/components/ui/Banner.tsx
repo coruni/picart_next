@@ -1,6 +1,7 @@
 import { bannerControllerFindActive } from "@/api";
 import { cn } from "@/lib";
-import { ActiveBanners } from "@/types";
+import type { DtoBannerDto } from "@/api";
+import { getImageUrl } from "@/types/image";
 import { BannerCarousel } from "./BannerCarousel";
 
 type BannerProps = {
@@ -9,7 +10,7 @@ type BannerProps = {
   probability?: number;
 };
 
-type BannerItem = ActiveBanners[number];
+type BannerItem = DtoBannerDto;
 export type BannerHrefType = "internal" | "external";
 
 export type ResolvedBannerItem = {
@@ -25,13 +26,13 @@ function resolveBannerData(banner: unknown): ResolvedBannerItem | null {
   }
 
   const record = banner as BannerItem;
-  const image = (record as Record<string, unknown>).imageUrl as string;
+  const image = getImageUrl(record.image_url);
 
   if (!image || typeof image !== "string" || !image.trim()) {
     return null;
   }
 
-  const rawHref = (record as Record<string, unknown>).linkUrl as string;
+  const rawHref = record.link_url;
   const hrefType = rawHref
     ? /^https?:\/\//i.test(rawHref) || rawHref.startsWith("//")
       ? "external"
@@ -55,11 +56,12 @@ export async function Banner({ className, autoplayDelay = 4000, probability = 0.
     return null;
   }
 
-  let banners: ActiveBanners = [];
+  let banners: BannerItem[] = [];
 
   try {
     const response = await bannerControllerFindActive({});
-    banners = response.data?.data || [];
+    const banner = response.data?.data;
+    banners = banner ? [banner] : [];
   } catch (error) {
     console.error("Failed to fetch banners:", error);
     return null;

@@ -74,7 +74,7 @@ export function DashboardArticlesPage() {
         path: { id: String(auditingItem.id) },
         body: {
           status: status === "APPROVED" ? "PUBLISHED" : "DRAFT",
-          isFeatured: auditIsFeatured,
+          is_featured: auditIsFeatured,
         },
       });
       setAuditingItem(null);
@@ -105,7 +105,7 @@ export function DashboardArticlesPage() {
               {item.title}
             </Link>
             <div className="mt-1 text-xs text-muted-foreground">
-              {formatDashboardDate(item.updatedAt)}
+              {formatDashboardDate(item.updated_at)}
             </div>
           </div>
         ),
@@ -142,7 +142,7 @@ export function DashboardArticlesPage() {
             </div>
             <div className="text-muted-foreground">
               {copy.columns.comments}:{" "}
-              {formatDashboardCount(item.commentCount || 0, locale)}
+              {formatDashboardCount(item.comment_count || 0, locale)}
             </div>
           </div>
         ),
@@ -178,13 +178,13 @@ export function DashboardArticlesPage() {
               onClick: () => {
                 setAuditingItem(item);
                 setAuditReason("");
-                setAuditIsFeatured(Boolean(item.isFeatured));
+                setAuditIsFeatured(Boolean(item.is_featured));
               },
             },
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -246,12 +246,12 @@ export function DashboardArticlesPage() {
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => item.id ?? ""}
         emptyText={copy.empty.articles}
         className="h-full"
       />

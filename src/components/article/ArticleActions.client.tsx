@@ -22,18 +22,10 @@ export type ReactionType =
   | "angry"
   | "dislike";
 
-type ReactionStats = {
-  like: number;
-  love: number;
-  haha: number;
-  wow: number;
-  sad: number;
-  angry: number;
-  dislike: number;
-};
+type ReactionStats = Record<string, number>;
 
 type ArticleActionsProps = {
-  articleId: number;
+  articleId: string;
   commentCount: number;
   favoriteCount: number;
   initialIsFavorited?: boolean;
@@ -214,7 +206,7 @@ export function ArticleActions({
           <ReactionPanel
             showCount={false}
             placement="top"
-            articleId={articleId}
+            articleId={String(articleId)}
             reactionStats={reactionStats}
             userReaction={userReaction}
             onReactionChange={handleReactionChange}

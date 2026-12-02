@@ -1,9 +1,9 @@
 import { create } from "zustand";
 
 interface ModalData {
-  avatarFrameId?: number;
-  commentBubbleId?: number;
-  achievementId?: number;
+  avatarFrameId?: string;
+  commentBubbleId?: string;
+  achievementId?: string;
 }
 
 interface ModalState {

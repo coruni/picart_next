@@ -13,7 +13,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { cn } from "@/lib";
 import { CACHE_TAGS } from "@/lib/cache-tags";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { revalidateCacheTags } from "@/lib/revalidate-cache";
 import { ImagePlus, Save, X } from "lucide-react";
 import { useLocale } from "next-intl";
@@ -26,7 +25,8 @@ import {
 import { DashboardPageFrame } from "./DashboardPageFrame";
 import { DashboardPanel } from "./DashboardPanel";
 import { DashboardStatusBadge } from "./DashboardStatusBadge";
-import type { DashboardConfigItem } from "./types";
+import type { DashboardConfigItem as ConfigDto } from "./types";
+type DashboardConfigItem = ConfigDto & { id: string; key: string };
 import { useDashboardGuard } from "./useDashboardGuard";
 import { compactText, formatDashboardDate } from "./utils";
 
@@ -44,7 +44,7 @@ const CONFIG_TYPES = [
 
 function getConfigEditorKind(item: DashboardConfigItem): ConfigEditorKind {
   // 直接使用 API 返回的 type，不再根据关键词推断
-  const type = item.type.toLowerCase();
+  const type = (item.type || "").toLowerCase();
   const value = (item.value ?? "").trim().toLowerCase();
 
   // 布尔值判断（根据值内容）
@@ -70,7 +70,7 @@ function getConfigEditorKind(item: DashboardConfigItem): ConfigEditorKind {
 }
 
 function createDraftMap(items: DashboardConfigItem[]) {
-  return items.reduce<Record<number, string>>((result, item) => {
+  return items.reduce<Record<string, string>>((result, item) => {
     result[item.id] = item.value ?? "";
     return result;
   }, {});
@@ -230,8 +230,8 @@ const ConfigCard = React.memo(function ConfigCard({
   uploading: boolean;
   error?: string;
   text: DashboardCopy["pages"]["configs"];
-  onValueChange: (id: number, value: string) => void;
-  onImageSelect: (id: number, file: File) => void;
+  onValueChange: (id: string, value: string) => void;
+  onImageSelect: (id: string, file: File) => void;
 }) {
   const editorKind = useMemo(() => getConfigEditorKind(item), [item]);
   const inputId = `dashboard-config-upload-${item.id}`;
@@ -261,7 +261,7 @@ const ConfigCard = React.memo(function ConfigCard({
               {text.typeLabel}: {item.type || "-"}
             </span>
             <span>
-              {text.updatedLabel}: {formatDashboardDate(item.updatedAt)}
+              {text.updatedLabel}: {formatDashboardDate(item.updated_at)}
             </span>
           </div>
         </div>
@@ -281,7 +281,7 @@ const ConfigCard = React.memo(function ConfigCard({
           onChange={handleChange}
           onImageSelect={handleImageSelect}
         />
-        {error ? <p className="text-sm text-red-500">{error}</p> : null}
+        {error ? <p className="text-sm text-danger">{error}</p> : null}
       </div>
     </article>
   );
@@ -298,13 +298,13 @@ export function DashboardConfigsPage() {
   const { compressImage } = useImageCompression();
   const [configs, setConfigs] = useState<DashboardConfigItem[]>([]);
   const [allConfigs, setAllConfigs] = useState<DashboardConfigItem[]>([]);
-  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [keyword, setKeyword] = useState("");
   const [activeGroup, setActiveGroup] = useState(ALL_GROUP_VALUE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [uploadingId, setUploadingId] = useState<number | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<number, string>>({});
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 
   // 使用 ref 来跟踪是否有未保存的更改
@@ -319,7 +319,7 @@ export function DashboardConfigsPage() {
 
       try {
         const response = await configControllerFindAll();
-        const nextConfigs = response?.data?.data?.data || [];
+        const nextConfigs = (response?.data?.data || []).filter((item): item is DashboardConfigItem => Boolean(item.id && item.key));
         setAllConfigs(nextConfigs);
         setDrafts(createDraftMap(nextConfigs));
         setFieldErrors({});
@@ -342,7 +342,7 @@ export function DashboardConfigsPage() {
 
   const groups = useMemo(() => {
     const values = Array.from(
-      new Set(allConfigs.map((item) => item.group).filter(Boolean))
+      new Set(allConfigs.map((item) => item.group).filter((value): value is string => Boolean(value)))
     );
     return [
       { value: ALL_GROUP_VALUE, label: copy.common.all },
@@ -352,7 +352,7 @@ export function DashboardConfigsPage() {
 
   const existingGroups = useMemo(() => {
     return Array.from(
-      new Set(allConfigs.map((item) => item.group).filter(Boolean))
+      new Set(allConfigs.map((item) => item.group).filter((value): value is string => Boolean(value)))
     );
   }, [allConfigs]);
 
@@ -405,7 +405,7 @@ export function DashboardConfigsPage() {
   }, [visibleConfigs, drafts]);
 
   const handleImageUpload = useCallback(
-    async (id: number, file: File) => {
+    async (id: string, file: File) => {
       setUploadingId(id);
       setFieldErrors((prev) => {
         const next = { ...prev };
@@ -414,16 +414,11 @@ export function DashboardConfigsPage() {
       });
 
       try {
-        // 保存原始文件引用用于计算 hash
-        const originalFile = file;
         const compressedResult = await compressImage(file);
         const compressedFile = compressedResult.file;
 
-        // 计算原始文件的 hash
-        const metadata = await buildUploadMetadata([originalFile]);
-
         const { data } = await uploadControllerUploadFile({
-          body: { file: compressedFile, metadata, scene: "other" },
+          body: { file: compressedFile, scene: "other" },
         });
         const uploadedUrl = data?.data?.[0]?.url || "";
         if (!uploadedUrl) {
@@ -440,7 +435,7 @@ export function DashboardConfigsPage() {
     [text.uploadFailed, compressImage]
   );
 
-  const handleValueChange = useCallback((id: number, value: string) => {
+  const handleValueChange = useCallback((id: string, value: string) => {
     setDrafts((prev) => ({ ...prev, [id]: value }));
     hasChangesRef.current = true;
   }, []);
@@ -473,7 +468,7 @@ export function DashboardConfigsPage() {
             return {
               ...item,
               value: draftValue,
-              updatedAt: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
             };
           }
           return item;
@@ -487,7 +482,7 @@ export function DashboardConfigsPage() {
             return {
               ...item,
               value: draftValue,
-              updatedAt: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
             };
           }
           return item;
@@ -500,7 +495,7 @@ export function DashboardConfigsPage() {
         modifiedConfigs.reduce((acc, item) => {
           acc[item.id] = text.saveFailed;
           return acc;
-        }, {} as Record<number, string>)
+        }, {} as Record<string, string>)
       );
       alert(text.saveFailed);
     } finally {

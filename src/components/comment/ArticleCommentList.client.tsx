@@ -30,14 +30,14 @@ const MemoizedCommentItem = memo(CommentItem);
 
 type ArticleCommentListProps = {
   articleId: string;
-  articleAuthorId?: string | number;
+  articleAuthorId?: string;
   pageSize?: number;
   commentCount?: number;
   showTopCommentEditor?: boolean;
   stickySort?: boolean;
   sortClassName?: string;
   onSubmitted?: () => void;
-  onReplyClick?: (commentId: number) => void;
+  onReplyClick?: (commentId: string) => void;
   commentAvatarClassName?: string;
   replyAvatarClassName?: string;
   compact?: boolean;
@@ -71,7 +71,7 @@ export function ArticleCommentList({
   const [sortKey, setSortKey] = useState<CommentSortKey>("all");
   const [isSortChanging, setIsSortChanging] = useState(false);
   // 全局共享回复编辑框状态，同一时间只允许打开一个回复框
-  const [activeReplyParentId, setActiveReplyParentId] = useState<number | null>(
+  const [activeReplyParentId, setActiveReplyParentId] = useState<string | null>(
     null,
   );
 
@@ -92,13 +92,13 @@ export function ArticleCommentList({
         query: {
           page: pageToLoad,
           limit: pageSize,
-          sortBy: sortByMap[sortKey],
-          ...(sortKey === "rootOnly" && { onlyAuthor: true }),
+          sort_by: sortByMap[sortKey],
+          ...(sortKey === "rootOnly" && { only_author: true }),
         },
       });
 
       return {
-        comments: response.data?.data?.data || [],
+        comments: response.data?.data?.list || [],
         total: response.data?.data?.meta?.total || 0,
       };
     },

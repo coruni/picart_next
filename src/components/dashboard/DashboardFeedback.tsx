@@ -32,7 +32,7 @@ export function DashboardErrorView({
   return (
     <div className="flex min-h-[50vh] items-center justify-center px-4">
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 text-center shadow-sm">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-error-500/10 text-error-500">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-danger/10 text-danger">
           <AlertCircle className="size-5" />
         </div>
         <h1 className="mt-4 text-lg font-semibold text-foreground">{title}</h1>

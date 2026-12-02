@@ -21,7 +21,7 @@ import { TimePicker } from "@/components/ui/TimePicker";
 import { useClickOutside } from "@/hooks";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { cn } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import { getCropExportType } from "@/lib/imageProcessing";
 import { ChevronDown, ImagePlus, Loader2, Search, X } from "lucide-react";
 import { useLocale } from "next-intl";
@@ -64,7 +64,7 @@ type DashboardEditDialogProps = {
   open: boolean;
   title: string;
   fields: DashboardEditField[];
-  initialValues: Record<string, string | number | boolean | null | undefined>;
+  initialValues: Record<string, string | number | boolean | ImageInfo | null | undefined>;
   loading?: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (
@@ -147,7 +147,7 @@ function DashboardSearchSelectField({
         <span
           className={cn(
             "min-w-0 flex-1 truncate text-sm",
-            !selectedOption && "text-gray-400",
+            !selectedOption && "text-muted-foreground",
           )}
         >
           {selectedOption?.label ||
@@ -179,7 +179,7 @@ function DashboardSearchSelectField({
         >
           <ChevronDown
             className={cn(
-              "size-4 text-gray-500 transition-transform",
+              "size-4 text-muted-foreground transition-transform",
               isOpen && "rotate-180",
             )}
           />
@@ -209,7 +209,7 @@ function DashboardSearchSelectField({
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
               placeholder={field.searchPlaceholder || field.placeholder}
-              className="min-w-10 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
+              className="min-w-10 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
             <div className="flex items-center">
               <div className="flex size-6 shrink-0 items-center justify-center">
@@ -291,8 +291,10 @@ export function DashboardEditDialog({
     return fields.reduce<
       Record<string, string | number | boolean | null | undefined>
     >((result, field) => {
-      result[field.name] =
-        initialValues[field.name] ?? (field.type === "switch" ? false : "");
+      const value = initialValues[field.name];
+      result[field.name] = field.type === "image"
+        ? getImageUrl(value as ImageInfo | string | null | undefined, "original")
+        : typeof value === "object" ? "" : value ?? (field.type === "switch" ? false : "");
       return result;
     }, {});
   }, [fields, initialValues]);
@@ -353,20 +355,13 @@ export function DashboardEditDialog({
         setUploadingImage(true);
 
         try {
-          // 保存原始文件引用（用于计算 hash）
-          const originalFile = file;
-
           // 压缩图片
           const compressedResult = await compressImage(file);
           const compressedFile = compressedResult.file;
 
-          // 计算原始文件的 hash
-          const metadata = await buildUploadMetadata([originalFile]);
-
           const { data } = await uploadControllerUploadFile({
             body: {
               file: compressedFile,
-              metadata,
               scene: "other",
             },
           });
@@ -422,13 +417,9 @@ export function DashboardEditDialog({
       const compressedResult = await compressImage(croppedFile);
       const compressedFile = compressedResult.file;
 
-      // 计算裁剪后文件的 hash
-      const metadata = await buildUploadMetadata([croppedFile]);
-
       const { data } = await uploadControllerUploadFile({
         body: {
           file: compressedFile,
-          metadata,
           scene: "other",
         },
       });
@@ -622,7 +613,7 @@ export function DashboardEditDialog({
                       placeholder={field.placeholder}
                       className={cn(
                         "flex min-h-28 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none transition-colors",
-                        "placeholder:text-gray-400 focus:border-primary focus:ring-primary hover:border-primary",
+                        "placeholder:text-muted-foreground focus:border-primary focus:ring-primary hover:border-primary",
                       )}
                     />
                   ) : null}

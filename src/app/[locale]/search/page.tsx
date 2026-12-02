@@ -23,13 +23,13 @@ export default async function SearchPage(props: SearchPageProps) {
           keyword,
           page: 1,
           limit: 20,
-          ...(category && { categoryId: Number(category) }),
-          sortBy: "relevance",
+          ...(category && { category_id: category }),
+          sort_by: "relevance",
         },
       })
     : null;
 
-  const articles = response?.data?.data?.data || [];
+  const articles = response?.data?.data?.list || [];
   const total = response?.data?.data?.meta?.total || 0;
 
   return (

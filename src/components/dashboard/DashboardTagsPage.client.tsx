@@ -79,7 +79,7 @@ export function DashboardTagsPage() {
                 {item.name}
               </div>
               <div className="truncate text-xs text-muted-foreground">
-                {formatDashboardDate(item.createdAt)}
+                {formatDashboardDate(item.created_at)}
               </div>
             </div>
           </Link>
@@ -105,10 +105,10 @@ export function DashboardTagsPage() {
         render: (item) => (
           <div className="space-y-1 text-sm text-foreground">
             <div>
-              {copy.columns.posts}: {formatDashboardCount(item.articleCount || 0, locale)}
+              {copy.columns.posts}: {formatDashboardCount(item.article_count || 0, locale)}
             </div>
             <div className="text-muted-foreground">
-              {copy.columns.followers}: {formatDashboardCount(item.followCount || 0, locale)}
+              {copy.columns.followers}: {formatDashboardCount(item.follow_count || 0, locale)}
             </div>
           </div>
         ),
@@ -135,7 +135,7 @@ export function DashboardTagsPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -204,18 +204,18 @@ export function DashboardTagsPage() {
               page: current,
               limit: pageSize,
               name: typeof name === "string" && name ? name : undefined,
-              sortBy: "createdAt",
-              sortOrder: "DESC",
+              sort_by: "latest",
+              sort_order: "desc",
             },
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.tags}
         className="h-full"
       />

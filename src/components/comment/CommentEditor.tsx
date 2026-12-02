@@ -17,7 +17,6 @@ import {
 } from "@/components/editor/emoji-utils";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { cn, getErrorMessage, sanitizeRichTextHtml, showToast } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { openLoginDialog } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import {
@@ -38,9 +37,9 @@ import { Button } from "../ui/Button";
 import "swiper/css";
 
 type CommentEditorProps = {
-  articleId: string | number;
-  parentId?: number | string;
-  commentId?: number; // 编辑模式时使用
+  articleId: string;
+  parentId?: string;
+  commentId?: string; // 编辑模式时使用
   initialContent?: string; // 编辑模式初始内容
   className?: string;
   onSubmitted?: () => void | Promise<void>;
@@ -140,13 +139,6 @@ export function CommentEditor({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isAuthenticated = useUserStore((state) => state.isAuthenticated);
 
-  const articleIdValue = useMemo(() => Number(articleId), [articleId]);
-  const parentIdValue = useMemo(() => {
-    if (parentId === undefined || parentId === null || parentId === "") {
-      return undefined;
-    }
-    return Number(parentId);
-  }, [parentId]);
 
   const emojiList = useMemo(() => {
     if (activeEmojiGroup === "all") {
@@ -400,8 +392,6 @@ export function CommentEditor({
       return;
     }
 
-    // 计算原始文件的 hash
-    const metadata = await buildUploadMetadata(originalFiles);
 
     // Create attachment entries for all files first
     const fileIds: string[] = [];
@@ -430,11 +420,13 @@ export function CommentEditor({
 
     // Upload all compressed files in one request
     try {
-      const response = await uploadControllerUploadFile({
-        body: { file: compressedFiles as any, metadata },
-      });
+      const responses = await Promise.all(
+        compressedFiles.map((file) =>
+          uploadControllerUploadFile({ body: { file, scene: "comment" } }),
+        ),
+      );
 
-      const uploadedUrls = response.data?.data || [];
+      const uploadedUrls = responses.map((response) => response.data?.data?.[0]);
 
       // Update each attachment with its uploaded URL
       fileIds.forEach((id, index) => {
@@ -485,7 +477,7 @@ export function CommentEditor({
       return;
     }
 
-    if (Number.isNaN(articleIdValue)) {
+    if (!String(articleId).trim()) {
       console.error("Failed to create comment: invalid article id", articleId);
       return;
     }
@@ -525,8 +517,8 @@ export function CommentEditor({
         await commentControllerCreate({
           body: {
             content: editorHtml,
-            articleId: articleIdValue,
-            parentId: parentIdValue,
+            article_id: String(articleId),
+            parent_id: parentId == null ? undefined : String(parentId),
             images,
           },
         });

@@ -73,6 +73,7 @@
 @theme {
   /* 已有的颜色配置 */
   --color-primary: #6680ff;
+  --color-primary-foreground: #ffffff;
   --color-border: #f2f4f9;
   /* 如果需要添加次要色 */
   --color-secondary: #00000073;
@@ -80,6 +81,11 @@
   --color-muted-foreground: #6b7280;
   /* Card 背景颜色 */
   --color-card: #ffffff;
+  /* 语义色：成功 / 警告 / 危险 / 信息，供全站与后台共用 */
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #0284c7;
   /* 会员标识颜色 */
   --color-member: #6c5ce7;
   /* 自定义字体 */
@@ -109,6 +115,10 @@
   --color-muted: #252938;
   --color-muted-foreground: #9ca3af;
   --color-border:#0c0f1d;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-info: #38bdf8;
 }
 
 body {

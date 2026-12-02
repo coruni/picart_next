@@ -53,7 +53,7 @@ export function DashboardCommentsPage() {
                 dangerouslySetInnerHTML={{ __html: contentHtml }}
               />
               <div className="mt-1 text-xs text-muted-foreground">
-                {formatDashboardDate(item.createdAt)}
+                {formatDashboardDate(item.created_at)}
               </div>
             </div>
           );
@@ -96,7 +96,7 @@ export function DashboardCommentsPage() {
             </div>
             <div className="text-muted-foreground">
               {copy.columns.replies}:{" "}
-              {formatDashboardCount(item.replyCount || 0, locale)}
+              {formatDashboardCount(item.reply_count || 0, locale)}
             </div>
           </div>
         ),
@@ -121,7 +121,7 @@ export function DashboardCommentsPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -180,17 +180,16 @@ export function DashboardCommentsPage() {
             query: {
               page: current,
               limit: pageSize,
-              keyword: keywordValue || undefined,
             },
           });
 
           return {
-            data: response?.data?.data?.data || [],
+            data: response?.data?.data?.list || [],
             total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.totalPages || 1,
+            totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => item.id}
+        getRowKey={(item) => item.id ?? ""}
         emptyText={copy.empty.comments}
         className="h-full"
       />

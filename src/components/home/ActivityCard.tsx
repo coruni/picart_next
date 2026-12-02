@@ -10,7 +10,7 @@ import { memo } from "react";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 
 type ActivityItem =
-  DecorationControllerFindAllActivitiesResponse["data"]["data"][0];
+  NonNullable<NonNullable<DecorationControllerFindAllActivitiesResponse["data"]>["list"]>[number];
 
 interface ActivityCardProps {
   activity: ActivityItem;
@@ -36,7 +36,7 @@ function isActivityActive(start?: string, end?: string): boolean {
  */
 export const ActivityCard = memo(function ActivityCard({ activity, className }: ActivityCardProps) {
   const t = useTranslations("activity");
-  const active = isActivityActive(activity.startTime, activity.endTime);
+  const active = isActivityActive(activity.start_time, activity.end_time);
 
   return (
     <article
@@ -54,11 +54,11 @@ export const ActivityCard = memo(function ActivityCard({ activity, className }: 
           <ImageWithFallback
             fill
             src={
-              activity.article?.cover ||
+              getImageUrl(activity.article?.cover, "small") ||
               (activity.article?.images?.[0]
                 ? getImageUrl(activity.article.images[0], "small")
                 : undefined) ||
-              activity.decoration?.imageUrl ||
+              getImageUrl(activity.decoration?.image_url) ||
               ""
             }
             alt={activity.name || activity.article?.title || "Activity title"}
@@ -107,8 +107,8 @@ export const ActivityCard = memo(function ActivityCard({ activity, className }: 
           >
             <Clock size={12} />
             <span className="text-xs flex-1">
-              {formatDateYMD(activity.startTime)} -{" "}
-              {formatDateYMD(activity.endTime)}
+              {formatDateYMD(activity.start_time)} -{" "}
+              {formatDateYMD(activity.end_time)}
             </span>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { Sidebar } from "@/components/sidebar/Sidebar";
 
 type SocialLayoutProps = {
-  params: Promise<{ id: string | number; locale: string }>;
+  params: Promise<{ id: string; locale: string }>;
   children: React.ReactNode;
 };
 

@@ -98,7 +98,7 @@ export function ReactionStats({
       const { data } = await articleControllerLike({
         path: { id: articleId },
         body: {
-          reactionType: emoji as
+          reaction_type: emoji as
             | "like"
             | "love"
             | "haha"
@@ -110,7 +110,7 @@ export function ReactionStats({
       });
 
       // 从API响应更新状态
-      if (data?.code === 200) {
+      if (data?.status_code === 0) {
         // 本地更新逻辑：每个用户只能有一个反应
         const newStats = { ...reactionStats };
 

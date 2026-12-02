@@ -121,15 +121,15 @@ export const TagSelect = ({
         }
 
         const fetchedTags =
-          response.data?.data?.data?.map((tag) => ({
+          response.data?.data?.list?.map((tag) => ({
             value: String(tag.id),
-            label: tag.name,
+            label: tag.name ?? "",
           })) || [];
 
         const meta = response.data?.data?.meta;
         setHasMore(
-          typeof meta?.totalPages === "number"
-            ? pageToLoad < meta.totalPages
+          typeof meta?.total_pages === "number"
+            ? pageToLoad < meta.total_pages
             : fetchedTags.length >= PAGE_SIZE,
         );
         setPage(pageToLoad);

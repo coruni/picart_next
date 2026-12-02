@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 
 interface ChannelNavProps {
   channels: CategoryList;
-  currentId: number;
+  currentId: string;
 }
 
 export function ChannelNav({ channels, currentId }: ChannelNavProps) {
@@ -132,7 +132,7 @@ export function ChannelNav({ channels, currentId }: ChannelNavProps) {
                   channel.children && channel.children.length > 0
                     ? `/channel/${channel.id}/${channel.children[0].id}`
                     : `/channel/${channel.id}`;
-                const isActive = channel.id === currentId;
+                const isActive = channel.id === String(currentId);
 
                 return (
                   <li key={channel.id} ref={isActive ? activeRef : null} className="inline-flex items-center h-full">
