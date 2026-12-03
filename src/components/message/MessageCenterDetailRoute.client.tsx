@@ -4,6 +4,7 @@ import {
   messageControllerBlockPrivateUser,
   messageControllerGetPrivateConversation,
   messageControllerMarkPrivateMessagesRead,
+  messageControllerSendPrivateMessage,
   reportControllerCreate,
   uploadControllerUploadFile,
   userControllerFindOne,
@@ -13,7 +14,6 @@ import type {
   ComposerImageItem,
   MessageCenterCopy,
   PrivateHistoryItem,
-  PrivateRealtimePayload,
   PrivateUserStatus,
 } from "@/components/message/MessageCenter.types";
 import {
@@ -31,7 +31,10 @@ import {
   buildMessageHrefFromItem,
   resolveMessageRouteType,
 } from "@/lib/message-routes";
-import { messageSocketClient } from "@/lib/message-socket";
+import {
+  messageSocketClient,
+  type MessageSocketListItem,
+} from "@/lib/message-socket";
 import { openLoginDialog } from "@/lib/modal-helpers";
 import { hasMeaningfulRichTextContent } from "@/lib/rich-text";
 import { useMessageNotificationStore, useUserStore } from "@/stores";
@@ -80,7 +83,7 @@ function resolvePrivateHistoryCursor(
 }
 
 function normalizePrivateHistoryItem(
-  item: PrivateHistorySourceItem,
+  item: PrivateHistorySourceItem | MessageSocketListItem,
 ): PrivateHistoryItem | null {
   if (!item.id) {
     return null;
@@ -93,11 +96,11 @@ function normalizePrivateHistoryItem(
 
   return {
     id: item.id,
-    senderId: item.sender_id,
-    receiverId: item.receiver_id,
+    senderId: item.sender_id ?? undefined,
+    receiverId: item.receiver_id ?? undefined,
     content: item.content,
     messageKind: item.message_kind,
-    payload: item.payload,
+    payload: (item.payload ?? undefined) as PrivateHistoryItem["payload"],
     createdAt: item.created_at,
     isRead: item.is_read,
     recalledAt: item.recalled_at,
@@ -193,6 +196,8 @@ export function MessageCenterDetailRouteClient() {
       recalledMessageByOther: tMsg("center.recalledMessageByOther"),
       recalledPreview: tMsg("center.recalledPreview"),
       recallReasonDefault: tMsg("center.recallReasonDefault"),
+      sendFailed: tMsg("center.sendFailed"),
+      recallFailed: tMsg("center.recallFailed"),
       imageOnlyPreview: tMsg("center.imageOnlyPreview"),
     }),
     [tMsg],
@@ -379,7 +384,8 @@ export function MessageCenterDetailRouteClient() {
           path: { user_id: String(selectedPrivateCounterpartId) },
           query: { limit: 50 },
         });
-        const nextHistorySource = restResponse?.data?.data?.data || [];
+        const nextHistorySource =
+          restResponse?.data?.data?.list ?? restResponse?.data?.data?.data ?? [];
         const nextMeta = restResponse?.data?.data?.meta;
 
         const nextHistory = nextHistorySource
@@ -412,16 +418,19 @@ export function MessageCenterDetailRouteClient() {
           .map((item) => item.id);
 
         if (unreadIds.length > 0) {
-          const socket = messageSocketClient.instance;
-          if (socket?.connected) {
-            socket.emit("readPrivateMessages", { messageIds: unreadIds });
-          } else {
-            await messageControllerMarkPrivateMessagesRead({
-              body: {
-                message_ids: unreadIds.map(String),
-                action: "read",
-              },
-            });
+          try {
+            if (messageSocketClient.isConnected) {
+              await messageSocketClient.markPrivateMessagesRead(unreadIds);
+            } else {
+              await messageControllerMarkPrivateMessagesRead({
+                body: {
+                  message_ids: unreadIds.map(String),
+                  action: "read",
+                },
+              });
+            }
+          } catch (markError) {
+            console.error("Failed to mark private messages read:", markError);
           }
 
           useMessageNotificationStore.setState((state) => ({
@@ -483,27 +492,27 @@ export function MessageCenterDetailRouteClient() {
     const targetUserId = selectedPrivateCounterpartId;
 
     const handleUserStatus = (payload: {
-      userId?: string;
-      isOnline?: boolean;
-      lastSeenAt?: string | null;
+      user_id?: string;
+      is_online?: boolean;
+      last_seen_at?: string | null;
     }) => {
-      if (payload.userId !== targetUserId) {
+      if (payload.user_id !== targetUserId) {
         return;
       }
 
       setSelectedUserStatus({
         userId: targetUserId,
-        isOnline: Boolean(payload.isOnline),
-        lastSeenAt: payload.lastSeenAt ?? null,
+        isOnline: Boolean(payload.is_online),
+        lastSeenAt: payload.last_seen_at ?? null,
       });
     };
 
     socket.on("userStatus", handleUserStatus);
     socket.on("userStatusChanged", handleUserStatus);
-    socket.emit("subscribeUserStatus", { userId: targetUserId });
+    messageSocketClient.subscribeUserStatus(targetUserId);
 
     return () => {
-      socket.emit("unsubscribeUserStatus", { userId: targetUserId });
+      messageSocketClient.unsubscribeUserStatus(targetUserId);
       socket.off("userStatus", handleUserStatus);
       socket.off("userStatusChanged", handleUserStatus);
     };
@@ -519,47 +528,33 @@ export function MessageCenterDetailRouteClient() {
       return;
     }
 
-    const handlePrivateMessage = (payload: PrivateRealtimePayload) => {
-      const senderId = payload.senderId;
-      const receiverId = payload.receiverId;
+    const handlePrivateMessage = (payload: PrivateHistorySourceItem) => {
+      // socket 推来的就是私信 DTO，和 REST 同构，共用一套归一化
+      const incoming = normalizePrivateHistoryItem(payload);
+      if (!incoming) {
+        return;
+      }
+
       const counterpartId = selectedPrivateCounterpartId;
       const viewerId = user?.id;
       const matched =
-        (senderId === counterpartId && receiverId === viewerId) ||
-        (senderId === viewerId && receiverId === counterpartId);
+        (incoming.senderId === counterpartId &&
+          incoming.receiverId === viewerId) ||
+        (incoming.senderId === viewerId &&
+          incoming.receiverId === counterpartId);
 
-      const imageUrl = resolveMessageImageUrl(payload.payload);
-
-      if (
-        !matched ||
-        !payload.id ||
-        (!payload.content && !imageUrl && !payload.isRecalled)
-      ) {
+      if (!matched) {
         return;
       }
 
       setPrivateHistory((prev) => {
-        const nextItem: PrivateHistoryItem = {
-          id: payload.id,
-          senderId,
-          receiverId,
-          content: payload.content,
-          messageKind: payload.messageKind,
-          payload: payload.payload,
-          createdAt: payload.createdAt,
-          isRead: payload.isRead,
-          recalledAt: payload.recalledAt,
-          recallReason: payload.recallReason,
-          isRecalled: payload.isRecalled,
-        };
-
-        if (prev.some((item) => item.id === nextItem.id && !item.pending)) {
+        if (prev.some((item) => item.id === incoming.id && !item.pending)) {
           return prev;
         }
 
         const pendingCandidates = prev
           .map((item, index) => ({ item, index }))
-          .filter(({ item }) => matchesPendingPrivateMessage(item, nextItem))
+          .filter(({ item }) => matchesPendingPrivateMessage(item, incoming))
           .sort((a, b) => {
             const aTime = new Date(a.item.createdAt || 0).getTime();
             const bTime = new Date(b.item.createdAt || 0).getTime();
@@ -569,19 +564,19 @@ export function MessageCenterDetailRouteClient() {
 
         if (pendingIndex >= 0) {
           const nextHistory = [...prev];
-          nextHistory[pendingIndex] = nextItem;
+          nextHistory[pendingIndex] = incoming;
           return nextHistory;
         }
 
-        return [...prev, nextItem];
+        return [...prev, incoming];
       });
     };
 
     const handlePrivateMessageRecalled = (payload: {
       id?: string;
-      recalledAt?: string;
-      recallReason?: string;
-      isRecalled?: boolean;
+      recalled_at?: string;
+      recall_reason?: string;
+      is_recalled?: boolean;
     }) => {
       if (!payload.id) {
         return;
@@ -593,8 +588,8 @@ export function MessageCenterDetailRouteClient() {
             ? {
                 ...item,
                 isRecalled: true,
-                recalledAt: payload.recalledAt ?? item.recalledAt,
-                recallReason: payload.recallReason ?? item.recallReason,
+                recalledAt: payload.recalled_at ?? item.recalledAt,
+                recallReason: payload.recall_reason ?? item.recallReason,
               }
             : item,
         ),
@@ -812,12 +807,10 @@ export function MessageCenterDetailRouteClient() {
     const readyImages = composerImages.filter(
       (item) => !item.uploading && item.uploadedUrl,
     );
-    const socket = messageSocketClient.instance;
 
     if (
       (!hasContent && readyImages.length === 0) ||
       !selectedPrivateCounterpartId ||
-      !socket?.connected ||
       isSending ||
       isUploadingImages
     ) {
@@ -826,86 +819,112 @@ export function MessageCenterDetailRouteClient() {
 
     setIsSending(true);
 
+    const counterpartId = selectedPrivateCounterpartId;
+    const uploadedUrls = readyImages
+      .map((item) => item.uploadedUrl)
+      .filter((url): url is string => Boolean(url));
+    const messageKind = uploadedUrls.length > 0 ? "image" : "text";
+    // 图片消息正文可以是空串，但字段得给（后端 content 是必填）
+    const textContent = hasContent ? content : "";
+    const payload =
+      uploadedUrls.length > 0
+        ? { url: uploadedUrls[0], urls: uploadedUrls }
+        : undefined;
+    const pendingId = `pending-${Date.now()}`;
+
+    const pendingMessage: PrivateHistoryItem = {
+      id: pendingId,
+      senderId: user?.id,
+      receiverId: counterpartId,
+      content: hasContent ? content : undefined,
+      createdAt: new Date().toISOString(),
+      isRead: true,
+      messageKind,
+      payload,
+      pending: true,
+    };
+
+    setPrivateHistory((prev) => [...prev, pendingMessage]);
+    setComposerValue("");
+    setComposerImages([]);
+    readyImages.forEach((item) => {
+      URL.revokeObjectURL(item.previewUrl);
+    });
+
     try {
-      const uploadedUrls = readyImages
-        .map((item) => item.uploadedUrl)
-        .filter((url): url is string => Boolean(url));
-      const nowIso = new Date().toISOString();
-      const pendingMessage: PrivateHistoryItem = {
-        id: `pending-${Date.now()}`,
-        senderId: user?.id,
-        receiverId: selectedPrivateCounterpartId,
-        content: hasContent ? content : undefined,
-        createdAt: nowIso,
-        isRead: true,
-        messageKind: uploadedUrls.length > 0 ? "image" : "text",
-        payload:
-          uploadedUrls.length > 0
-            ? {
-                url: uploadedUrls[0],
-                urls: uploadedUrls,
-              }
-            : undefined,
-        pending: true,
-      };
+      // WS 通了走 WS，没通退回 REST —— 两条链路后端都会把消息推给双方
+      let sent:
+        | PrivateHistorySourceItem
+        | MessageSocketListItem
+        | null
+        | undefined;
 
-      setPrivateHistory((prev) => [...prev, pendingMessage]);
-
-      if (readyImages.length > 0) {
-        socket.emit("sendMessage", {
-          toUserId: selectedPrivateCounterpartId,
-          type: "private",
-          messageKind: "image",
-          content: hasContent ? content : undefined,
-          payload: {
-            url: uploadedUrls[0],
-            urls: uploadedUrls,
+      if (messageSocketClient.isConnected) {
+        sent = await messageSocketClient.sendPrivateMessage(
+          counterpartId,
+          textContent,
+          messageKind,
+          payload,
+        );
+      } else {
+        const response = await messageControllerSendPrivateMessage({
+          path: { user_id: counterpartId },
+          body: {
+            content: textContent,
+            message_kind: messageKind,
+            payload,
           },
         });
-
-        readyImages.forEach((item) => {
-          URL.revokeObjectURL(item.previewUrl);
-        });
-      } else if (hasContent) {
-        socket.emit("sendMessage", {
-          toUserId: selectedPrivateCounterpartId,
-          type: "private",
-          messageKind: "text",
-          content,
-        });
+        sent = response?.data?.data;
       }
 
-      setComposerValue("");
-      setComposerImages([]);
+      const normalized = sent ? normalizePrivateHistoryItem(sent) : null;
+
+      if (!normalized) {
+        throw new Error("send private message failed");
+      }
+
+      setPrivateHistory((prev) =>
+        prev.map((item) => (item.id === pendingId ? normalized : item)),
+      );
+    } catch (error) {
+      // 发不出去就把气泡撤掉，别留一条永远不会落库的假消息
+      setPrivateHistory((prev) =>
+        prev.filter((item) => item.id !== pendingId),
+      );
+      showToast(getErrorMessage(error) || copy.sendFailed);
     } finally {
       setIsSending(false);
     }
   };
 
   const handleRecallPrivateMessage = async (messageId: string) => {
-    const socket = messageSocketClient.instance;
-
-    if (!socket?.connected || !messageId) {
+    if (!messageId) {
       return;
     }
 
-    socket.emit("recallPrivateMessage", {
-      messageId,
-      reason: copy.recallReasonDefault,
-    });
+    try {
+      // 等 ack 再改本地状态：撤回有 2 分钟时限，先改后失败会出现「看着撤了其实没撤」
+      await messageSocketClient.recallPrivateMessage(
+        messageId,
+        copy.recallReasonDefault,
+      );
 
-    setPrivateHistory((prev) =>
-      prev.map((item) =>
-        item.id === messageId
-          ? {
-              ...item,
-              isRecalled: true,
-              recalledAt: new Date().toISOString(),
-              recallReason: copy.recallReasonDefault,
-            }
-          : item,
-      ),
-    );
+      setPrivateHistory((prev) =>
+        prev.map((item) =>
+          item.id === messageId
+            ? {
+                ...item,
+                isRecalled: true,
+                recalledAt: new Date().toISOString(),
+                recallReason: copy.recallReasonDefault,
+              }
+            : item,
+        ),
+      );
+    } catch (error) {
+      showToast(getErrorMessage(error) || copy.recallFailed);
+    }
   };
 
   const requireAuth = () => {

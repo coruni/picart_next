@@ -22,21 +22,6 @@ export type PrivateHistoryItem = {
   pending?: boolean;
 };
 
-export type PrivateRealtimePayload = Pick<
-  PrivateHistoryItem,
-  | "id"
-  | "content"
-  | "senderId"
-  | "receiverId"
-  | "createdAt"
-  | "isRead"
-  | "messageKind"
-  | "payload"
-  | "recalledAt"
-  | "recallReason"
-  | "isRecalled"
->;
-
 export type ComposerImageItem = {
   id: string;
   previewUrl: string;
@@ -80,6 +65,8 @@ export type MessageCenterCopy = {
   recalledMessageByOther: string;
   recalledPreview: string;
   recallReasonDefault: string;
+  sendFailed: string;
+  recallFailed: string;
   imageOnlyPreview: string;
 };
 

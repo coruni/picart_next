@@ -88,6 +88,8 @@ export function MessageCenterLayoutClient({
       recalledMessageByOther: tMsg("center.recalledMessageByOther"),
       recalledPreview: tMsg("center.recalledPreview"),
       recallReasonDefault: tMsg("center.recallReasonDefault"),
+      sendFailed: tMsg("center.sendFailed"),
+      recallFailed: tMsg("center.recallFailed"),
       imageOnlyPreview: tMsg("center.imageOnlyPreview"),
     }),
     [tMsg],

@@ -4,89 +4,102 @@ import type { UnreadCount } from "@/types";
 import { io, type Socket } from "socket.io-client";
 
 const SOCKET_REQUEST_TIMEOUT = 10000;
-const RECONNECT_DELAY = 3000;
-const MAX_RECONNECT_ATTEMPTS = 5;
+const RECONNECT_DELAY = 2000;
+
+/** 后端载荷一律 snake_case，这里照抄线上字段名，别在传输层做驼峰转换 */
+export interface MessageSocketUser {
+  id?: string;
+  username?: string;
+  nickname?: string | null;
+  avatar?: string | null;
+}
 
 export interface MessageSocketListItem {
   id: string;
-  senderId?: string | null;
-  receiverId?: string | null;
-  sender?: {
-    id?: string;
-    username?: string;
-    nickname?: string;
-    avatar?: string;
-  } | null;
-  receiver?: {
-    id?: string;
-    username?: string;
-    nickname?: string;
-    avatar?: string;
-  } | null;
-  counterpartId?: string;
-  content: string;
-  messageKind?: string;
+  conversation_id?: string;
+  sender_id?: string | null;
+  receiver_id?: string | null;
+  sender?: MessageSocketUser | null;
+  receiver?: MessageSocketUser | null;
+  counterpart_id?: string;
+  content?: string;
+  message_kind?: string;
   payload?: Record<string, unknown> | null;
   type?: string;
-  isRead: boolean;
-  isBroadcast?: boolean;
+  is_read?: boolean;
+  is_broadcast?: boolean;
   title?: string;
   metadata?: Record<string, unknown> | null;
-  createdAt?: string;
-  updatedAt?: string;
-  recalledAt?: string;
-  isRecalled?: boolean;
-  targetId?: string;
-  targetType?: string;
-  notificationType?: string;
+  created_at?: string;
+  updated_at?: string;
+  read_at?: string;
+  recalled_at?: string;
+  recalled_by_id?: string;
+  recall_reason?: string;
+  is_recalled?: boolean;
+  target_id?: string;
+  target_type?: string;
+  notification_type?: string;
 }
 
 export interface MessageSocketConnectedPayload {
   message: string;
-  user: {
-    id: string;
-    username: string;
-    nickname?: string;
-    avatar?: string;
-  };
+  user: MessageSocketUser;
 }
 
 export interface MessageSocketErrorPayload {
-  message: string;
+  message?: string;
   code?: string;
 }
 
 export type MessageSocketUnreadPayload = Partial<UnreadCount>;
 
 export interface MessageSocketPrivateConversationPayload {
-  conversationId?: string;
-  counterpart?: {
-    id?: string;
-    username?: string;
-    nickname?: string;
-    avatar?: string;
-  } | null;
-  latestMessage?: MessageSocketListItem | null;
-  unreadCount?: number;
-  lastMessageAt?: string | null;
+  conversation_id?: string;
+  counterpart_id?: string;
+  counterpart?: MessageSocketUser | null;
+  latest_message?: MessageSocketListItem | null;
+  unread_count?: number;
+  last_message_at?: string | null;
 }
 
-export interface MessageSocketPrivateConversationsResponse {
-  data: MessageSocketPrivateConversationPayload[];
-  meta?: {
-    limit?: number;
-    hasMore?: boolean;
-    nextCursor?: string | null;
-  };
+export interface MessageSocketCursorMeta {
+  limit?: number;
+  has_more?: boolean;
+  next_cursor?: string | null;
 }
 
-export interface MessageSocketPrivateHistoryResponse {
-  data: MessageSocketListItem[];
-  meta?: {
-    limit?: number;
-    hasMore?: boolean;
-    nextCursor?: string | null;
-  };
+/**
+ * 游标分页响应：后端过渡期 list 与 data 是同一份切片，
+ * data 会在前端迁移完成后删除，优先读 list。
+ */
+export interface MessageSocketCursorResponse<T> {
+  list?: T[];
+  data?: T[];
+  meta?: MessageSocketCursorMeta;
+}
+
+export type MessageSocketPrivateConversationsResponse =
+  MessageSocketCursorResponse<MessageSocketPrivateConversationPayload>;
+
+export type MessageSocketPrivateHistoryResponse =
+  MessageSocketCursorResponse<MessageSocketListItem>;
+
+export type MessageSocketError = Error & { code?: string };
+
+/** 后端错误帧是 {message, code}，正常载荷没有 code，靠这个区分 */
+function toSocketError(payload: MessageSocketErrorPayload): MessageSocketError {
+  const error = new Error(
+    payload.message || payload.code || "Message socket error",
+  ) as MessageSocketError;
+  error.code = payload.code;
+  return error;
+}
+
+function isErrorPayload(value: unknown): value is MessageSocketErrorPayload {
+  if (!value || typeof value !== "object") return false;
+  const code = (value as MessageSocketErrorPayload).code;
+  return typeof code === "string" && /^[A-Z][A-Z0-9_]*$/.test(code);
 }
 
 function resolveMessageSocketUrl(): string {
@@ -105,30 +118,17 @@ function resolveMessageSocketUrl(): string {
     url.search = "";
     url.hash = "";
 
+    // namespace 写在 URL 路径上，传输协议仍走 /socket.io/
     return `${url.toString().replace(/\/$/, "")}/ws-message`;
   } catch {
     return `${window.location.origin}/ws-message`;
   }
 }
 
-interface PendingRequest {
-  resolve: (value: unknown) => void;
-  reject: (error: Error) => void;
-  timer: ReturnType<typeof setTimeout>;
-}
-
 class MessageSocketClient {
   private socket: Socket | null = null;
 
   private token: string | null = null;
-
-  // 同一 responseEvent 的并发请求按 FIFO 排队，共用一个监听
-  private pendingResponses = new Map<
-    string,
-    { handler: (response: unknown) => void; queue: PendingRequest[] }
-  >();
-
-  private reconnectAttempts = 0;
 
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -153,15 +153,18 @@ class MessageSocketClient {
 
     this.token = token;
     this.isManualDisconnect = false;
-    this.reconnectAttempts = 0;
 
     this.socket = io(resolveMessageSocketUrl(), {
+      path: "/socket.io/",
+      // 只用 ws：这台后端的 polling 握手会静默挂起，放进 transports 只会让开局卡到超时
       transports: ["websocket"],
       auth: { token },
       reconnection: true,
-      reconnectionAttempts: MAX_RECONNECT_ATTEMPTS,
+      // 无限重连：网络回来就该自己接上，不该等用户刷新页面
+      reconnectionAttempts: Infinity,
       reconnectionDelay: RECONNECT_DELAY,
       reconnectionDelayMax: 10000,
+      timeout: 15000,
     });
 
     this.setupEventHandlers();
@@ -175,47 +178,60 @@ class MessageSocketClient {
     if (!this.socket) return;
 
     this.socket.on("disconnect", (reason) => {
-      // 如果是手动断开，不重连
+      // 手动断开（登出）不重连
       if (this.isManualDisconnect) {
         return;
       }
 
-      // 如果是服务器断开或传输错误，自动重连机制会处理
-      // 如果是客户端断开（如网络变化），需要特殊处理
-      if (reason === "io client disconnect" || reason === "io server disconnect") {
+      // 服务端主动踢人不会自动重连，要自己补
+      if (
+        reason === "io client disconnect" ||
+        reason === "io server disconnect"
+      ) {
         this.scheduleReconnect();
       }
     });
 
     this.socket.on("connect", () => {
-      this.reconnectAttempts = 0;
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);
         this.reconnectTimer = null;
       }
     });
 
-    this.socket.on("connect_error", () => {
-      this.reconnectAttempts++;
-      if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
-        console.warn("MessageSocket: Max reconnection attempts reached");
-      }
+    this.socket.on("connect_error", (error: Error & { data?: unknown }) => {
+      // 401 = token 过期：留着让 socket.io 用最新 token 继续试，别把连接判死刑
+      console.warn(
+        "MessageSocket: connect_error",
+        error?.message,
+        (error as { data?: unknown })?.data,
+      );
+    });
+
+    this.socket.on("error", (payload: MessageSocketErrorPayload) => {
+      console.warn(
+        "MessageSocket: server error",
+        payload?.code,
+        payload?.message,
+      );
     });
   }
 
   private setupVisibilityHandler() {
     if (typeof document === "undefined") return;
 
-    // 清理旧的事件监听
     if (this.visibilityHandler) {
       document.removeEventListener("visibilitychange", this.visibilityHandler);
     }
 
     this.visibilityHandler = () => {
       if (document.visibilityState === "visible") {
-        // 页面回到前台，检查连接状态
-        if (this.socket && !this.socket.connected && this.token && !this.isManualDisconnect) {
-          console.log("MessageSocket: Page visible, reconnecting...");
+        if (
+          this.socket &&
+          !this.socket.connected &&
+          this.token &&
+          !this.isManualDisconnect
+        ) {
           this.socket.connect();
         }
       }
@@ -227,7 +243,6 @@ class MessageSocketClient {
   private setupNetworkHandlers() {
     if (typeof window === "undefined") return;
 
-    // 清理旧的事件监听
     if (this.onlineHandler) {
       window.removeEventListener("online", this.onlineHandler);
     }
@@ -236,14 +251,18 @@ class MessageSocketClient {
     }
 
     this.onlineHandler = () => {
-      console.log("MessageSocket: Network online");
-      if (this.socket && !this.socket.connected && this.token && !this.isManualDisconnect) {
+      if (
+        this.socket &&
+        !this.socket.connected &&
+        this.token &&
+        !this.isManualDisconnect
+      ) {
         this.socket.connect();
       }
     };
 
     this.offlineHandler = () => {
-      console.log("MessageSocket: Network offline");
+      console.warn("MessageSocket: network offline");
     };
 
     window.addEventListener("online", this.onlineHandler);
@@ -264,137 +283,139 @@ class MessageSocketClient {
   disconnect() {
     this.isManualDisconnect = true;
 
-    this.rejectPendingRequests();
-
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
     }
 
-    if (this.visibilityHandler) {
+    if (this.visibilityHandler && typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", this.visibilityHandler);
-      this.visibilityHandler = null;
     }
+    this.visibilityHandler = null;
 
-    if (this.onlineHandler) {
-      window.removeEventListener("online", this.onlineHandler);
-      this.onlineHandler = null;
+    if (typeof window !== "undefined") {
+      if (this.onlineHandler) {
+        window.removeEventListener("online", this.onlineHandler);
+      }
+      if (this.offlineHandler) {
+        window.removeEventListener("offline", this.offlineHandler);
+      }
     }
-
-    if (this.offlineHandler) {
-      window.removeEventListener("offline", this.offlineHandler);
-      this.offlineHandler = null;
-    }
+    this.onlineHandler = null;
+    this.offlineHandler = null;
 
     this.socket?.disconnect();
     this.socket = null;
     this.token = null;
-    this.reconnectAttempts = 0;
   }
 
-  private rejectPendingRequests() {
-    this.pendingResponses.forEach((channel, responseEvent) => {
-      channel.queue.forEach((entry) => {
-        clearTimeout(entry.timer);
-        entry.reject(
-          new Error(`Message websocket disconnected: ${responseEvent}`),
-        );
-      });
-
-      this.socket?.off(responseEvent, channel.handler);
-    });
-
-    this.pendingResponses.clear();
-  }
-
+  /**
+   * 请求 + ack 回调：服务端对业务事件都回 ack（内容与同名响应事件一致）。
+   * 不要再靠「监听响应事件」配对 —— privateMessage 既是 ack 内容也是别人的广播，
+   * 一旦同时有两个请求就分不清谁是谁的。
+   */
   request<TResponse>(
     eventName: string,
-    responseEvent: string,
     payload?: Record<string, unknown>,
     timeoutMs = SOCKET_REQUEST_TIMEOUT,
   ): Promise<TResponse> {
     return new Promise<TResponse>((resolve, reject) => {
       const socket = this.socket;
 
-      if (!socket) {
+      if (!socket || !socket.connected) {
         reject(new Error("Message websocket is not connected"));
         return;
       }
 
-      let channel = this.pendingResponses.get(responseEvent);
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) {
+          return;
+        }
 
-      if (!channel) {
-        const handler = (response: unknown) => {
-          const current = this.pendingResponses.get(responseEvent);
-          const next = current?.queue[0];
+        settled = true;
+        reject(new Error(`Message websocket request timed out: ${eventName}`));
+      }, timeoutMs);
 
-          if (!current || !next) {
-            return;
-          }
+      socket.emit(eventName, payload ?? {}, (response: unknown) => {
+        if (settled) {
+          return;
+        }
 
-          this.settle(responseEvent, next, null, response);
-        };
+        settled = true;
+        clearTimeout(timer);
 
-        channel = { handler, queue: [] };
-        this.pendingResponses.set(responseEvent, channel);
-        socket.on(responseEvent, handler);
-      }
+        if (isErrorPayload(response)) {
+          reject(toSocketError(response));
+          return;
+        }
 
-      const entry: PendingRequest = {
-        resolve: (value) => resolve(value as TResponse),
-        reject,
-        timer: setTimeout(() => {
-          this.settle(
-            responseEvent,
-            entry,
-            new Error(`Message websocket request timed out: ${eventName}`),
-          );
-        }, timeoutMs),
-      };
-
-      // 服务端响应不带请求标识，按 FIFO 与本次请求配对，
-      // 避免并发时两个监听互相 resolve、或 off 掉对方的监听
-      channel.queue.push(entry);
-      socket.emit(eventName, payload);
+        resolve(response as TResponse);
+      });
     });
   }
 
-  private settle(
-    responseEvent: string,
-    entry: PendingRequest,
-    error: Error | null,
-    response?: unknown,
-  ): void {
-    const channel = this.pendingResponses.get(responseEvent);
+  /** 发私信：to_user_id 必须字符串 uid，message_kind 别写成 messageKind */
+  sendPrivateMessage(
+    toUserId: string,
+    content: string,
+    messageKind = "text",
+    payload?: Record<string, unknown>,
+  ): Promise<MessageSocketListItem> {
+    return this.request<MessageSocketListItem>("sendMessage", {
+      to_user_id: toUserId,
+      type: "private",
+      message_kind: messageKind,
+      content,
+      ...(payload ? { payload } : {}),
+    });
+  }
 
-    if (!channel) {
+  markPrivateMessagesRead(messageIds: string[]): Promise<unknown> {
+    if (messageIds.length === 0) return Promise.resolve(null);
+    return this.request("readPrivateMessages", { message_ids: messageIds });
+  }
+
+  readPrivateConversation(userId: string): Promise<unknown> {
+    return this.request("readPrivateConversation", { user_id: userId });
+  }
+
+  recallPrivateMessage(
+    messageId: string,
+    reason?: string,
+  ): Promise<MessageSocketListItem> {
+    return this.request<MessageSocketListItem>("recallPrivateMessage", {
+      message_id: messageId,
+      ...(reason ? { reason } : {}),
+    });
+  }
+
+  // 订阅类事件服务端只回 userStatus，不保证 ack，走裸 emit
+  subscribeUserStatus(userId: string) {
+    this.emit("subscribeUserStatus", { user_id: userId });
+  }
+
+  unsubscribeUserStatus(userId: string) {
+    this.emit("unsubscribeUserStatus", { user_id: userId });
+  }
+
+  emit(eventName: string, payload?: Record<string, unknown>) {
+    const socket = this.socket;
+
+    if (!socket || !socket.connected) {
+      console.warn(`MessageSocket: Cannot emit ${eventName}, not connected`);
       return;
     }
 
-    const index = channel.queue.indexOf(entry);
-
-    if (index === -1) {
-      return;
-    }
-
-    channel.queue.splice(index, 1);
-    clearTimeout(entry.timer);
-
-    if (channel.queue.length === 0) {
-      this.socket?.off(responseEvent, channel.handler);
-      this.pendingResponses.delete(responseEvent);
-    }
-
-    if (error) {
-      entry.reject(error);
-      return;
-    }
-
-    entry.resolve(response);
+    socket.emit(eventName, payload);
   }
 
   get instance() {
     return this.socket;
+  }
+
+  get isConnected(): boolean {
+    return Boolean(this.socket?.connected);
   }
 }
 

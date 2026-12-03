@@ -219,8 +219,8 @@ function applyPrivateMessagePreview(
     return null;
   }
 
-  const senderId = String(message.senderId || "");
-  const receiverId = String(message.receiverId || "");
+  const senderId = String(message.sender_id || "");
+  const receiverId = String(message.receiver_id || "");
   const counterpartId =
     senderId === currentUserId ? receiverId : receiverId === currentUserId ? senderId : "";
 
@@ -240,63 +240,23 @@ function applyPrivateMessagePreview(
   const nextConversation: MessageDropdownItem = {
     ...existingConversation,
     content: message.content || existingConversation.content,
-    createdAt: message.createdAt || existingConversation.createdAt,
+    createdAt: message.created_at || existingConversation.createdAt,
     isRead: !isIncoming,
     unreadCount: isIncoming
       ? Math.max(1, Number(existingConversation.unreadCount || 0) + 1)
       : 0,
-    messageKind: message.messageKind || existingConversation.messageKind,
+    messageKind: message.message_kind || existingConversation.messageKind,
     payload:
       (message.payload as Record<string, unknown> | null | undefined) ??
       existingConversation.payload,
-    recalledAt:
-      ("recalledAt" in message ? (message.recalledAt as string | undefined) : undefined) ??
-      existingConversation.recalledAt,
-    isRecalled:
-      ("isRecalled" in message
-        ? (message.isRecalled as boolean | undefined)
-        : undefined) ?? existingConversation.isRecalled,
+    recalledAt: message.recalled_at ?? existingConversation.recalledAt,
+    isRecalled: message.is_recalled ?? existingConversation.isRecalled,
   };
 
   return [
     nextConversation,
     ...messages.filter((item) => item.id !== existingConversation.id),
   ].slice(0, DEFAULT_LIMIT);
-}
-
-function normalizeSocketPrivateConversation(
-  conversation: MessageSocketPrivateConversationPayload,
-): MessageDropdownItem {
-  const counterpartName =
-    conversation.counterpart?.nickname ||
-    conversation.counterpart?.username ||
-    "Private Chat";
-  const latestMessage = conversation.latestMessage;
-  const itemId =
-    conversation.conversationId ||
-    latestMessage?.id ||
-    conversation.counterpart?.id ||
-    "";
-
-  return {
-    id: itemId,
-    type: "private",
-    title: counterpartName,
-    content: latestMessage?.content || "",
-    createdAt: conversation.lastMessageAt || latestMessage?.createdAt || "",
-    isRead: (conversation.unreadCount || 0) <= 0,
-    href: buildMessageCenterHref(
-      "private",
-      conversation.counterpart?.id || itemId,
-    ),
-    avatarUrl: conversation.counterpart?.avatar,
-    counterpartId: conversation.counterpart?.id,
-    unreadCount: conversation.unreadCount || 0,
-    messageKind: latestMessage?.messageKind,
-    payload: (latestMessage?.payload as Record<string, unknown> | null) || null,
-    recalledAt: latestMessage?.recalledAt || undefined,
-    isRecalled: Boolean((latestMessage as { isRecalled?: boolean } | null | undefined)?.isRecalled),
-  };
 }
 
 function cleanupSocketListeners() {
@@ -327,23 +287,22 @@ function normalizeMessageItem(
     type,
     title: message.title || "",
     content: message.content || "",
-    createdAt: ("created_at" in message ? message.created_at : "createdAt" in message ? message.createdAt : "") || "",
-    isRead: Boolean("is_read" in message ? message.is_read : "isRead" in message && message.isRead),
+    createdAt: message.created_at || "",
+    isRead: Boolean(message.is_read),
     href,
-    messageKind: "messageKind" in message ? message.messageKind : undefined,
+    // message_kind / recalled_at / is_recalled 只有私信 DTO 带，站内消息没有
+    messageKind: "message_kind" in message ? message.message_kind : undefined,
     payload:
       "payload" in message
         ? ((message.payload as Record<string, unknown> | null | undefined) ?? null)
         : null,
-    recalledAt:
-      "recalledAt" in message ? (message.recalledAt as string | undefined) : undefined,
-    isRecalled:
-      "isRecalled" in message ? Boolean(message.isRecalled) : false,
+    recalledAt: "recalled_at" in message ? message.recalled_at : undefined,
+    isRecalled: "is_recalled" in message ? Boolean(message.is_recalled) : false,
   };
 }
 
 function normalizePrivateConversation(
-  conversation: PrivateConversationItem,
+  conversation: PrivateConversationItem | MessageSocketPrivateConversationPayload,
 ): MessageDropdownItem {
   const counterpartName =
     conversation.counterpart?.nickname ||
@@ -367,7 +326,7 @@ function normalizePrivateConversation(
       "private",
       conversation.counterpart?.id || itemId,
     ),
-    avatarUrl: conversation.counterpart?.avatar,
+    avatarUrl: conversation.counterpart?.avatar ?? undefined,
     counterpartId: conversation.counterpart?.id,
     unreadCount: conversation.unread_count || 0,
     messageKind: latestMessage?.message_kind,
@@ -385,13 +344,14 @@ async function fetchMessageList(
     const socketResponse = socket?.connected
       ? await messageSocketClient.request<MessageSocketPrivateConversationsResponse>(
           "getPrivateConversations",
-          "privateConversations",
           { limit: DEFAULT_LIMIT },
         )
       : null;
 
-    return socketResponse?.data
-      ? socketResponse.data.map(normalizeSocketPrivateConversation)
+    const socketList = socketResponse?.list ?? socketResponse?.data;
+
+    return socketList
+      ? socketList.map(normalizePrivateConversation)
       : (
           (
             await messageControllerGetPrivateConversations({
@@ -532,10 +492,7 @@ export const useMessageNotificationStore = create<MessageNotificationState>()(
       try {
         const socket = messageSocketClient.instance;
         const unreadSummary = socket?.connected
-          ? await messageSocketClient.request<UnreadCount>(
-              "getUnreadCount",
-              "unreadCount",
-            )
+          ? await messageSocketClient.request<UnreadCount>("getUnreadCount")
           : (await messageControllerGetUnreadCount()).data?.data ?? null;
 
         set({
@@ -674,7 +631,7 @@ export const useMessageNotificationStore = create<MessageNotificationState>()(
       const handlePrivateConversationUpdated = (
         payload: MessageSocketPrivateConversationPayload,
       ) => {
-        const normalized = normalizeSocketPrivateConversation(payload);
+        const normalized = normalizePrivateConversation(payload);
 
         set((state) => {
           const nextState: Partial<MessageNotificationState> = {};
@@ -836,11 +793,20 @@ export const useMessageNotificationStore = create<MessageNotificationState>()(
         }
 
         // 显示系统通知 (Windows Toast Notification)
-        if (type === "private" && String(message.senderId) !== currentUserId) {
-          const content = message.isRecalled
+        if (type === "private" && String(message.sender_id) !== currentUserId) {
+          // 私信 DTO 没有 counterpart_id，对方 = 收发双方里不是我的那个
+          const counterpartId =
+            String(message.sender_id) === currentUserId
+              ? message.receiver_id
+              : message.sender_id;
+          const content = message.is_recalled
             ? "[已撤回]"
             : message.content || "[图片]";
-          const senderName = message.sender?.nickname || message.sender?.username || message.title || "新消息";
+          const senderName =
+            message.sender?.nickname ||
+            message.sender?.username ||
+            message.title ||
+            "新消息";
           showNotification(senderName, {
             body: content,
             icon: message.sender?.avatar || "/favicon.ico",
@@ -848,8 +814,12 @@ export const useMessageNotificationStore = create<MessageNotificationState>()(
             requireInteraction: false,
             onClick: () => {
               window.focus();
-              const href = buildMessageCenterHref("private", message.counterpartId!);
-              window.location.href = href;
+              if (counterpartId) {
+                window.location.href = buildMessageCenterHref(
+                  "private",
+                  counterpartId,
+                );
+              }
             },
           });
         }

@@ -782,6 +782,8 @@
       "recalledMessageByOther": "This message was recalled",
       "recalledPreview": "A message was recalled",
       "recallReasonDefault": "Sent by mistake",
+      "sendFailed": "Failed to send, please try again",
+      "recallFailed": "Failed to recall, please try again",
       "imageOnlyPreview": "[Image]"
     },
     "blockConfirmTitle": "Confirm Block",
