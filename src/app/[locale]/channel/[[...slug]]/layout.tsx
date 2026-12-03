@@ -58,10 +58,10 @@ export async function generateMetadata({ params }: ChannelLayoutProps) {
       title,
       description,
       images:
-        currentChannel.cover || currentChannel.avatar
+        currentChannel.cover?.origin || currentChannel.avatar?.origin
           ? [
               {
-                url: currentChannel.cover || currentChannel.avatar,
+                url: currentChannel.cover?.origin || currentChannel.avatar?.origin,
                 width: 1200,
                 height: 630,
                 alt: currentChannel.name,
@@ -74,8 +74,8 @@ export async function generateMetadata({ params }: ChannelLayoutProps) {
       title,
       description,
       images:
-        currentChannel.cover || currentChannel.avatar
-          ? [currentChannel.cover || currentChannel.avatar]
+        currentChannel.cover?.origin || currentChannel.avatar?.origin
+          ? [currentChannel.cover?.origin || currentChannel.avatar?.origin]
           : undefined,
     },
   };
@@ -108,8 +108,8 @@ export default async function ChannelLayout({
         <ImageWithFallback
           quality={95}
           src={
-            currentChannel?.background ||
-            currentChannel?.avatar ||
+            currentChannel?.background?.origin ||
+            currentChannel?.avatar?.origin ||
             emptyPng
           }
           fill

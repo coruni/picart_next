@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { ChevronDown, Loader2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ImageWithFallback } from "../shared/ImageWithFallback";
+import { getImageUrl, ImageWithFallback } from "../shared/ImageWithFallback";
 
 export type CategoryOption = {
   value: string;
@@ -95,13 +95,13 @@ export const CategorySelect = ({
       requestAbortControllerRef.current = abortController;
       setLoading(true);
       try {
-        const numericParentId = parentId ? Number(parentId) : undefined;
+        const filterParentId = parentId || undefined;
         const response = await categoryControllerFindAll({
           query: {
             page: pageToLoad,
             limit: PAGE_SIZE,
             ...(query.trim() ? { name: query.trim() } : {}),
-            ...(numericParentId ? { parentId: numericParentId } : {}),
+            ...(filterParentId ? { parent_id: filterParentId } : {}),
           },
           signal: abortController.signal,
         });
@@ -114,21 +114,20 @@ export const CategorySelect = ({
         const categories = Array.isArray(rawCategories) ? rawCategories : [];
         const mappedOptions = categories
           .filter((category) =>
-            numericParentId
-              ? category.parent_id === String(numericParentId)
+            filterParentId
+              ? category.parent_id === filterParentId
               : !category.parent_id || category.parent_id === "0",
           )
           .map((category) => ({
             value: String(category.id),
             label: category.name ?? "",
-            ...(category.avatar ? { avatar: category.avatar } : {}),
+            ...(category.avatar ? { avatar: getImageUrl(category.avatar) } : {}),
           }));
 
-        const meta = (response.data?.data as { meta?: { totalPages?: number } })
-          ?.meta;
+        const meta = response.data?.data?.meta;
         setHasMore(
-          typeof meta?.totalPages === "number"
-            ? pageToLoad < meta.totalPages
+          typeof meta?.total_pages === "number"
+            ? pageToLoad < meta.total_pages
             : mappedOptions.length >= PAGE_SIZE,
         );
         setPage(pageToLoad);

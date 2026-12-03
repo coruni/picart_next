@@ -94,9 +94,9 @@ export function DashboardBannersPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
-              {item.image_url ? (
+              {item.image_url?.origin ? (
                 <ImageWithFallback
-                  src={item.image_url}
+                  src={item.image_url?.origin}
                   alt={item.title || "banner"}
                   fill
                   className="object-cover"
@@ -261,7 +261,7 @@ export function DashboardBannersPage() {
         }}
         getRowKey={(item) =>
           item.id ||
-          `${item.title || "banner"}-${item.link_url || item.image_url || ""}`
+          `${item.title || "banner"}-${item.link_url || item.image_url?.origin || ""}`
         }
         emptyText={copy.empty.banners}
         className="h-full"
@@ -273,7 +273,7 @@ export function DashboardBannersPage() {
         initialValues={{
           title: editingItem?.title,
           description: editingItem?.description,
-          imageUrl: editingItem?.image_url,
+          imageUrl: editingItem?.image_url?.origin,
           linkUrl: editingItem?.link_url,
           sortOrder: editingItem?.sort_order,
           status: editingItem?.status,

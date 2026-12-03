@@ -6,6 +6,8 @@ import {
   articleControllerUpdate,
   categoryControllerFindAll,
   CreateArticleDto,
+  type DtoCreateArticleRequest,
+  type DtoUpdateArticleRequest,
   uploadControllerUploadFile,
 } from "@/api";
 import DownloadDialog from "@/components/article/DownloadDialog";
@@ -74,9 +76,6 @@ type CreatePostPageProps = {
   }>;
 };
 
-const toNumericTagIds = (value: string[]) =>
-  value.map((item) => Number(item)).filter((item) => Number.isFinite(item));
-
 export default function CreatePostPage(_props: CreatePostPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -130,7 +129,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
   const [_childSearching, setChildSearching] = useState(false);
 
   const initialParentCategoriesRef = useRef<CategoryOption[]>([]);
-  const childrenMapRef = useRef<Map<number, CategoryOption[]>>(new Map());
+  const childrenMapRef = useRef<Map<string, CategoryOption[]>>(new Map());
   const parentSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -190,14 +189,29 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
     async onSubmit(values) {
       const sanitizedContent = getLatestEditorContent(values.content);
       const body = {
-        ...values,
+        title: values.title,
+        cover: values.cover,
         content: sanitizedContent,
-        categoryId: Number(values.categoryId),
+        category_id: values.categoryId,
         sort: 0,
-        type: "mixed" as const,
-        tagIds: toNumericTagIds(values.tagIds),
-        tagNames: values.tagNames,
-      } as unknown as Parameters<typeof articleControllerCreate>[0]["body"];
+        type: "mixed",
+        tag_ids: values.tagIds,
+        tag_names: values.tagNames,
+        require_login: values.requireLogin,
+        require_follow: values.requireFollow,
+        require_payment: values.requirePayment,
+        require_membership: values.requireMembership,
+        list_require_login: values.listRequireLogin,
+        view_price: values.viewPrice,
+        allow_reprint: values.allowReprint,
+        downloads: values.downloads?.map((download) => ({
+          type: download.type === "telegram" ? "other" : download.type,
+          url: download.url,
+          password: download.password,
+          extraction_code: download.extractionCode,
+          visible_without_permission: download.visibleWithoutPermission,
+        })),
+      } satisfies DtoCreateArticleRequest & DtoUpdateArticleRequest;
 
       let newArticleId: string | undefined;
 
@@ -277,7 +291,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
         const article = response.data?.data;
         if (article) {
           setFieldValues({
-            cover: article.cover || "",
+            cover: article.cover?.origin || "",
             title: article.title || "",
             content: (latestContentRef.current = sanitizeRichTextHtml(
               article.content || "",
@@ -330,16 +344,16 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
             };
 
             const existingChildren =
-              childrenMapRef.current.get(parentIdNum) || [];
+              childrenMapRef.current.get(String(parentIdNum)) || [];
             if (!existingChildren.some((c) => c.value === categoryIdStr)) {
-              childrenMapRef.current.set(parentIdNum, [
+              childrenMapRef.current.set(String(parentIdNum), [
                 ...existingChildren,
                 childOption,
               ]);
             }
 
             setSelectedParentId(String(parentIdNum));
-            setChildCategories(childrenMapRef.current.get(parentIdNum) || []);
+            setChildCategories(childrenMapRef.current.get(String(parentIdNum)) || []);
             setShowChildSelect(true);
           } else {
             const parentOption: CategoryOption = {
@@ -417,7 +431,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
 
   const handleParentCategoryChange = (value: string) => {
     setSelectedParentId(value);
-    const parentId = parseInt(value, 10);
+    const parentId = value;
     const children = childrenMapRef.current.get(parentId) || [];
     setChildCategories(children);
     setFieldValues({ categoryId: "" });
@@ -471,7 +485,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
             .map((cat) => ({
               value: String(cat.id),
               label: cat.name ?? "",
-              ...(cat.avatar ? { avatar: cat.avatar } : {}),
+              ...(cat.avatar?.origin ? { avatar: cat.avatar.origin } : {}),
             }));
           setParentCategories(parents);
         }
@@ -498,7 +512,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
     if (childSearchTimerRef.current) clearTimeout(childSearchTimerRef.current);
 
     if (!query.trim()) {
-      const parentId = parseInt(selectedParentId, 10);
+      const parentId = selectedParentId;
       const cached = childrenMapRef.current.get(parentId) || [];
       const currentSelectedId = values.categoryId;
       if (
@@ -524,10 +538,10 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
       childSearchAbortControllerRef.current = abortController;
       setChildSearching(true);
       try {
-        const parentId = parseInt(selectedParentId, 10);
+        const parentId = selectedParentId;
         const currentSelectedId = values.categoryId;
         const response = await categoryControllerFindAll({
-          query: { name: query, parent_id: parentId },
+          query: { name: query, parent_id: selectedParentId },
           signal: abortController.signal,
         });
         if (
@@ -541,7 +555,7 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
             .map((cat) => ({
               value: String(cat.id),
               label: cat.name ?? "",
-              ...(cat.avatar ? { avatar: cat.avatar } : {}),
+              ...(cat.avatar?.origin ? { avatar: cat.avatar.origin } : {}),
             }));
 
           if (
@@ -1075,9 +1089,9 @@ export default function CreatePostPage(_props: CreatePostPageProps) {
                           </div>
                           <div className="flex items-center gap-3">
                             <div className="relative h-10 w-10 overflow-hidden rounded-full bg-muted">
-                              {currentUser?.avatar ? (
+                              {currentUser?.avatar?.origin ? (
                                 <ImageWithFallback
-                                  src={currentUser.avatar}
+                                  src={currentUser.avatar.origin}
                                   alt={
                                     currentUser.nickname ||
                                     currentUser.username ||

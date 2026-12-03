@@ -262,10 +262,10 @@ export async function generateArticleMetadata(
       url: getLocalizedPath(locale, path),
       title: article.title,
       description,
-      images: article.cover
+      images: article.cover?.origin
         ? [
             {
-              url: article.cover,
+              url: article.cover?.origin,
               width: 1200,
               height: 630,
               alt: article.title,
@@ -278,7 +278,7 @@ export async function generateArticleMetadata(
       card: "summary_large_image",
       title: article.title,
       description,
-      images: article.cover ? [article.cover] : undefined,
+      images: article.cover?.origin ? [article.cover?.origin] : undefined,
     },
   };
 }
@@ -313,10 +313,10 @@ export async function generateAuthorMetadata(
       url: getLocalizedPath(locale, path),
       title,
       description,
-      images: author.avatar
+      images: author.avatar?.origin
         ? [
             {
-              url: author.avatar,
+              url: author.avatar?.origin,
               width: 400,
               height: 400,
               alt: title,
@@ -328,7 +328,7 @@ export async function generateAuthorMetadata(
       card: "summary",
       title,
       description,
-      images: author.avatar ? [author.avatar] : undefined,
+      images: author.avatar?.origin ? [author.avatar?.origin] : undefined,
     },
   };
 }
@@ -394,7 +394,7 @@ export async function generateTagMetadata(
   const title = `#${tag.name}`;
   const description =
     tag.description || `${tag.article_count || 0} articles · ${tag.follow_count || 0} followers`;
-  const coverImage = tag.cover || tag.avatar || undefined;
+  const coverImage = tag.cover?.origin || tag.avatar?.origin || undefined;
 
   return {
     title,
@@ -456,10 +456,10 @@ export async function generateCollectionMetadata(
     config?.seo_long_tail_keywords,
   ]);
   const previewImage =
-    (typeof collection.cover === "string" && collection.cover) ||
-    (typeof collection.avatar === "string" && collection.avatar) ||
-    collection.user?.background ||
-    collection.user?.avatar;
+    collection.cover?.origin ||
+    collection.avatar?.origin ||
+    collection.user?.background?.origin ||
+    collection.user?.avatar?.origin;
 
   return {
     title,

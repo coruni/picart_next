@@ -1,14 +1,30 @@
 "use client";
 
+import type { DtoImageDto } from "@/api/types.gen";
 import ImageBlock from "@/assets/images/placeholder/image_blocked.webp";
 import imageError from "@/assets/images/placeholder/image_error.webp";
 import ImagePending from "@/assets/images/placeholder/image_pending.webp";
 import imagePlaceholder from "@/assets/images/placeholder/image_placeholder.webp";
 import { cn } from "@/lib";
+import { getImageUrl as getLegacyImageUrl, type ImageInfo, type ImageSize } from "@/types/image";
 import type { StaticImageData } from "next/image";
 import Image, { type ImageProps } from "next/image";
 import type StaticImport from "next/image.js";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+export type ComponentImage = string | ImageInfo | DtoImageDto;
+
+export function getImageUrl(image: ComponentImage | undefined, size: ImageSize = "original"): string {
+  if (!image) return "";
+  if (typeof image === "string") return image;
+  if ("url" in image) return getLegacyImageUrl(image, size);
+  const preferred = size === "original" ? image.origin : size === "thumb" ? image.small : image[size];
+  return preferred || image.origin || image.large || image.medium || image.small || "";
+}
+
+export function getImageUrls(images: ComponentImage[] | undefined, size: ImageSize = "original"): string[] {
+  return images?.map((image) => getImageUrl(image, size)) || [];
+}
 
 // StaticRequire is not exported by next/image, reconstruct it inline
 type StaticRequire = { default: StaticImageData };
@@ -17,6 +33,7 @@ type AnySrc =
   | StaticImageData
   | StaticRequire
   | typeof StaticImport
+  | DtoImageDto
   | undefined;
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -31,9 +48,12 @@ function toSrcString(src: AnySrc): string {
   if (!src) return "";
   if (typeof src === "string") return src;
   // StaticRequire: { default: StaticImageData }
-  if ("default" in (src as object)) return (src as StaticRequire).default.src;
+  if ("default" in src) return src.default.src;
   // StaticImageData: { src: string }
-  if ("src" in (src as object)) return (src as StaticImageData).src;
+  if ("src" in src) return src.src;
+  if (typeof src === "object") {
+    return src.origin || src.large || src.medium || src.small || "";
+  }
   return "";
 }
 
@@ -65,8 +85,11 @@ const imageCache = new Map<string, CacheStatus>();
 
 type LoadStatus = "idle" | "loading" | "loaded" | "error";
 
-type ImageWithFallbackProps = Omit<ImageProps, "onError"> & {
+type ImageWithFallbackProps = Omit<ImageProps, "onError" | "src"> & {
+  src: ImageProps["src"] | DtoImageDto;
   wrapperClassName?: string;
+  /** 流式图片加载前的占位高度，加载成功后恢复自然高度。 */
+  loadingHeight?: number;
   placeholderSrc?: AnySrc;
   errorSrc?: AnySrc;
   onError?: (event: React.SyntheticEvent<HTMLImageElement, Event>) => void;
@@ -84,6 +107,7 @@ export function ImageWithFallback({
   alt,
   className,
   wrapperClassName,
+  loadingHeight,
   placeholderSrc = DEFAULT_PLACEHOLDER,
   errorSrc = DEFAULT_ERROR,
   src,
@@ -290,7 +314,9 @@ export function ImageWithFallback({
         <span
           aria-hidden
           className="block w-full"
-          style={{ paddingBottom: "56.25%" }}
+          style={loadingHeight === undefined
+            ? { paddingBottom: "56.25%" }
+            : { height: loadingHeight }}
         />
       )}
 
@@ -302,7 +328,9 @@ export function ImageWithFallback({
           width={1}
           height={1}
           unoptimized
-          style={style}
+          style={loadingHeight !== undefined && !isLoaded
+            ? { ...style, position: "absolute", inset: 0 }
+            : style}
           className={cn(
             "w-full h-auto transition-opacity duration-300",
             isLoaded ? "opacity-100" : "opacity-0",

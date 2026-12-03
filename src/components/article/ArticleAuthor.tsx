@@ -135,7 +135,7 @@ export function ArticleAuthor({
             href={`/account/${author?.id}`}
             className="flex items-center leading-5 space-x-1"
           >
-            <span className={cn("truncate font-bold hover:text-primary", author?.isMember )}>
+            <span className={cn("truncate font-bold hover:text-primary", author?.is_member )}>
               {(author?.nickname || author?.username) as string}
             </span>
             {author?.certification && (

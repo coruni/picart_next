@@ -7,7 +7,7 @@ import {
   decorationControllerUnuseDecoration,
   decorationControllerUseDecoration,
 } from "@/api";
-import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
+import { getImageUrl, ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogOverlay } from "@/components/ui/Dialog";
 import { MODAL_IDS } from "@/lib/modal-helpers";
@@ -53,7 +53,7 @@ function resolveBadgeDescription(item: SelectedAchievement | null): string {
 function resolveBadgeImage(item: SelectedAchievement | null): string {
   if (!item) return "";
   if (item.isOwned) {
-    return item.decoration?.image_url || "";
+    return getImageUrl(item.decoration?.image_url);
   }
   return item.decoration?.imageUrl || "";
 }

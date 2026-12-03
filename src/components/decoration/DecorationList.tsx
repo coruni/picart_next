@@ -120,7 +120,7 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
                 <div className="flex items-center justify-center aspect-square rounded-xl bg-background relative shrink-0 relative">
                   <ImageWithFallback
                     fill
-                    src={(decoration.decoration?.image_url ?? "")}
+                    src={decoration.decoration?.image_url?.origin ?? ""}
                     alt={(decoration.decoration?.name ?? "")}
                     className="object-cover p-4"
                   />
@@ -184,7 +184,7 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
               <div className="relative size-20 shrink-0">
                 <ImageWithFallback
                   fill
-                  src={(decoration.decoration?.image_url ?? "")}
+                  src={decoration.decoration?.image_url?.origin ?? ""}
                   alt={(decoration.decoration?.name ?? "")}
                   className="w-full h-full object-contain"
                 />

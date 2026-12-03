@@ -20,7 +20,7 @@ function resolveBadgeName(item: UserDecorationItem) {
 }
 
 function resolveBadgeImage(item: UserDecorationItem) {
-  return item.decoration?.image_url || "";
+  return item.decoration?.image_url?.origin || "";
 }
 
 function resolveBadgeEarnedAt(item: UserDecorationItem) {

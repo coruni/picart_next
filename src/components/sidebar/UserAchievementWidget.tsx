@@ -8,7 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { memo, useCallback } from "react";
 import { GuardedLink } from "../shared";
-import { ImageWithFallback } from "../shared/ImageWithFallback";
+import { getImageUrl, ImageWithFallback } from "../shared/ImageWithFallback";
 
 type UserDecoration = NonNullable<
   NonNullable<DecorationControllerGetUserDecorationsResponse["data"]>["list"]
@@ -55,7 +55,7 @@ const UserAchievementWidgetComponent = ({
           ?.filter(
             (achievement) =>
               achievement?.decoration?.image_url &&
-              !achievement?.decoration?.image_url.includes(
+              !getImageUrl(achievement?.decoration?.image_url).includes(
                 "default-achievement-badge.png",
               ),
           )

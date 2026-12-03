@@ -147,9 +147,9 @@ export function DashboardDecorationsPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
-              {item.image_url ? (
+              {item.image_url?.origin ? (
                 <ImageWithFallback
-                  src={item.image_url}
+                  src={item.image_url?.origin}
                   alt={(item.name ?? "")}
                   fill
                   className="object-cover"
@@ -441,7 +441,7 @@ export function DashboardDecorationsPage() {
           name: editingItem?.name,
           type: editingItem?.type,
           description: editingItem?.description,
-          imageUrl: editingItem?.image_url,
+          imageUrl: editingItem?.image_url?.origin,
           previewUrl: editingItem?.preview_url,
           rarity: editingItem?.rarity,
           obtainMethod: editingItem?.obtain_method,

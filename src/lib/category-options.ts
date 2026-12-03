@@ -3,7 +3,7 @@ import type { CategoryList } from "@/types";
 
 export type CategoryOptionsBundle = {
   parents: CategoryOption[];
-  childrenByParentId: Map<number, CategoryOption[]>;
+  childrenByParentId: Map<string, CategoryOption[]>;
 };
 
 /**
@@ -13,24 +13,24 @@ export function buildCategoryOptions(
   categories: CategoryList,
 ): CategoryOptionsBundle {
   const parents: CategoryOption[] = [];
-  const childrenByParentId = new Map<number, CategoryOption[]>();
+  const childrenByParentId = new Map<string, CategoryOption[]>();
 
   for (const category of categories) {
     if (!category.parent_id || category.parent_id === "0") {
       parents.push({
         value: String(category.id),
         label: (category.name ?? ""),
-        ...(category.avatar ? { avatar: category.avatar } : {}),
+        ...(category.avatar?.origin ? { avatar: category.avatar.origin } : {}),
       });
     }
 
     if (category.children && category.children.length > 0) {
       childrenByParentId.set(
-        Number(category.id ?? 0),
+        String(category.id ?? ""),
         category.children.map((child) => ({
           value: String(child.id),
           label: child.name ?? "",
-          ...(child.avatar ? { avatar: child.avatar } : {}),
+          ...(child.avatar?.origin ? { avatar: child.avatar.origin } : {}),
         })),
       );
     }

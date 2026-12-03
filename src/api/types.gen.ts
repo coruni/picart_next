@@ -3017,8 +3017,8 @@ export type DtoLoginRequest = {
 export type DtoLoginResultDto = {
     address?: string;
     article_count?: number;
-    avatar?: string;
-    background?: string;
+    avatar?: DtoImageDto;
+    background?: DtoImageDto;
     /**
      * ---- 时间字段：空时不传（时间没有"空"的自然表示，见规范 §一）----
      */
@@ -3116,13 +3116,16 @@ export type DtoLoginResultDto = {
 export type DtoArticleDto = {
     activity_id?: string;
     allow_reprint?: boolean;
-    author?: DtoAuthorBriefDto;
+    author?: DtoAuthorDto;
     author_id?: string;
     category?: DtoCategoryBriefDto;
     category_id?: string;
     comment_count?: number;
     content?: string;
-    cover?: string;
+    /**
+     * Cover 封面（对象：origin + large/medium/small）。
+     */
+    cover?: DtoImageDto;
     created_at?: string;
     download_count?: number;
     /**
@@ -3134,7 +3137,10 @@ export type DtoArticleDto = {
     favorite_count?: number;
     featured_at?: string;
     id?: string;
-    images?: Array<string>;
+    /**
+     * Images 图片列表（2026-12-02 起每项是「原图 + 三档缩略图」对象，不再是字符串）。
+     */
+    images?: Array<DtoImageDto>;
     is_disliked?: boolean;
     is_favorited?: boolean;
     is_featured?: boolean;
@@ -3167,6 +3173,9 @@ export type DtoArticleDto = {
      * UserReaction 当前用户对该文章的表态；未表态或未登录时为 ""（不是 null）。
      */
     user_reaction?: string;
+    /**
+     * VideoURL 视频地址（视频不做缩略图，保持字符串）。
+     */
     video_url?: string;
     view_price?: number;
     views?: number;
@@ -4144,9 +4153,9 @@ export type DtoTagBriefDto = {
 
 export type DtoTagDto = {
     article_count?: number;
-    avatar?: string;
-    background?: string;
-    cover?: string;
+    avatar?: DtoImageDto;
+    background?: DtoImageDto;
+    cover?: DtoImageDto;
     created_at?: string;
     /**
      * 字符串字段：值类型，空时 ""（原 service.TagView 用 *string + omitempty，
@@ -4482,14 +4491,6 @@ export type DtoUploadVideoProcessingDto = {
     video_bitrate?: string;
 };
 
-export type DtoUploadWatermarkDto = {
-    enabled?: boolean;
-    opacity?: number;
-    position?: string;
-    skip_scenes?: Array<string>;
-    text_template?: string;
-};
-
 export type DtoUserActivityProgressDto = {
     activity_id?: string;
     /**
@@ -4591,8 +4592,8 @@ export type DtoAuthorBriefDto = {
 export type DtoUserDto = {
     address?: string;
     article_count?: number;
-    avatar?: string;
-    background?: string;
+    avatar?: DtoImageDto;
+    background?: DtoImageDto;
     /**
      * ---- 时间字段：空时不传（时间没有"空"的自然表示，见规范 §一）----
      */
@@ -4691,8 +4692,8 @@ export type DtoUserDto = {
 export type DtoUserProfileDto = {
     address?: string;
     article_count?: number;
-    avatar?: string;
-    background?: string;
+    avatar?: DtoImageDto;
+    background?: DtoImageDto;
     /**
      * ---- 时间字段：空时不传（时间没有"空"的自然表示，见规范 §一）----
      */
@@ -4819,7 +4820,7 @@ export type DtoBannerDto = {
     created_at?: string;
     description?: string;
     id?: string;
-    image_url?: string;
+    image_url?: DtoImageDto;
     link_url?: string;
     sort_order?: number;
     status?: string;
@@ -4917,13 +4918,13 @@ export type DtoCategoryBriefDto = {
 
 export type DtoCategoryDto = {
     article_count?: number;
-    avatar?: string;
-    background?: string;
+    avatar?: DtoImageDto;
+    background?: DtoImageDto;
     /**
      * Children 子分类（tree=true 或详情时填充；叶节点是 [] 不是 null）。
      */
     children?: Array<DtoCategoryDto>;
-    cover?: string;
+    cover?: DtoImageDto;
     created_at?: string;
     description?: string;
     follow_count?: number;
@@ -4960,6 +4961,10 @@ export type DtoCertificationDto = {
     slogan?: string;
     status?: string;
     type?: string;
+    /**
+     * TypeName 身份展示名（如「创作者」），直接用于角标文案，前端不必自己维护映射。
+     */
+    type_name?: string;
     user_id?: string;
 };
 
@@ -5008,8 +5013,8 @@ export type DtoCollectionCheckDto = {
 };
 
 export type DtoCollectionDetailDto = {
-    avatar?: string;
-    cover?: string;
+    avatar?: DtoImageDto;
+    cover?: DtoImageDto;
     /**
      * 时间必有值（DB 记录的 created_at / updated_at），用 RFC3339 字符串。
      */
@@ -5032,8 +5037,8 @@ export type DtoCollectionDetailDto = {
 };
 
 export type DtoCollectionDto = {
-    avatar?: string;
-    cover?: string;
+    avatar?: DtoImageDto;
+    cover?: DtoImageDto;
     /**
      * 时间必有值（DB 记录的 created_at / updated_at），用 RFC3339 字符串。
      */
@@ -5081,13 +5086,13 @@ export type DtoCommentDto = {
      */
     article?: DtoCommentArticleBriefDto;
     article_id?: string;
-    author?: DtoAuthorBriefDto;
+    author?: DtoAuthorDto;
     author_id?: string;
     content?: string;
     created_at?: string;
     floor?: number;
     id?: string;
-    images?: Array<string>;
+    images?: Array<DtoImageDto>;
     is_liked?: boolean;
     is_pinned?: boolean;
     likes?: number;
@@ -5445,7 +5450,7 @@ export type DtoDecorationDto = {
     created_at?: string;
     description?: string;
     id?: string;
-    image_url?: string;
+    image_url?: DtoImageDto;
     /**
      * ---- 归属 / 装备状态（前端交接单第三版 §二.5）----
      *
@@ -5571,7 +5576,7 @@ export type DtoEmojiDto = {
      */
     type?: string;
     updated_at?: string;
-    url?: string;
+    url?: DtoImageDto;
     use_count?: number;
     user_id?: string;
     width?: number;
@@ -5668,11 +5673,22 @@ export type DtoApplyCertificationRequest = {
     organization_name?: string;
     real_name?: string;
     slogan?: string;
+    /**
+     * Type 认证身份类型 code，**必须是 GET /user/certification/types 里返回的某个 code**
+     * （2026-12-02：身份有多种，存表可后台增减，客户端不要写死）。
+     * 传不存在的 code → 10008；传已停用（enabled=false）的 code → 20032。
+     */
     type: string;
 };
 
 export type DtoAuditCertificationRequest = {
+    /**
+     * Reason 审核意见（拒绝时建议填写，会回显给申请人）。
+     */
     reason?: string;
+    /**
+     * Status 审核结论：**只有 APPROVED / REJECTED 两个合法值**（PENDING/REVOKED 传进来是 10008）。
+     */
     status: string;
 };
 
@@ -5845,6 +5861,10 @@ export type DtoCertificationBriefDto = {
     real_name?: string;
     slogan?: string;
     type?: string;
+    /**
+     * TypeName 身份展示名（「创作者」/「观测者」/「审核员」/「评论家」…），角标直接显示。
+     */
+    type_name?: string;
 };
 
 export type DtoChangePasswordRequest = {
@@ -6260,7 +6280,7 @@ export type DtoCommentArticleBriefDto = {
 };
 
 export type DtoCommentParentBriefDto = {
-    author?: DtoAuthorBriefDto;
+    author?: DtoAuthorDto;
     author_id?: string;
     content?: string;
     created_at?: string;
@@ -6278,11 +6298,153 @@ export type DtoDecorationArticleBriefDto = {
 export type DtoDecorationBriefDto = {
     bubble_color?: string;
     id?: string;
-    image_url?: string;
+    image_url?: DtoImageDto;
     name?: string;
     preview_url?: string;
     rarity?: string;
     type?: string;
+};
+
+export type DtoThumbnailsDto = {
+    /**
+     * Large 长边 1920px 缩略图（大图查看）。
+     */
+    large?: string;
+    /**
+     * Medium 长边 1024px 缩略图（详情页）。
+     */
+    medium?: string;
+    /**
+     * Small 长边 480px 缩略图（卡片）。
+     */
+    small?: string;
+    /**
+     * Thumb 长边 200px 缩略图（列表小图 / 头像位）。
+     */
+    thumb?: string;
+};
+
+export type DtoImageDto = {
+    /**
+     * Large 长边 1920px 缩略图。
+     */
+    large?: string;
+    /**
+     * Medium 长边 1024px 缩略图。
+     */
+    medium?: string;
+    /**
+     * Origin 原图绝对地址（空 = 该位置没有图片）。
+     */
+    origin?: string;
+    /**
+     * Small 长边 480px 缩略图。
+     */
+    small?: string;
+};
+
+export type DtoAuthorDto = {
+    /**
+     * 内容与社交计数（作者卡片 / 关注按钮旁展示）。
+     */
+    article_count?: number;
+    /**
+     * Avatar 头像（origin + 三档缩略图，2026-12-02 起图片字段统一为对象）。
+     */
+    avatar?: DtoImageDto;
+    /**
+     * Certification 已通过的认证详情；未认证时不传（展示认证角标）。
+     */
+    certification?: DtoCertificationBriefDto;
+    /**
+     * CreatedAt 注册时间（作者卡片的「加入于」）。
+     */
+    created_at?: string;
+    /**
+     * Description 个人简介（作者卡片展示）。
+     */
+    description?: string;
+    /**
+     * EquippedDecorations 作者当前佩戴的装饰品，按 type 分组。
+     *
+     * 空时不传（不是 null、不是空对象）—— 见 docs/21 §一 规则 ③。
+     * 对齐原 NestJS processUserDecorations()：Record<decorationType, Decoration>。
+     */
+    equipped_decorations?: {
+        [key: string]: DtoEquippedDecorationDto;
+    };
+    experience?: number;
+    follower_count?: number;
+    following_count?: number;
+    id?: string;
+    is_followed?: boolean;
+    /**
+     * IsMember 是否会员（展示会员标识）；IsFollowed 当前访客是否已关注该作者。
+     */
+    is_member?: boolean;
+    /**
+     * Level 用户等级；Experience 经验值（等级进度条用）。
+     */
+    level?: number;
+    likes?: number;
+    nick_id?: number;
+    nick_id_str?: string;
+    nickname?: string;
+    username?: string;
+};
+
+export type DtoCertificationTypeDto = {
+    code?: string;
+    /**
+     * Description 这个身份代表什么（申请页说明文字）。
+     */
+    description?: string;
+    /**
+     * Icon 角标图标（origin + 三档缩略图对象，与全站图片口径一致）。
+     */
+    icon?: DtoImageDto;
+    name?: string;
+    /**
+     * RequireMaterials 申请时是否必须提交材料。
+     */
+    require_materials?: boolean;
+    sort?: number;
+};
+
+export type DtoUploadWatermarkDto = {
+    /**
+     * Enabled 水印总开关（config 键 upload_watermark_enabled）。
+     */
+    enabled?: boolean;
+    /**
+     * Location 单点定位的九宫格位置（type=2 生效）：
+     * 1 左上  2 上中  3 右上
+     * 4 中左  5 中中  6 中右
+     * 7 左下  8 下中  9 右下
+     */
+    location?: number;
+    /**
+     * Opacity 不透明度 0~1（config 键 upload_watermark_opacity_percent 除以 100）。
+     * 默认 0.16 —— 淡到不干扰看图，但截图外传时仍能追溯来源。
+     */
+    opacity?: number;
+    /**
+     * Position 【已废弃】旧字符串位置，type/location 生效后被忽略；仅为兼容旧前端保留。
+     */
+    position?: string;
+    /**
+     * SkipScenes 不加水印的上传场景（固定含 avatar：头像不加水印）。
+     */
+    skip_scenes?: Array<string>;
+    /**
+     * TextTemplate 水印文案模板（config 键 upload_watermark_text_template）。
+     * 占位符：{nickname} 上传者昵称、{username} 用户名、{site} 站点名。
+     */
+    text_template?: string;
+    /**
+     * Type 水印形态（2026-12-02）：1=全屏平铺（斜向铺满），2=单点定位。
+     */
+    type?: number;
 };
 
 export type QqOAuthControllerWebRedirectData = {
@@ -12467,8 +12629,8 @@ export type UserControllerRefreshTokenResponse = UserControllerRefreshTokenRespo
 export type UserControllerRegisterUserData = {
     body: DtoRegisterRequest;
     headers?: {
-        Authorization?: string;
         'Device-Id'?: string;
+        Authorization?: string;
         'Device-Name'?: string;
         'Device-Type'?: string;
     };
@@ -13331,6 +13493,224 @@ export type UserControllerGetIdentityByUserIdResponses = {
 };
 
 export type UserControllerGetIdentityByUserIdResponse = UserControllerGetIdentityByUserIdResponses[keyof UserControllerGetIdentityByUserIdResponses];
+
+export type UserCertificationControllerFindTypesData = {
+    body?: never;
+    headers?: {
+        Authorization?: string;
+        'Device-Id'?: string;
+        'Device-Name'?: string;
+        'Device-Type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/user/certification/types';
+};
+
+export type UserCertificationControllerFindTypesErrors = {
+    /**
+     * Invalid request (10001)
+     */
+    400: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Unauthorized (10002)
+     */
+    401: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Permission denied (10003)
+     */
+    403: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Resource not found (10004)
+     */
+    404: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Resource conflict (10005)
+     */
+    409: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Too many requests, please try again later (10006)
+     */
+    429: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Internal server error (10007)
+     */
+    500: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+};
+
+export type UserCertificationControllerFindTypesError = UserCertificationControllerFindTypesErrors[keyof UserCertificationControllerFindTypesErrors];
+
+export type UserCertificationControllerFindTypesResponses = {
+    /**
+     * OK
+     */
+    200: DtoResponseBody & {
+        data?: Array<DtoCertificationTypeDto>;
+    };
+};
+
+export type UserCertificationControllerFindTypesResponse = UserCertificationControllerFindTypesResponses[keyof UserCertificationControllerFindTypesResponses];
 
 export type ConfigControllerFindAllData = {
     body?: never;
@@ -31221,11 +31601,11 @@ export type ArticleControllerSearchData = {
     path?: never;
     query?: {
         /**
-         * 页码
+         * 页码，最小 1
          */
         page?: number;
         /**
-         * 每页条数
+         * 每页条数，范围 1~50
          */
         limit?: number;
         /**
@@ -31237,7 +31617,7 @@ export type ArticleControllerSearchData = {
          */
         category_id?: string;
         /**
-         * 排序方式（默认 relevance）
+         * 排序方式
          */
         sort_by?: 'relevance' | 'latest' | 'views' | 'likes';
     };
@@ -37189,18 +37569,37 @@ export type CategoryControllerFindAllData = {
     path?: never;
     query?: {
         /**
-         * 页码
+         * 分类名关键字（**模糊搜索**，大小写不敏感 ILIKE %name%）
+         */
+        name?: string;
+        /**
+         * 状态过滤
+         */
+        status?: 'ENABLED' | 'DISABLED';
+        /**
+         * 父分类 ID（精确匹配，查它的子分类）。**不传 = 只返回根分类**，子分类内嵌在 children 里；传 `0` 等价于不传
+         */
+        parent_id?: string;
+        /**
+         * 排序字段（**大小写敏感，取值为 camelCase**；不传或传其它值 → 按 sort 列）
+         */
+        sort_by?: 'sort' | 'articleCount' | 'followCount' | 'latest' | 'createdAt';
+        /**
+         * 排序方向。**只认 ASC，其余（含 desc）一律按 DESC 处理**
+         */
+        sort_order?: 'ASC' | 'DESC';
+        /**
+         * 是否返回完整分类树（true/1/yes/on 生效）。⚠️ **tree=true 时 name / status / parent_id / sort_by / sort_order / page / limit 全部被忽略**，恒返回全量树
+         */
+        tree?: 'true' | 'false';
+        /**
+         * 页码，最小 1
          */
         page?: number;
         /**
-         * 每页数量
+         * 每页条数
          */
         limit?: number;
-        name?: string;
-        status?: string;
-        parent_id?: number;
-        sort_by?: string;
-        sort_order?: string;
     };
     url: '/category';
 };
@@ -71158,25 +71557,25 @@ export type SearchControllerSearchArticlesData = {
         'Device-Type'?: string;
     };
     path?: never;
-    query?: {
+    query: {
         /**
-         * 关键字
+         * 关键字（**必填**，空则 10001 search.keyword_required）
          */
-        keyword?: string;
+        keyword: string;
         /**
          * 分类 ID
          */
         category_id?: string;
         /**
-         * 排序方式（默认 relevance）
+         * 排序方式
          */
         sort_by?: 'relevance' | 'latest' | 'views' | 'likes';
         /**
-         * 页码
+         * 页码，最小 1
          */
         page?: number;
         /**
-         * 每页条数
+         * 每页条数，范围 1~50
          */
         limit?: number;
     };
@@ -71401,15 +71800,15 @@ export type SearchControllerGetHotKeywordsData = {
     path?: never;
     query?: {
         /**
-         * 统计近 N 天（默认 7，上限 90）
+         * 统计近 N 天，范围 1~90
          */
         days?: number;
         /**
-         * 返回条数（默认 10，上限 50）
+         * 返回条数，范围 1~50
          */
         limit?: number;
         /**
-         * 只统计命中结果数 ≥ N 的关键词（默认 1）
+         * 只统计命中结果数 ≥ N 的关键词
          */
         min_results?: number;
         /**
@@ -71858,11 +72257,11 @@ export type SearchControllerSearchUsersData = {
          */
         keyword?: string;
         /**
-         * 页码
+         * 页码，最小 1
          */
         page?: number;
         /**
-         * 每页条数
+         * 每页条数，范围 1~100
          */
         limit?: number;
         /**
@@ -72539,15 +72938,15 @@ export type SearchControllerSearchTagsData = {
          */
         sort_by?: 'sort' | 'hot' | 'latest' | 'articleCount' | 'followCount';
         /**
-         * 排序方向，大小写不敏感，默认 desc
+         * 排序方向，大小写不敏感
          */
         sort_order?: 'asc' | 'desc';
         /**
-         * 页码
+         * 页码，最小 1
          */
         page?: number;
         /**
-         * 每页条数
+         * 每页条数，范围 1~100
          */
         limit?: number;
     };
@@ -75702,224 +76101,6 @@ export type UploadControllerFindAllResponses = {
 
 export type UploadControllerFindAllResponse = UploadControllerFindAllResponses[keyof UploadControllerFindAllResponses];
 
-export type UploadControllerGetUploadConfigData = {
-    body?: never;
-    headers?: {
-        Authorization?: string;
-        'Device-Id'?: string;
-        'Device-Name'?: string;
-        'Device-Type'?: string;
-    };
-    path?: never;
-    query?: never;
-    url: '/upload/config';
-};
-
-export type UploadControllerGetUploadConfigErrors = {
-    /**
-     * Invalid request (10001)
-     */
-    400: {
-        /**
-         * Business data; omitted entirely when empty
-         */
-        data?: {
-            [key: string]: unknown;
-        } | null;
-        /**
-         * English message from i18n catalog
-         */
-        message?: string;
-        /**
-         * Business status code; 0=success, 5-6 digits for errors
-         */
-        status_code?: number;
-        /**
-         * Trace ID (UUID) for log correlation
-         */
-        trace_id?: string;
-        /**
-         * Server timestamp in milliseconds
-         */
-        timestamp?: number;
-    };
-    /**
-     * Unauthorized (10002)
-     */
-    401: {
-        /**
-         * Business data; omitted entirely when empty
-         */
-        data?: {
-            [key: string]: unknown;
-        } | null;
-        /**
-         * English message from i18n catalog
-         */
-        message?: string;
-        /**
-         * Business status code; 0=success, 5-6 digits for errors
-         */
-        status_code?: number;
-        /**
-         * Trace ID (UUID) for log correlation
-         */
-        trace_id?: string;
-        /**
-         * Server timestamp in milliseconds
-         */
-        timestamp?: number;
-    };
-    /**
-     * Permission denied (10003)
-     */
-    403: {
-        /**
-         * Business data; omitted entirely when empty
-         */
-        data?: {
-            [key: string]: unknown;
-        } | null;
-        /**
-         * English message from i18n catalog
-         */
-        message?: string;
-        /**
-         * Business status code; 0=success, 5-6 digits for errors
-         */
-        status_code?: number;
-        /**
-         * Trace ID (UUID) for log correlation
-         */
-        trace_id?: string;
-        /**
-         * Server timestamp in milliseconds
-         */
-        timestamp?: number;
-    };
-    /**
-     * Resource not found (10004)
-     */
-    404: {
-        /**
-         * Business data; omitted entirely when empty
-         */
-        data?: {
-            [key: string]: unknown;
-        } | null;
-        /**
-         * English message from i18n catalog
-         */
-        message?: string;
-        /**
-         * Business status code; 0=success, 5-6 digits for errors
-         */
-        status_code?: number;
-        /**
-         * Trace ID (UUID) for log correlation
-         */
-        trace_id?: string;
-        /**
-         * Server timestamp in milliseconds
-         */
-        timestamp?: number;
-    };
-    /**
-     * Resource conflict (10005)
-     */
-    409: {
-        /**
-         * Business data; omitted entirely when empty
-         */
-        data?: {
-            [key: string]: unknown;
-        } | null;
-        /**
-         * English message from i18n catalog
-         */
-        message?: string;
-        /**
-         * Business status code; 0=success, 5-6 digits for errors
-         */
-        status_code?: number;
-        /**
-         * Trace ID (UUID) for log correlation
-         */
-        trace_id?: string;
-        /**
-         * Server timestamp in milliseconds
-         */
-        timestamp?: number;
-    };
-    /**
-     * Too many requests, please try again later (10006)
-     */
-    429: {
-        /**
-         * Business data; omitted entirely when empty
-         */
-        data?: {
-            [key: string]: unknown;
-        } | null;
-        /**
-         * English message from i18n catalog
-         */
-        message?: string;
-        /**
-         * Business status code; 0=success, 5-6 digits for errors
-         */
-        status_code?: number;
-        /**
-         * Trace ID (UUID) for log correlation
-         */
-        trace_id?: string;
-        /**
-         * Server timestamp in milliseconds
-         */
-        timestamp?: number;
-    };
-    /**
-     * Internal server error (10007)
-     */
-    500: {
-        /**
-         * Business data; omitted entirely when empty
-         */
-        data?: {
-            [key: string]: unknown;
-        } | null;
-        /**
-         * English message from i18n catalog
-         */
-        message?: string;
-        /**
-         * Business status code; 0=success, 5-6 digits for errors
-         */
-        status_code?: number;
-        /**
-         * Trace ID (UUID) for log correlation
-         */
-        trace_id?: string;
-        /**
-         * Server timestamp in milliseconds
-         */
-        timestamp?: number;
-    };
-};
-
-export type UploadControllerGetUploadConfigError = UploadControllerGetUploadConfigErrors[keyof UploadControllerGetUploadConfigErrors];
-
-export type UploadControllerGetUploadConfigResponses = {
-    /**
-     * OK
-     */
-    200: DtoResponseBody & {
-        data?: DtoUploadConfigDto;
-    };
-};
-
-export type UploadControllerGetUploadConfigResponse = UploadControllerGetUploadConfigResponses[keyof UploadControllerGetUploadConfigResponses];
-
 export type UploadControllerGetFileInfoData = {
     body?: never;
     headers?: {
@@ -77923,6 +78104,224 @@ export type UploadControllerRemoveResponses = {
 };
 
 export type UploadControllerRemoveResponse = UploadControllerRemoveResponses[keyof UploadControllerRemoveResponses];
+
+export type UploadControllerGetUploadConfigData = {
+    body?: never;
+    headers?: {
+        Authorization?: string;
+        'Device-Id'?: string;
+        'Device-Name'?: string;
+        'Device-Type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/upload/config';
+};
+
+export type UploadControllerGetUploadConfigErrors = {
+    /**
+     * Invalid request (10001)
+     */
+    400: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Unauthorized (10002)
+     */
+    401: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Permission denied (10003)
+     */
+    403: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Resource not found (10004)
+     */
+    404: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Resource conflict (10005)
+     */
+    409: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Too many requests, please try again later (10006)
+     */
+    429: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+    /**
+     * Internal server error (10007)
+     */
+    500: {
+        /**
+         * Business data; omitted entirely when empty
+         */
+        data?: {
+            [key: string]: unknown;
+        } | null;
+        /**
+         * English message from i18n catalog
+         */
+        message?: string;
+        /**
+         * Business status code; 0=success, 5-6 digits for errors
+         */
+        status_code?: number;
+        /**
+         * Trace ID (UUID) for log correlation
+         */
+        trace_id?: string;
+        /**
+         * Server timestamp in milliseconds
+         */
+        timestamp?: number;
+    };
+};
+
+export type UploadControllerGetUploadConfigError = UploadControllerGetUploadConfigErrors[keyof UploadControllerGetUploadConfigErrors];
+
+export type UploadControllerGetUploadConfigResponses = {
+    /**
+     * OK
+     */
+    200: DtoResponseBody & {
+        data?: DtoUploadConfigDto;
+    };
+};
+
+export type UploadControllerGetUploadConfigResponse = UploadControllerGetUploadConfigResponses[keyof UploadControllerGetUploadConfigResponses];
 
 export type QqbotControllerListApplicationsData = {
     body?: never;

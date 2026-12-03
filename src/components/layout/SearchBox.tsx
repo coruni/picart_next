@@ -395,37 +395,16 @@ export function SearchBox({
           >
             <div
               className="size-7 rounded-full bg-cover bg-center flex items-center justify-center text-lg overflow-hidden"
-              style={{
-                backgroundImage:
-                  typeof currentCategory.avatar === "string" &&
-                  currentCategory.avatar.startsWith("http")
-                    ? `url(${currentCategory.avatar})`
-                    : "",
-              }}
             >
-              {typeof currentCategory.avatar === "string" &&
-                currentCategory.avatar.startsWith("/") && (
-                  <ImageWithFallback
-                    src={currentCategory.avatar || ""}
-                    width={28}
-                    height={28}
-                    alt={(currentCategory.name ?? "")}
-                    className="rounded-full"
-                  />
-                )}
-              {typeof currentCategory.avatar === "object" && (
+              {currentCategory.avatar && (
                 <ImageWithFallback
-                  src={currentCategory.avatar || ""}
+                  src={currentCategory.avatar}
                   width={28}
                   height={28}
-                  alt={(currentCategory.name ?? "")}
+                  alt={currentCategory.name ?? ""}
                   className="rounded-full"
                 />
               )}
-              {typeof currentCategory.avatar === "string" &&
-                !currentCategory.avatar.startsWith("http") &&
-                !currentCategory.avatar.startsWith("/") &&
-                currentCategory.avatar}
             </div>
             <div className="flex items-center justify-center size-5 ml-1">
               <ChevronDown

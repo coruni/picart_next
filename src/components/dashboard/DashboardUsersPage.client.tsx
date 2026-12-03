@@ -108,7 +108,7 @@ export function DashboardUsersPage() {
             className="flex min-w-0 items-center gap-3"
           >
             <Avatar
-              url={item.avatar}
+              url={item.avatar?.origin}
               frameUrl={item.equipped_decorations?.AVATAR_FRAME?.image_url}
               className="size-10 shrink-0"
               alt={item.nickname || item.username}
@@ -272,8 +272,8 @@ export function DashboardUsersPage() {
         initialValues={{
           username: editingItem?.username,
           nickname: editingItem?.nickname,
-          avatar: editingItem?.avatar,
-          background: editingItem?.background,
+          avatar: editingItem?.avatar?.origin,
+          background: editingItem?.background?.origin,
           description: editingItem?.description,
           status: editingItem?.status,
           banReason: editingItem?.banReason,

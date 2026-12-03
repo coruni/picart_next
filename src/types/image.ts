@@ -1,3 +1,5 @@
+import type { DtoImageDto } from "@/api/types.gen";
+
 /**
  * 图片缩略图信息
  */
@@ -66,7 +68,7 @@ export function selectImageSizeForDisplay(
  * @returns 图片URL
  */
 export function getImageUrl(
-  image: ImageInfo | string,
+  image: ImageInfo | DtoImageDto | string,
   size: ImageSize = "original",
 ): string {
   // 不存在直接返回空
@@ -74,6 +76,11 @@ export function getImageUrl(
   // 如果是字符串（旧格式或兜底），直接返回
   if (typeof image === "string") {
     return image;
+  }
+
+  if (!("url" in image)) {
+    const requested = size === "original" ? image.origin : size === "thumb" ? image.small : image[size];
+    return requested || image.origin || image.large || image.medium || image.small || "";
   }
 
   // 如果请求original或thumbnails不存在，返回原始URL
@@ -92,7 +99,7 @@ export function getImageUrl(
  * @returns URL字符串数组
  */
 export function getImageUrls(
-  images: (ImageInfo | string)[] | undefined,
+  images: (ImageInfo | DtoImageDto | string)[] | undefined,
   size: ImageSize = "original",
 ): string[] {
   if (!images || !Array.isArray(images)) return [];
@@ -106,7 +113,7 @@ export function getImageUrls(
  * @returns 包含缩略图和原图URL的对象
  */
 export function getImageGalleryUrls(
-  images: (ImageInfo | string)[] | undefined,
+  images: (ImageInfo | DtoImageDto | string)[] | undefined,
 ): {
   thumbnails: string[];
   originals: string[];
@@ -127,7 +134,7 @@ export function getImageGalleryUrls(
  * @returns URL字符串数组
  */
 export function getCommentImageUrls(
-  images: (ImageInfo | string)[] | undefined,
+  images: (ImageInfo | DtoImageDto | string)[] | undefined,
 ): string[] {
   return getImageUrls(images, "small");
 }
@@ -138,7 +145,7 @@ export function getCommentImageUrls(
  * @returns URL字符串数组
  */
 export function getArticleCardImageUrls(
-  images: (ImageInfo | string)[] | undefined,
+  images: (ImageInfo | DtoImageDto | string)[] | undefined,
 ): string[] {
   return getImageUrls(images, "medium");
 }

@@ -3,7 +3,7 @@
 import { Link } from "@/i18n/routing";
 import { cn, formatCompactNumber, prepareRichTextHtmlForSummary } from "@/lib";
 import { ArticleList } from "@/types";
-import { getImageUrl } from "@/types/image";
+import { getImageUrl } from "@/components/shared/ImageWithFallback";
 import { Eye } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
@@ -94,7 +94,7 @@ export function SearchArticle({
                   }
                   className="size-6"
                 />
-                <span className={cn("ml-2 text-xs font-medium text-muted-foreground truncate max-w-25", article.author?.isMember )}>
+                <span className={cn("ml-2 text-xs font-medium text-muted-foreground truncate max-w-25", article.author?.is_member )}>
                   {article.author?.nickname || article.author?.username}
                 </span>
               </div>

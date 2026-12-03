@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { getImageUrl } from "@/components/shared/ImageWithFallback";
+
 import {
   messageControllerBlockPrivateUser,
   messageControllerGetPrivateConversation,
@@ -299,7 +301,7 @@ export function MessageCenterDetailRouteClient() {
         setPendingPrivateTarget({
           id: -Number(targetUser.id),
           title: targetUser.nickname || targetUser.username || tMsg("untitled"),
-          avatarUrl: targetUser.avatar || undefined,
+          avatarUrl: getImageUrl(targetUser.avatar) || undefined,
           counterpartId: Number(targetUser.id),
         });
       } catch (error) {

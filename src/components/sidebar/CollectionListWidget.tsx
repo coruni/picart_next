@@ -4,7 +4,7 @@ import { CollectionControllerFindItemsResponse } from "@/api";
 import { collectionControllerFindItems } from "@/api/sdk.gen";
 import { Link } from "@/i18n/routing";
 import { formatCompactNumber } from "@/lib";
-import { getImageUrl } from "@/types/image";
+import { getImageUrl } from "@/components/shared/ImageWithFallback";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ImageWithFallback } from "../shared/ImageWithFallback";

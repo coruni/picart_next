@@ -435,7 +435,7 @@ export function CommentReplyList({
                     <span
                       className={cn(
                         "text-sm leading-5 font-semibold",
-                        data.author?.isMember,
+                        data.author?.is_member,
                       )}
                     >
                       {data.author?.nickname || data.author?.username}

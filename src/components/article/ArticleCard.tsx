@@ -15,7 +15,7 @@ import {
 import { MODAL_IDS, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import type { ArticleDetail, ArticleList } from "@/types";
-import { getImageUrl, getImageUrls, type ImageInfo } from "@/types/image";
+import { getImageUrl, getImageUrls } from "@/components/shared/ImageWithFallback";
 import {
   ChevronUp,
   Eye,
@@ -70,10 +70,10 @@ export const ArticleCard = memo(function ArticleCard({
       : "";
 
   // Handle new image format (ImageInfo[])
-  const rawImages = (article.images || []) as (string | ImageInfo)[];
+  const rawImages = article.images || [];
   const previewImages = rawImages.filter((img) => {
-    const url = typeof img === "string" ? img : img.url;
-    const coverUrl = article.cover;
+    const url = getImageUrl(img);
+    const coverUrl = article.cover ? getImageUrl(article.cover) : "";
     return url && url !== coverUrl;
   });
 
@@ -148,9 +148,7 @@ export const ArticleCard = memo(function ArticleCard({
     if (imageCount === 1) {
       const img = previewImages[0];
       const imgUrl = typeof img === "string" ? img : getImageUrl(img, "medium");
-      const image = typeof img === "string" ? undefined : img;
-      const aspectRatio =
-        image?.width && image?.height ? image.width / image.height : 16 / 9;
+      const aspectRatio = 16 / 9;
 
       return (
         <div
@@ -312,7 +310,7 @@ export const ArticleCard = memo(function ArticleCard({
               <span
                 className={cn(
                   "font-bold hover:text-primary",
-                  article?.author?.isMember,
+                  article?.author?.is_member,
                 )}
               >
                 {

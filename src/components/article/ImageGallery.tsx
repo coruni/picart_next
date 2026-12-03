@@ -1,8 +1,10 @@
-"use client";
 
+
+import type { DtoImageDto } from "@/api/types.gen";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { ArticleDetail } from "@/types";
-import { getImageUrl, type ImageInfo } from "@/types/image";
+import { getImageUrl } from "@/components/shared/ImageWithFallback";
+import type { ImageInfo } from "@/types/image";
 import { ChevronLeft, ChevronRight, Fullscreen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +16,7 @@ import { ImageViewer } from "./ImageViewer";
 import "swiper/css";
 
 type ImageGalleryProps = {
-  images: (string | ImageInfo)[];
+  images: (string | ImageInfo | DtoImageDto)[];
   alt?: string;
   article?: ArticleDetail;
 };

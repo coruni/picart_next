@@ -587,7 +587,12 @@
                     "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
                     "username": "testuser1",
                     "nickname": "Test User",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "status": "ACTIVE",
                     "token": "eyJhbGciOiJIUzI1NiJ9.access.sig",
                     "refresh_token": "eyJhbGciOiJIUzI1NiJ9.refresh.sig",
@@ -1397,7 +1402,12 @@
                     "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
                     "username": "testuser1",
                     "nickname": "Test User",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "status": "ACTIVE",
                     "token": "eyJhbGciOiJIUzI1NiJ9.access.sig",
                     "refresh_token": "eyJhbGciOiJIUzI1NiJ9.refresh.sig",
@@ -4148,7 +4158,12 @@
                     "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
                     "username": "testuser1",
                     "nickname": "Test User",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "status": "ACTIVE",
                     "token": "eyJhbGciOiJIUzI1NiJ9.access.sig",
                     "refresh_token": "eyJhbGciOiJIUzI1NiJ9.refresh.sig",
@@ -5700,7 +5715,12 @@
                     "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
                     "username": "testuser1",
                     "nickname": "Test User",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "status": "ACTIVE",
                     "token": "eyJhbGciOiJIUzI1NiJ9.access.sig",
                     "refresh_token": "eyJhbGciOiJIUzI1NiJ9.refresh.sig",
@@ -7645,7 +7665,12 @@
                     "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
                     "username": "testuser1",
                     "nickname": "Test User",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "status": "ACTIVE",
                     "token": "eyJhbGciOiJIUzI1NiJ9.access.sig",
                     "refresh_token": "eyJhbGciOiJIUzI1NiJ9.refresh.sig",
@@ -9114,7 +9139,12 @@
                     "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
                     "username": "testuser1",
                     "nickname": "Test User",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "status": "ACTIVE",
                     "token": "eyJhbGciOiJIUzI1NiJ9.access.sig",
                     "refresh_token": "eyJhbGciOiJIUzI1NiJ9.refresh.sig",
@@ -9508,7 +9538,12 @@
                     "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
                     "username": "testuser1",
                     "nickname": "Test User",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "status": "ACTIVE",
                     "token": "eyJhbGciOiJIUzI1NiJ9.access.sig",
                     "refresh_token": "eyJhbGciOiJIUzI1NiJ9.refresh.sig",
@@ -10950,6 +10985,17 @@
         ],
         "parameters": [
           {
+            "name": "device-id",
+            "in": "header",
+            "description": "设备标识（与登录同口径，缺省 20016）",
+            "required": true,
+            "example": "device-abc123",
+            "schema": {
+              "type": "string",
+              "example": "device-abc123"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -10997,8 +11043,7 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/dto.RegisterRequest"
-              },
-              "examples": {}
+              }
             }
           },
           "required": true
@@ -11028,7 +11073,12 @@
                     "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
                     "username": "testuser1",
                     "nickname": "Test User",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "status": "ACTIVE",
                     "token": "eyJhbGciOiJIUzI1NiJ9.access.sig",
                     "refresh_token": "eyJhbGciOiJIUzI1NiJ9.refresh.sig",
@@ -12183,6 +12233,411 @@
                 },
                 "example": {
                   "data": {},
+                  "message": "Success",
+                  "status_code": 0,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request (10001)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Invalid request",
+                  "status_code": 10001,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Unauthorized (10002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Unauthorized",
+                  "status_code": 10002,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "403": {
+            "description": "Permission denied (10003)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Permission denied",
+                  "status_code": 10003,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Resource not found (10004)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Resource not found",
+                  "status_code": 10004,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Resource conflict (10005)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Resource conflict",
+                  "status_code": 10005,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "429": {
+            "description": "Too many requests, please try again later (10006)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Too many requests, please try again later",
+                  "status_code": 10006,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "description": "Internal server error (10007)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Internal server error",
+                  "status_code": 10007,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/user/certification/types": {
+      "get": {
+        "summary": "可申请的认证身份类型",
+        "deprecated": false,
+        "description": "",
+        "operationId": "UserCertificationController_findTypes",
+        "tags": [
+          "用户认证"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "",
+            "required": false,
+            "example": "Bearer {{token}}",
+            "schema": {
+              "type": "string",
+              "default": "Bearer {{token}}"
+            }
+          },
+          {
+            "name": "Device-Id",
+            "in": "header",
+            "description": "",
+            "required": false,
+            "example": "{{deviceId}}",
+            "schema": {
+              "type": "string",
+              "default": "{{deviceId}}"
+            }
+          },
+          {
+            "name": "Device-Name",
+            "in": "header",
+            "description": "",
+            "example": "{{deviceName}}",
+            "schema": {
+              "type": "string",
+              "default": "{{deviceName}}"
+            }
+          },
+          {
+            "name": "Device-Type",
+            "in": "header",
+            "description": "",
+            "example": "{{deviceType}}",
+            "schema": {
+              "type": "string",
+              "default": "{{deviceType}}"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/dto.ResponseBody"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/dto.CertificationTypeDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "code": "CREATOR",
+                      "name": "创作者",
+                      "description": "持续产出高质量原创作品的作者",
+                      "icon": {
+                        "origin": "https://cdn.example.com/badge/creator.png",
+                        "large": "https://cdn.example.com/badge/creator-large.png",
+                        "medium": "https://cdn.example.com/badge/creator-medium.png",
+                        "small": "https://cdn.example.com/badge/creator-small.png"
+                      },
+                      "require_materials": false,
+                      "sort": 20
+                    },
+                    {
+                      "code": "OBSERVER",
+                      "name": "观测者",
+                      "description": "长期关注社区、提供深度观察与记录的用户",
+                      "icon": {
+                        "origin": "https://cdn.example.com/badge/observer.png",
+                        "large": "https://cdn.example.com/badge/observer-large.png",
+                        "medium": "https://cdn.example.com/badge/observer-medium.png",
+                        "small": "https://cdn.example.com/badge/observer-small.png"
+                      },
+                      "require_materials": false,
+                      "sort": 30
+                    }
+                  ],
                   "message": "Success",
                   "status_code": 0,
                   "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
@@ -19534,8 +19989,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -24162,7 +24651,12 @@
                     "username": "testuser1",
                     "nickname": "Test User",
                     "email": "test@picart.com",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "roles": [
                       "user"
                     ],
@@ -24909,7 +25403,12 @@
                     "username": "testuser1",
                     "nickname": "Test User",
                     "email": "test@picart.com",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "roles": [
                       "user"
                     ],
@@ -35382,7 +35881,12 @@
                     "username": "testuser1",
                     "nickname": "Test User",
                     "email": "test@picart.com",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "roles": [
                       "user"
                     ],
@@ -39010,8 +39514,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -39409,8 +39947,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -40254,8 +40826,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -40660,8 +41266,42 @@
                         {
                           "id": "4be83182",
                           "title": "Sample Article",
-                          "author_name": "testuser1",
+                          "summary": "一句话摘要",
+                          "cover": {
+                            "origin": "https://cdn.example.com/cover.jpg",
+                            "large": "https://cdn.example.com/cover-large.jpg",
+                            "medium": "https://cdn.example.com/cover-medium.jpg",
+                            "small": "https://cdn.example.com/cover-small.jpg"
+                          },
+                          "images": [
+                            {
+                              "origin": "https://cdn.example.com/1.jpg",
+                              "large": "https://cdn.example.com/1-large.jpg",
+                              "medium": "https://cdn.example.com/1-medium.jpg",
+                              "small": "https://cdn.example.com/1-small.jpg"
+                            },
+                            {
+                              "origin": "https://cdn.example.com/2.jpg",
+                              "large": "https://cdn.example.com/2-large.jpg",
+                              "medium": "https://cdn.example.com/2-medium.jpg",
+                              "small": "https://cdn.example.com/2-small.jpg"
+                            }
+                          ],
+                          "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "author": {
+                            "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                            "username": "testuser1",
+                            "nickname": "测试用户",
+                            "avatar": {
+                              "origin": "https://cdn.example.com/a.png",
+                              "large": "https://cdn.example.com/a-large.png",
+                              "medium": "https://cdn.example.com/a-medium.png",
+                              "small": "https://cdn.example.com/a-small.png"
+                            }
+                          },
                           "likes": 5,
+                          "views": 128,
+                          "comment_count": 3,
                           "created_at": "2026-11-24T12:00:00+08:00"
                         }
                       ],
@@ -41052,8 +41692,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -41480,8 +42154,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -41908,8 +42616,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -42347,8 +43089,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -43184,8 +43960,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -43579,8 +44389,42 @@
                         {
                           "id": "4be83182",
                           "title": "Sample Article",
-                          "author_name": "testuser1",
+                          "summary": "一句话摘要",
+                          "cover": {
+                            "origin": "https://cdn.example.com/cover.jpg",
+                            "large": "https://cdn.example.com/cover-large.jpg",
+                            "medium": "https://cdn.example.com/cover-medium.jpg",
+                            "small": "https://cdn.example.com/cover-small.jpg"
+                          },
+                          "images": [
+                            {
+                              "origin": "https://cdn.example.com/1.jpg",
+                              "large": "https://cdn.example.com/1-large.jpg",
+                              "medium": "https://cdn.example.com/1-medium.jpg",
+                              "small": "https://cdn.example.com/1-small.jpg"
+                            },
+                            {
+                              "origin": "https://cdn.example.com/2.jpg",
+                              "large": "https://cdn.example.com/2-large.jpg",
+                              "medium": "https://cdn.example.com/2-medium.jpg",
+                              "small": "https://cdn.example.com/2-small.jpg"
+                            }
+                          ],
+                          "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "author": {
+                            "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                            "username": "testuser1",
+                            "nickname": "测试用户",
+                            "avatar": {
+                              "origin": "https://cdn.example.com/a.png",
+                              "large": "https://cdn.example.com/a-large.png",
+                              "medium": "https://cdn.example.com/a-medium.png",
+                              "small": "https://cdn.example.com/a-small.png"
+                            }
+                          },
                           "likes": 5,
+                          "views": 128,
+                          "comment_count": 3,
                           "created_at": "2026-11-24T12:00:00+08:00"
                         }
                       ],
@@ -44304,22 +45148,24 @@
           {
             "name": "page",
             "in": "query",
-            "description": "页码",
+            "description": "页码，最小 1",
             "required": false,
             "example": 1,
             "schema": {
               "type": "integer",
+              "default": 1,
               "example": 1
             }
           },
           {
             "name": "limit",
             "in": "query",
-            "description": "每页条数",
+            "description": "每页条数，范围 1~50",
             "required": false,
             "example": 10,
             "schema": {
               "type": "integer",
+              "default": 10,
               "example": 10
             }
           },
@@ -44348,7 +45194,7 @@
           {
             "name": "sort_by",
             "in": "query",
-            "description": "排序方式（默认 relevance）",
+            "description": "排序方式",
             "required": false,
             "example": "relevance",
             "schema": {
@@ -44359,6 +45205,7 @@
                 "views",
                 "likes"
               ],
+              "default": "relevance",
               "example": "relevance"
             }
           },
@@ -44444,18 +45291,32 @@
                   "data": {
                     "list": [
                       {
-                        "id": "4be83182",
-                        "title": "Sample Article",
-                        "author_name": "testuser1",
-                        "likes": 5,
-                        "created_at": "2026-11-24T12:00:00+08:00"
+                        "id": "4be83182-c0f1",
+                        "title": "风景摄影入门",
+                        "summary": "一句话说明",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "type": "image",
+                        "status": "PUBLISHED",
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "category_id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                        "views": 1280,
+                        "likes": 35,
+                        "favorite_count": 12,
+                        "comment_count": 8,
+                        "created_at": "2026-11-25T10:00:00+08:00",
+                        "updated_at": "2026-11-25T10:00:00+08:00"
                       }
                     ],
                     "meta": {
-                      "total": 15,
+                      "total": 1,
                       "page": 1,
                       "limit": 10,
-                      "total_pages": 2
+                      "total_pages": 1
                     }
                   },
                   "message": "Success",
@@ -47521,8 +48382,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -51510,8 +52405,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -55003,7 +55932,7 @@
     },
     "/category": {
       "get": {
-        "summary": "分类列表",
+        "summary": "分类列表（名称搜索 + 多维过滤；默认只返回根分类，子分类内嵌 children）",
         "deprecated": false,
         "description": "",
         "operationId": "CategoryController_findAll",
@@ -55011,6 +55940,116 @@
           "分类管理"
         ],
         "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "description": "分类名关键字（**模糊搜索**，大小写不敏感 ILIKE %name%）",
+            "required": false,
+            "example": "风景",
+            "schema": {
+              "type": "string",
+              "example": "风景"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态过滤",
+            "required": false,
+            "example": "ENABLED",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ENABLED",
+                "DISABLED"
+              ],
+              "example": "ENABLED"
+            }
+          },
+          {
+            "name": "parent_id",
+            "in": "query",
+            "description": "父分类 ID（精确匹配，查它的子分类）。**不传 = 只返回根分类**，子分类内嵌在 children 里；传 `0` 等价于不传",
+            "required": false,
+            "example": "2b3c4d5e-0000-4f60-9bac-000000000002",
+            "schema": {
+              "type": "string",
+              "example": "2b3c4d5e-0000-4f60-9bac-000000000002"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "排序字段（**大小写敏感，取值为 camelCase**；不传或传其它值 → 按 sort 列）",
+            "required": false,
+            "example": "sort",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sort",
+                "articleCount",
+                "followCount",
+                "latest",
+                "createdAt"
+              ],
+              "example": "sort"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "排序方向。**只认 ASC，其余（含 desc）一律按 DESC 处理**",
+            "required": false,
+            "example": "DESC",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "default": "DESC",
+              "example": "DESC"
+            }
+          },
+          {
+            "name": "tree",
+            "in": "query",
+            "description": "是否返回完整分类树（true/1/yes/on 生效）。⚠️ **tree=true 时 name / status / parent_id / sort_by / sort_order / page / limit 全部被忽略**，恒返回全量树",
+            "required": false,
+            "example": "false",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "example": "false"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码，最小 1",
+            "required": false,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页条数",
+            "required": false,
+            "example": 10,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "example": 10
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",
@@ -55477,8 +56516,36 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
-                    "total": 0
+                    "id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                    "name": "风景摄影",
+                    "description": "一句话说明",
+                    "parent_id": "",
+                    "link": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
+                    "background": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
+                    "cover": {
+                      "origin": "https://cdn.example.com/cover.png",
+                      "large": "https://cdn.example.com/cover-large.png",
+                      "medium": "https://cdn.example.com/cover-medium.png",
+                      "small": "https://cdn.example.com/cover-small.png"
+                    },
+                    "sort": 1,
+                    "status": "ENABLED",
+                    "article_count": 128,
+                    "follow_count": 16,
+                    "children": [],
+                    "created_at": "2026-11-24T12:00:00+08:00",
+                    "updated_at": "2026-11-24T12:00:00+08:00"
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -55866,8 +56933,36 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
-                    "total": 0
+                    "id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                    "name": "风景摄影",
+                    "description": "一句话说明",
+                    "parent_id": "",
+                    "link": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
+                    "background": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
+                    "cover": {
+                      "origin": "https://cdn.example.com/cover.png",
+                      "large": "https://cdn.example.com/cover-large.png",
+                      "medium": "https://cdn.example.com/cover-medium.png",
+                      "small": "https://cdn.example.com/cover-small.png"
+                    },
+                    "sort": 1,
+                    "status": "ENABLED",
+                    "article_count": 128,
+                    "follow_count": 16,
+                    "children": [],
+                    "created_at": "2026-11-24T12:00:00+08:00",
+                    "updated_at": "2026-11-24T12:00:00+08:00"
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -56253,8 +57348,36 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
-                    "total": 0
+                    "id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                    "name": "风景摄影",
+                    "description": "一句话说明",
+                    "parent_id": "",
+                    "link": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
+                    "background": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
+                    "cover": {
+                      "origin": "https://cdn.example.com/cover.png",
+                      "large": "https://cdn.example.com/cover-large.png",
+                      "medium": "https://cdn.example.com/cover-medium.png",
+                      "small": "https://cdn.example.com/cover-small.png"
+                    },
+                    "sort": 1,
+                    "status": "ENABLED",
+                    "article_count": 128,
+                    "follow_count": 16,
+                    "children": [],
+                    "created_at": "2026-11-24T12:00:00+08:00",
+                    "updated_at": "2026-11-24T12:00:00+08:00"
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -56650,8 +57773,36 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
-                    "total": 0
+                    "id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                    "name": "风景摄影",
+                    "description": "一句话说明",
+                    "parent_id": "",
+                    "link": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
+                    "background": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
+                    "cover": {
+                      "origin": "https://cdn.example.com/cover.png",
+                      "large": "https://cdn.example.com/cover-large.png",
+                      "medium": "https://cdn.example.com/cover-medium.png",
+                      "small": "https://cdn.example.com/cover-small.png"
+                    },
+                    "sort": 1,
+                    "status": "ENABLED",
+                    "article_count": 128,
+                    "follow_count": 16,
+                    "children": [],
+                    "created_at": "2026-11-24T12:00:00+08:00",
+                    "updated_at": "2026-11-24T12:00:00+08:00"
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -87370,12 +88521,34 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
+                    "list": [
+                      {
+                        "id": "4be83182-c0f1",
+                        "title": "风景摄影入门",
+                        "summary": "一句话说明",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "type": "image",
+                        "status": "PUBLISHED",
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "category_id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                        "views": 1280,
+                        "likes": 35,
+                        "favorite_count": 12,
+                        "comment_count": 8,
+                        "created_at": "2026-11-25T10:00:00+08:00",
+                        "updated_at": "2026-11-25T10:00:00+08:00"
+                      }
+                    ],
                     "meta": {
-                      "total": 0,
+                      "total": 1,
                       "page": 1,
                       "limit": 10,
-                      "total_pages": 0
+                      "total_pages": 1
                     }
                   },
                   "message": "Success",
@@ -95293,8 +96466,42 @@
                       {
                         "id": "4be83182",
                         "title": "Sample Article",
-                        "author_name": "testuser1",
+                        "summary": "一句话摘要",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "images": [
+                          {
+                            "origin": "https://cdn.example.com/1.jpg",
+                            "large": "https://cdn.example.com/1-large.jpg",
+                            "medium": "https://cdn.example.com/1-medium.jpg",
+                            "small": "https://cdn.example.com/1-small.jpg"
+                          },
+                          {
+                            "origin": "https://cdn.example.com/2.jpg",
+                            "large": "https://cdn.example.com/2-large.jpg",
+                            "medium": "https://cdn.example.com/2-medium.jpg",
+                            "small": "https://cdn.example.com/2-small.jpg"
+                          }
+                        ],
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "author": {
+                          "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                          "username": "testuser1",
+                          "nickname": "测试用户",
+                          "avatar": {
+                            "origin": "https://cdn.example.com/a.png",
+                            "large": "https://cdn.example.com/a-large.png",
+                            "medium": "https://cdn.example.com/a-medium.png",
+                            "small": "https://cdn.example.com/a-small.png"
+                          }
+                        },
                         "likes": 5,
+                        "views": 128,
+                        "comment_count": 3,
                         "created_at": "2026-11-24T12:00:00+08:00"
                       }
                     ],
@@ -108133,7 +109340,12 @@
                     "username": "testuser1",
                     "nickname": "Test User",
                     "email": "test@picart.com",
-                    "avatar": "",
+                    "avatar": {
+                      "origin": "",
+                      "large": "",
+                      "medium": "",
+                      "small": ""
+                    },
                     "roles": [
                       "user"
                     ],
@@ -115634,8 +116846,8 @@
           {
             "name": "keyword",
             "in": "query",
-            "description": "关键字",
-            "required": false,
+            "description": "关键字（**必填**，空则 10001 search.keyword_required）",
+            "required": true,
             "example": "风景",
             "schema": {
               "type": "string",
@@ -115656,7 +116868,7 @@
           {
             "name": "sort_by",
             "in": "query",
-            "description": "排序方式（默认 relevance）",
+            "description": "排序方式",
             "required": false,
             "example": "relevance",
             "schema": {
@@ -115667,28 +116879,31 @@
                 "views",
                 "likes"
               ],
+              "default": "relevance",
               "example": "relevance"
             }
           },
           {
             "name": "page",
             "in": "query",
-            "description": "页码",
+            "description": "页码，最小 1",
             "required": false,
             "example": 1,
             "schema": {
               "type": "integer",
+              "default": 1,
               "example": 1
             }
           },
           {
             "name": "limit",
             "in": "query",
-            "description": "每页条数",
+            "description": "每页条数，范围 1~50",
             "required": false,
             "example": 10,
             "schema": {
               "type": "integer",
+              "default": 10,
               "example": 10
             }
           },
@@ -115772,12 +116987,34 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
+                    "list": [
+                      {
+                        "id": "4be83182-c0f1",
+                        "title": "风景摄影入门",
+                        "summary": "一句话说明",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "type": "image",
+                        "status": "PUBLISHED",
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "category_id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                        "views": 1280,
+                        "likes": 35,
+                        "favorite_count": 12,
+                        "comment_count": 8,
+                        "created_at": "2026-11-25T10:00:00+08:00",
+                        "updated_at": "2026-11-25T10:00:00+08:00"
+                      }
+                    ],
                     "meta": {
-                      "total": 0,
+                      "total": 1,
                       "page": 1,
                       "limit": 10,
-                      "total_pages": 0
+                      "total_pages": 1
                     }
                   },
                   "message": "Success",
@@ -116093,33 +117330,36 @@
           {
             "name": "days",
             "in": "query",
-            "description": "统计近 N 天（默认 7，上限 90）",
+            "description": "统计近 N 天，范围 1~90",
             "required": false,
             "example": 7,
             "schema": {
               "type": "integer",
+              "default": 7,
               "example": 7
             }
           },
           {
             "name": "limit",
             "in": "query",
-            "description": "返回条数（默认 10，上限 50）",
+            "description": "返回条数，范围 1~50",
             "required": false,
             "example": 10,
             "schema": {
               "type": "integer",
+              "default": 10,
               "example": 10
             }
           },
           {
             "name": "min_results",
             "in": "query",
-            "description": "只统计命中结果数 ≥ N 的关键词（默认 1）",
+            "description": "只统计命中结果数 ≥ N 的关键词",
             "required": false,
             "example": 1,
             "schema": {
               "type": "integer",
+              "default": 1,
               "example": 1
             }
           },
@@ -116587,12 +117827,34 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
+                    "list": [
+                      {
+                        "id": "4be83182-c0f1",
+                        "title": "风景摄影入门",
+                        "summary": "一句话说明",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "type": "image",
+                        "status": "PUBLISHED",
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "category_id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                        "views": 1280,
+                        "likes": 35,
+                        "favorite_count": 12,
+                        "comment_count": 8,
+                        "created_at": "2026-11-25T10:00:00+08:00",
+                        "updated_at": "2026-11-25T10:00:00+08:00"
+                      }
+                    ],
                     "meta": {
-                      "total": 0,
+                      "total": 1,
                       "page": 1,
                       "limit": 10,
-                      "total_pages": 0
+                      "total_pages": 1
                     }
                   },
                   "message": "Success",
@@ -116919,22 +118181,24 @@
           {
             "name": "page",
             "in": "query",
-            "description": "页码",
+            "description": "页码，最小 1",
             "required": false,
             "example": 1,
             "schema": {
               "type": "integer",
+              "default": 1,
               "example": 1
             }
           },
           {
             "name": "limit",
             "in": "query",
-            "description": "每页条数",
+            "description": "每页条数，范围 1~100",
             "required": false,
             "example": 10,
             "schema": {
               "type": "integer",
+              "default": 10,
               "example": 10
             }
           },
@@ -117029,12 +118293,34 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
+                    "list": [
+                      {
+                        "id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "nick_id": 10001,
+                        "nick_id_str": "10001",
+                        "username": "testuser1",
+                        "nickname": "测试用户",
+                        "avatar": {
+                          "origin": "https://cdn.example.com/a.png",
+                          "large": "https://cdn.example.com/a-large.png",
+                          "medium": "https://cdn.example.com/a-medium.png",
+                          "small": "https://cdn.example.com/a-small.png"
+                        },
+                        "description": "喜欢拍风景",
+                        "level": 5,
+                        "article_count": 12,
+                        "follower_count": 128,
+                        "following_count": 36,
+                        "is_followed": false,
+                        "is_member": false,
+                        "created_at": "2026-11-25T10:00:00+08:00"
+                      }
+                    ],
                     "meta": {
-                      "total": 0,
+                      "total": 1,
                       "page": 1,
                       "limit": 10,
-                      "total_pages": 0
+                      "total_pages": 1
                     }
                   },
                   "message": "Success",
@@ -117414,18 +118700,32 @@
                   "data": {
                     "list": [
                       {
-                        "id": "4be83182",
-                        "title": "Sample Article",
-                        "author_name": "testuser1",
-                        "likes": 5,
-                        "created_at": "2026-11-24T12:00:00+08:00"
+                        "id": "4be83182-c0f1",
+                        "title": "风景摄影入门",
+                        "summary": "一句话说明",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "type": "image",
+                        "status": "PUBLISHED",
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "category_id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                        "views": 1280,
+                        "likes": 35,
+                        "favorite_count": 12,
+                        "comment_count": 8,
+                        "created_at": "2026-11-25T10:00:00+08:00",
+                        "updated_at": "2026-11-25T10:00:00+08:00"
                       }
                     ],
                     "meta": {
-                      "total": 15,
+                      "total": 1,
                       "page": 1,
                       "limit": 10,
-                      "total_pages": 2
+                      "total_pages": 1
                     }
                   },
                   "message": "Success",
@@ -117814,18 +119114,32 @@
                   "data": {
                     "list": [
                       {
-                        "id": "4be83182",
-                        "title": "Sample Article",
-                        "author_name": "testuser1",
-                        "likes": 5,
-                        "created_at": "2026-11-24T12:00:00+08:00"
+                        "id": "4be83182-c0f1",
+                        "title": "风景摄影入门",
+                        "summary": "一句话说明",
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "type": "image",
+                        "status": "PUBLISHED",
+                        "author_id": "8f423bad-4edb-4246-9351-01bc12ad0bf0",
+                        "category_id": "2b3c4d5e-0000-4f60-9bac-000000000002",
+                        "views": 1280,
+                        "likes": 35,
+                        "favorite_count": 12,
+                        "comment_count": 8,
+                        "created_at": "2026-11-25T10:00:00+08:00",
+                        "updated_at": "2026-11-25T10:00:00+08:00"
                       }
                     ],
                     "meta": {
-                      "total": 15,
+                      "total": 1,
                       "page": 1,
                       "limit": 10,
-                      "total_pages": 2
+                      "total_pages": 1
                     }
                   },
                   "message": "Success",
@@ -118181,7 +119495,7 @@
           {
             "name": "sort_order",
             "in": "query",
-            "description": "排序方向，大小写不敏感，默认 desc",
+            "description": "排序方向，大小写不敏感",
             "required": false,
             "example": "desc",
             "schema": {
@@ -118190,28 +119504,31 @@
                 "asc",
                 "desc"
               ],
+              "default": "desc",
               "example": "desc"
             }
           },
           {
             "name": "page",
             "in": "query",
-            "description": "页码",
+            "description": "页码，最小 1",
             "required": false,
             "example": 1,
             "schema": {
               "type": "integer",
+              "default": 1,
               "example": 1
             }
           },
           {
             "name": "limit",
             "in": "query",
-            "description": "每页条数",
+            "description": "每页条数，范围 1~100",
             "required": false,
             "example": 10,
             "schema": {
               "type": "integer",
+              "default": 10,
               "example": 10
             }
           },
@@ -118295,12 +119612,42 @@
                 },
                 "example": {
                   "data": {
-                    "list": [],
+                    "list": [
+                      {
+                        "id": "tag-1",
+                        "name": "风景",
+                        "description": "风景摄影",
+                        "avatar": {
+                          "origin": "https://cdn.example.com/tag.png",
+                          "large": "https://cdn.example.com/tag-large.png",
+                          "medium": "https://cdn.example.com/tag-medium.png",
+                          "small": "https://cdn.example.com/tag-small.png"
+                        },
+                        "background": {
+                          "origin": "",
+                          "large": "",
+                          "medium": "",
+                          "small": ""
+                        },
+                        "cover": {
+                          "origin": "https://cdn.example.com/cover.jpg",
+                          "large": "https://cdn.example.com/cover-large.jpg",
+                          "medium": "https://cdn.example.com/cover-medium.jpg",
+                          "small": "https://cdn.example.com/cover-small.jpg"
+                        },
+                        "sort": 9,
+                        "article_count": 42,
+                        "follow_count": 8,
+                        "is_followed": true,
+                        "created_at": "2026-11-25T10:00:00+08:00",
+                        "updated_at": "2026-11-25T10:00:00+08:00"
+                      }
+                    ],
                     "meta": {
-                      "total": 0,
+                      "total": 1,
                       "page": 1,
                       "limit": 10,
-                      "total_pages": 0
+                      "total_pages": 1
                     }
                   },
                   "message": "Success",
@@ -123846,383 +125193,6 @@
         "security": []
       }
     },
-    "/upload/config": {
-      "get": {
-        "summary": "上传限制配置",
-        "deprecated": false,
-        "description": "",
-        "operationId": "UploadController_getUploadConfig",
-        "tags": [
-          "上传管理"
-        ],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "",
-            "required": false,
-            "example": "Bearer {{token}}",
-            "schema": {
-              "type": "string",
-              "default": "Bearer {{token}}"
-            }
-          },
-          {
-            "name": "Device-Id",
-            "in": "header",
-            "description": "",
-            "required": false,
-            "example": "{{deviceId}}",
-            "schema": {
-              "type": "string",
-              "default": "{{deviceId}}"
-            }
-          },
-          {
-            "name": "Device-Name",
-            "in": "header",
-            "description": "",
-            "example": "{{deviceName}}",
-            "schema": {
-              "type": "string",
-              "default": "{{deviceName}}"
-            }
-          },
-          {
-            "name": "Device-Type",
-            "in": "header",
-            "description": "",
-            "example": "{{deviceType}}",
-            "schema": {
-              "type": "string",
-              "default": "{{deviceType}}"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/dto.ResponseBody"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/dto.UploadConfigDto"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "example": {
-                  "data": {
-                    "success": true
-                  },
-                  "message": "Success",
-                  "status_code": 0,
-                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                  "timestamp": 1795540372656
-                }
-              }
-            },
-            "headers": {}
-          },
-          "400": {
-            "description": "Invalid request (10001)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "description": "Business data; omitted entirely when empty",
-                      "properties": {},
-                      "nullable": true
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "English message from i18n catalog"
-                    },
-                    "status_code": {
-                      "type": "integer",
-                      "description": "Business status code; 0=success, 5-6 digits for errors"
-                    },
-                    "trace_id": {
-                      "type": "string",
-                      "description": "Trace ID (UUID) for log correlation"
-                    },
-                    "timestamp": {
-                      "type": "integer",
-                      "description": "Server timestamp in milliseconds"
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Invalid request",
-                  "status_code": 10001,
-                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                  "timestamp": 1795540372656
-                }
-              }
-            },
-            "headers": {}
-          },
-          "401": {
-            "description": "Unauthorized (10002)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "description": "Business data; omitted entirely when empty",
-                      "properties": {},
-                      "nullable": true
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "English message from i18n catalog"
-                    },
-                    "status_code": {
-                      "type": "integer",
-                      "description": "Business status code; 0=success, 5-6 digits for errors"
-                    },
-                    "trace_id": {
-                      "type": "string",
-                      "description": "Trace ID (UUID) for log correlation"
-                    },
-                    "timestamp": {
-                      "type": "integer",
-                      "description": "Server timestamp in milliseconds"
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Unauthorized",
-                  "status_code": 10002,
-                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                  "timestamp": 1795540372656
-                }
-              }
-            },
-            "headers": {}
-          },
-          "403": {
-            "description": "Permission denied (10003)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "description": "Business data; omitted entirely when empty",
-                      "properties": {},
-                      "nullable": true
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "English message from i18n catalog"
-                    },
-                    "status_code": {
-                      "type": "integer",
-                      "description": "Business status code; 0=success, 5-6 digits for errors"
-                    },
-                    "trace_id": {
-                      "type": "string",
-                      "description": "Trace ID (UUID) for log correlation"
-                    },
-                    "timestamp": {
-                      "type": "integer",
-                      "description": "Server timestamp in milliseconds"
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Permission denied",
-                  "status_code": 10003,
-                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                  "timestamp": 1795540372656
-                }
-              }
-            },
-            "headers": {}
-          },
-          "404": {
-            "description": "Resource not found (10004)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "description": "Business data; omitted entirely when empty",
-                      "properties": {},
-                      "nullable": true
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "English message from i18n catalog"
-                    },
-                    "status_code": {
-                      "type": "integer",
-                      "description": "Business status code; 0=success, 5-6 digits for errors"
-                    },
-                    "trace_id": {
-                      "type": "string",
-                      "description": "Trace ID (UUID) for log correlation"
-                    },
-                    "timestamp": {
-                      "type": "integer",
-                      "description": "Server timestamp in milliseconds"
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Resource not found",
-                  "status_code": 10004,
-                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                  "timestamp": 1795540372656
-                }
-              }
-            },
-            "headers": {}
-          },
-          "409": {
-            "description": "Resource conflict (10005)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "description": "Business data; omitted entirely when empty",
-                      "properties": {},
-                      "nullable": true
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "English message from i18n catalog"
-                    },
-                    "status_code": {
-                      "type": "integer",
-                      "description": "Business status code; 0=success, 5-6 digits for errors"
-                    },
-                    "trace_id": {
-                      "type": "string",
-                      "description": "Trace ID (UUID) for log correlation"
-                    },
-                    "timestamp": {
-                      "type": "integer",
-                      "description": "Server timestamp in milliseconds"
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Resource conflict",
-                  "status_code": 10005,
-                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                  "timestamp": 1795540372656
-                }
-              }
-            },
-            "headers": {}
-          },
-          "429": {
-            "description": "Too many requests, please try again later (10006)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "description": "Business data; omitted entirely when empty",
-                      "properties": {},
-                      "nullable": true
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "English message from i18n catalog"
-                    },
-                    "status_code": {
-                      "type": "integer",
-                      "description": "Business status code; 0=success, 5-6 digits for errors"
-                    },
-                    "trace_id": {
-                      "type": "string",
-                      "description": "Trace ID (UUID) for log correlation"
-                    },
-                    "timestamp": {
-                      "type": "integer",
-                      "description": "Server timestamp in milliseconds"
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Too many requests, please try again later",
-                  "status_code": 10006,
-                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                  "timestamp": 1795540372656
-                }
-              }
-            },
-            "headers": {}
-          },
-          "500": {
-            "description": "Internal server error (10007)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "description": "Business data; omitted entirely when empty",
-                      "properties": {},
-                      "nullable": true
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "English message from i18n catalog"
-                    },
-                    "status_code": {
-                      "type": "integer",
-                      "description": "Business status code; 0=success, 5-6 digits for errors"
-                    },
-                    "trace_id": {
-                      "type": "string",
-                      "description": "Trace ID (UUID) for log correlation"
-                    },
-                    "timestamp": {
-                      "type": "integer",
-                      "description": "Server timestamp in milliseconds"
-                    }
-                  }
-                },
-                "example": {
-                  "message": "Internal server error",
-                  "status_code": 10007,
-                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                  "timestamp": 1795540372656
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": []
-      }
-    },
     "/upload/info/{id}": {
       "get": {
         "summary": "上传记录详情",
@@ -127490,6 +128460,480 @@
                     "path": "uploads/2026/11/24/file.png",
                     "url": "/uploads/2026/11/24/file.png",
                     "size": 1024
+                  },
+                  "message": "Success",
+                  "status_code": 0,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request (10001)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Invalid request",
+                  "status_code": 10001,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Unauthorized (10002)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Unauthorized",
+                  "status_code": 10002,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "403": {
+            "description": "Permission denied (10003)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Permission denied",
+                  "status_code": 10003,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Resource not found (10004)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Resource not found",
+                  "status_code": 10004,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Resource conflict (10005)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Resource conflict",
+                  "status_code": 10005,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "429": {
+            "description": "Too many requests, please try again later (10006)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Too many requests, please try again later",
+                  "status_code": 10006,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          },
+          "500": {
+            "description": "Internal server error (10007)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Business data; omitted entirely when empty",
+                      "properties": {},
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English message from i18n catalog"
+                    },
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Business status code; 0=success, 5-6 digits for errors"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "description": "Trace ID (UUID) for log correlation"
+                    },
+                    "timestamp": {
+                      "type": "integer",
+                      "description": "Server timestamp in milliseconds"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Internal server error",
+                  "status_code": 10007,
+                  "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                  "timestamp": 1795540372656
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/upload/config": {
+      "get": {
+        "summary": "上传限制配置",
+        "deprecated": false,
+        "description": "",
+        "operationId": "UploadController_getUploadConfig",
+        "tags": [
+          "上传管理"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "",
+            "required": false,
+            "example": "Bearer {{token}}",
+            "schema": {
+              "type": "string",
+              "default": "Bearer {{token}}"
+            }
+          },
+          {
+            "name": "Device-Id",
+            "in": "header",
+            "description": "",
+            "required": false,
+            "example": "{{deviceId}}",
+            "schema": {
+              "type": "string",
+              "default": "{{deviceId}}"
+            }
+          },
+          {
+            "name": "Device-Name",
+            "in": "header",
+            "description": "",
+            "example": "{{deviceName}}",
+            "schema": {
+              "type": "string",
+              "default": "{{deviceName}}"
+            }
+          },
+          {
+            "name": "Device-Type",
+            "in": "header",
+            "description": "",
+            "example": "{{deviceType}}",
+            "schema": {
+              "type": "string",
+              "default": "{{deviceType}}"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/dto.ResponseBody"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/dto.UploadConfigDto"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "storage": {
+                      "type": "local"
+                    },
+                    "compression": {
+                      "image": {
+                        "max_width": 1920,
+                        "quality": 75,
+                        "format": "webp",
+                        "preserve_animation": true,
+                        "skip_precompress_mime_types": [
+                          "image/gif"
+                        ]
+                      },
+                      "video": {
+                        "enabled": true,
+                        "max_width": 1920,
+                        "max_height": 1080,
+                        "crf": 23
+                      }
+                    },
+                    "limits": {
+                      "max_size": {
+                        "image": {
+                          "mb": 20,
+                          "bytes": 20971520
+                        },
+                        "video": {
+                          "mb": 500,
+                          "bytes": 524288000
+                        },
+                        "audio": {
+                          "mb": 50,
+                          "bytes": 52428800
+                        },
+                        "other": {
+                          "mb": 100,
+                          "bytes": 104857600
+                        }
+                      },
+                      "max_file_count": 10
+                    },
+                    "allowed_mime_types": {
+                      "image": [
+                        "image/jpeg",
+                        "image/png",
+                        "image/gif",
+                        "image/webp"
+                      ],
+                      "video": [
+                        "video/mp4",
+                        "video/webm"
+                      ],
+                      "audio": [
+                        "audio/mpeg",
+                        "audio/wav"
+                      ],
+                      "other": [
+                        "application/pdf",
+                        "application/zip"
+                      ]
+                    },
+                    "image_processing": {
+                      "compression_enabled": true,
+                      "format": "webp",
+                      "quality": 85,
+                      "max_width": 3840,
+                      "max_height": 2160,
+                      "keep_original": true,
+                      "animated": {
+                        "static_thumb": true,
+                        "original_keeps_animation": true
+                      }
+                    },
+                    "watermark": {
+                      "enabled": true,
+                      "text_template": "{nickname}",
+                      "opacity": 0.16,
+                      "type": 2,
+                      "location": 9,
+                      "position": "bottom-right",
+                      "skip_scenes": [
+                        "avatar"
+                      ]
+                    },
+                    "video_processing": {
+                      "compression_enabled": true,
+                      "preset": "medium",
+                      "crf": 23,
+                      "max_width": 1920,
+                      "max_height": 1080,
+                      "video_bitrate": "5000k",
+                      "audio_bitrate": "128k",
+                      "min_compress_size": 10
+                    },
+                    "queue": {
+                      "video_compression": "video-compression",
+                      "task_type": "video:compress"
+                    }
                   },
                   "message": "Success",
                   "status_code": 0,
@@ -138154,12 +139598,10 @@
             "example": 12
           },
           "avatar": {
-            "type": "string",
-            "example": "https://cdn.example.com/a.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "background": {
-            "type": "string",
-            "example": "https://cdn.example.com/bg.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "birth_date": {
             "description": "---- 时间字段：空时不传（时间没有\"空\"的自然表示，见规范 §一）----",
@@ -138332,7 +139774,7 @@
             "example": false
           },
           "author": {
-            "$ref": "#/components/schemas/dto.AuthorBriefDto"
+            "$ref": "#/components/schemas/dto.AuthorDto"
           },
           "author_id": {
             "type": "string",
@@ -138354,8 +139796,12 @@
             "example": "<p>正文内容</p>"
           },
           "cover": {
-            "type": "string",
-            "example": "https://cdn.example.com/cover.jpg"
+            "description": "Cover 封面（对象：origin + large/medium/small）。",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/dto.ImageDto"
+              }
+            ]
           },
           "created_at": {
             "type": "string",
@@ -138384,9 +139830,10 @@
             "example": "64b59ed4-1a2b-4c3d-8e9f-0123456789ab"
           },
           "images": {
+            "description": "Images 图片列表（2026-12-02 起每项是「原图 + 三档缩略图」对象，不再是字符串）。",
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/dto.ImageDto"
             }
           },
           "is_disliked": {
@@ -138484,6 +139931,7 @@
             "example": "like"
           },
           "video_url": {
+            "description": "VideoURL 视频地址（视频不做缩略图，保持字符串）。",
             "type": "string",
             "example": "https://cdn.example.com/v.mp4"
           },
@@ -141056,16 +142504,13 @@
             "example": 42
           },
           "avatar": {
-            "type": "string",
-            "example": "https://cdn.example.com/tag.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "background": {
-            "type": "string",
-            "example": "https://cdn.example.com/bg.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "cover": {
-            "type": "string",
-            "example": "https://cdn.example.com/cover.jpg"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "created_at": {
             "type": "string",
@@ -142087,33 +143532,6 @@
           }
         }
       },
-      "dto.UploadWatermarkDto": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "example": true
-          },
-          "opacity": {
-            "type": "number",
-            "example": 0.6
-          },
-          "position": {
-            "type": "string",
-            "example": "bottom-right"
-          },
-          "skip_scenes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "text_template": {
-            "type": "string",
-            "example": "PicArt"
-          }
-        }
-      },
       "dto.UserActivityProgressDto": {
         "type": "object",
         "properties": {
@@ -142425,12 +143843,10 @@
             "example": 12
           },
           "avatar": {
-            "type": "string",
-            "example": "https://cdn.example.com/a.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "background": {
-            "type": "string",
-            "example": "https://cdn.example.com/bg.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "birth_date": {
             "description": "---- 时间字段：空时不传（时间没有\"空\"的自然表示，见规范 §一）----",
@@ -142587,12 +144003,10 @@
             "example": 12
           },
           "avatar": {
-            "type": "string",
-            "example": "https://cdn.example.com/a.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "background": {
-            "type": "string",
-            "example": "https://cdn.example.com/bg.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "birth_date": {
             "description": "---- 时间字段：空时不传（时间没有\"空\"的自然表示，见规范 §一）----",
@@ -142862,8 +144276,7 @@
             "example": "64b59ed4-1a2b-4c3d-8e9f-0123456789ab"
           },
           "image_url": {
-            "type": "string",
-            "example": "https://cdn.example.com/banner.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "link_url": {
             "type": "string",
@@ -143136,12 +144549,10 @@
             "example": 128
           },
           "avatar": {
-            "type": "string",
-            "example": "https://cdn.example.com/a.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "background": {
-            "type": "string",
-            "example": "https://cdn.example.com/bg.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "children": {
             "description": "Children 子分类（tree=true 或详情时填充；叶节点是 [] 不是 null）。",
@@ -143151,8 +144562,7 @@
             }
           },
           "cover": {
-            "type": "string",
-            "example": "https://cdn.example.com/cover.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "created_at": {
             "type": "string",
@@ -143245,6 +144655,11 @@
           "type": {
             "type": "string",
             "example": "CREATOR"
+          },
+          "type_name": {
+            "description": "TypeName 身份展示名（如「创作者」），直接用于角标文案，前端不必自己维护映射。",
+            "type": "string",
+            "example": "创作者"
           },
           "user_id": {
             "type": "string",
@@ -143355,12 +144770,10 @@
         "type": "object",
         "properties": {
           "avatar": {
-            "type": "string",
-            "example": "https://cdn.example.com/col.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "cover": {
-            "type": "string",
-            "example": "https://cdn.example.com/cover.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "created_at": {
             "description": "时间必有值（DB 记录的 created_at / updated_at），用 RFC3339 字符串。",
@@ -143418,12 +144831,10 @@
         "type": "object",
         "properties": {
           "avatar": {
-            "type": "string",
-            "example": "https://cdn.example.com/col.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "cover": {
-            "type": "string",
-            "example": "https://cdn.example.com/cover.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "created_at": {
             "description": "时间必有值（DB 记录的 created_at / updated_at），用 RFC3339 字符串。",
@@ -143531,7 +144942,7 @@
             "example": "64b59ed4-1a2b-4c3d-8e9f-0123456789ab"
           },
           "author": {
-            "$ref": "#/components/schemas/dto.AuthorBriefDto"
+            "$ref": "#/components/schemas/dto.AuthorDto"
           },
           "author_id": {
             "type": "string",
@@ -143556,7 +144967,7 @@
           "images": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/dto.ImageDto"
             }
           },
           "is_liked": {
@@ -144627,8 +146038,7 @@
             "example": "64b59ed4-1a2b-4c3d-8e9f-0123456789ab"
           },
           "image_url": {
-            "type": "string",
-            "example": "https://cdn.example.com/deco/frame.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "is_owned": {
             "description": "---- 归属 / 装备状态（前端交接单第三版 §二.5）----\n\nGET /decoration（商城列表）与 GET /decoration/{id} 会带上登录用户语境填充；\n管理端 CRUD、持有记录里的嵌套定义不计算归属，这两个字段**不传**。\n\n为什么是 *bool + omitempty 而不是 bool：\n  - nil = 「本次响应没有归属语境」，整个字段不传（docs/21 对象/未计算态）；\n  - false = **明确未拥有**，必须出现 —— 前端要靠它显示「未解锁」。\n  直接用 bool + omitempty 会把 false 吃掉，前端永远看不到「未拥有」，\n  等于装饰页仍然全坏的（这正是本次要修的缺陷）。",
@@ -144907,8 +146317,7 @@
             "example": "2026-11-25T10:00:05Z"
           },
           "url": {
-            "type": "string",
-            "example": "https://cdn.example.com/emoji/happy.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "use_count": {
             "type": "integer",
@@ -145220,6 +146629,7 @@
             "example": "官方认证 · 签约摄影师"
           },
           "type": {
+            "description": "Type 认证身份类型 code，**必须是 GET /user/certification/types 里返回的某个 code**\n（2026-12-02：身份有多种，存表可后台增减，客户端不要写死）。\n传不存在的 code → 10008；传已停用（enabled=false）的 code → 20032。",
             "type": "string",
             "example": "CREATOR"
           }
@@ -145232,10 +146642,12 @@
         ],
         "properties": {
           "reason": {
+            "description": "Reason 审核意见（拒绝时建议填写，会回显给申请人）。",
             "type": "string",
             "example": "违规内容"
           },
           "status": {
+            "description": "Status 审核结论：**只有 APPROVED / REJECTED 两个合法值**（PENDING/REVOKED 传进来是 10008）。",
             "type": "string",
             "example": "APPROVED"
           }
@@ -145806,7 +147218,12 @@
           },
           "type": {
             "type": "string",
-            "example": "OFFICIAL"
+            "example": "CREATOR"
+          },
+          "type_name": {
+            "description": "TypeName 身份展示名（「创作者」/「观测者」/「审核员」/「评论家」…），角标直接显示。",
+            "type": "string",
+            "example": "创作者"
           }
         }
       },
@@ -146806,7 +148223,7 @@
         "type": "object",
         "properties": {
           "author": {
-            "$ref": "#/components/schemas/dto.AuthorBriefDto"
+            "$ref": "#/components/schemas/dto.AuthorDto"
           },
           "author_id": {
             "type": "string",
@@ -146865,8 +148282,7 @@
             "example": "9f8c7b6a-5d4e-3f2a-1b0c-0123456789ab"
           },
           "image_url": {
-            "type": "string",
-            "example": "https://cdn.example.com/deco/frame.png"
+            "$ref": "#/components/schemas/dto.ImageDto"
           },
           "name": {
             "type": "string",
@@ -146883,6 +148299,227 @@
           "type": {
             "type": "string",
             "example": "AVATAR_FRAME"
+          }
+        }
+      },
+      "dto.ThumbnailsDto": {
+        "type": "object",
+        "properties": {
+          "large": {
+            "description": "Large 长边 1920px 缩略图（大图查看）。",
+            "type": "string",
+            "example": "https://cdn.example.com/uploads/2026/11/25/abc-large.jpg"
+          },
+          "medium": {
+            "description": "Medium 长边 1024px 缩略图（详情页）。",
+            "type": "string",
+            "example": "https://cdn.example.com/uploads/2026/11/25/abc-medium.jpg"
+          },
+          "small": {
+            "description": "Small 长边 480px 缩略图（卡片）。",
+            "type": "string",
+            "example": "https://cdn.example.com/uploads/2026/11/25/abc-small.jpg"
+          },
+          "thumb": {
+            "description": "Thumb 长边 200px 缩略图（列表小图 / 头像位）。",
+            "type": "string",
+            "example": "https://cdn.example.com/uploads/2026/11/25/abc-thumb.jpg"
+          }
+        }
+      },
+      "dto.ImageDto": {
+        "type": "object",
+        "properties": {
+          "large": {
+            "description": "Large 长边 1920px 缩略图。",
+            "type": "string",
+            "example": "https://cdn.example.com/uploads/2026/11/25/abc-large.jpg"
+          },
+          "medium": {
+            "description": "Medium 长边 1024px 缩略图。",
+            "type": "string",
+            "example": "https://cdn.example.com/uploads/2026/11/25/abc-medium.jpg"
+          },
+          "origin": {
+            "description": "Origin 原图绝对地址（空 = 该位置没有图片）。",
+            "type": "string",
+            "example": "https://cdn.example.com/uploads/2026/11/25/abc.jpg"
+          },
+          "small": {
+            "description": "Small 长边 480px 缩略图。",
+            "type": "string",
+            "example": "https://cdn.example.com/uploads/2026/11/25/abc-small.jpg"
+          }
+        }
+      },
+      "dto.AuthorDto": {
+        "type": "object",
+        "properties": {
+          "article_count": {
+            "description": "内容与社交计数（作者卡片 / 关注按钮旁展示）。",
+            "type": "integer",
+            "example": 42
+          },
+          "avatar": {
+            "description": "Avatar 头像（origin + 三档缩略图，2026-12-02 起图片字段统一为对象）。",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/dto.ImageDto"
+              }
+            ]
+          },
+          "certification": {
+            "description": "Certification 已通过的认证详情；未认证时不传（展示认证角标）。",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/dto.CertificationBriefDto"
+              }
+            ]
+          },
+          "created_at": {
+            "description": "CreatedAt 注册时间（作者卡片的「加入于」）。",
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "description": "Description 个人简介（作者卡片展示）。",
+            "type": "string",
+            "example": "喜欢拍风景"
+          },
+          "equipped_decorations": {
+            "description": "EquippedDecorations 作者当前佩戴的装饰品，按 type 分组。\n\n空时不传（不是 null、不是空对象）—— 见 docs/21 §一 规则 ③。\n对齐原 NestJS processUserDecorations()：Record<decorationType, Decoration>。",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/dto.EquippedDecorationDto"
+            },
+            "properties": {}
+          },
+          "experience": {
+            "type": "integer",
+            "example": 1200
+          },
+          "follower_count": {
+            "type": "integer",
+            "example": 128
+          },
+          "following_count": {
+            "type": "integer",
+            "example": 36
+          },
+          "id": {
+            "type": "string",
+            "example": "9f1d2e34-5678-4abc-9def-0123456789ab"
+          },
+          "is_followed": {
+            "type": "boolean",
+            "example": false
+          },
+          "is_member": {
+            "description": "IsMember 是否会员（展示会员标识）；IsFollowed 当前访客是否已关注该作者。",
+            "type": "boolean",
+            "example": false
+          },
+          "level": {
+            "description": "Level 用户等级；Experience 经验值（等级进度条用）。",
+            "type": "integer",
+            "example": 5
+          },
+          "likes": {
+            "type": "integer",
+            "example": 512
+          },
+          "nick_id": {
+            "type": "integer",
+            "example": 10001234
+          },
+          "nick_id_str": {
+            "type": "string",
+            "example": "10001234"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "小明"
+          },
+          "username": {
+            "type": "string",
+            "example": "xiaoming"
+          }
+        }
+      },
+      "dto.CertificationTypeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "CREATOR"
+          },
+          "description": {
+            "description": "Description 这个身份代表什么（申请页说明文字）。",
+            "type": "string",
+            "example": "持续产出高质量原创作品的作者"
+          },
+          "icon": {
+            "description": "Icon 角标图标（origin + 三档缩略图对象，与全站图片口径一致）。",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/dto.ImageDto"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "创作者"
+          },
+          "require_materials": {
+            "description": "RequireMaterials 申请时是否必须提交材料。",
+            "type": "boolean",
+            "example": false
+          },
+          "sort": {
+            "type": "integer",
+            "example": 20
+          }
+        }
+      },
+      "dto.UploadWatermarkDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "Enabled 水印总开关（config 键 upload_watermark_enabled）。",
+            "type": "boolean",
+            "example": true
+          },
+          "location": {
+            "description": "Location 单点定位的九宫格位置（type=2 生效）：\n  1 左上  2 上中  3 右上\n  4 中左  5 中中  6 中右\n  7 左下  8 下中  9 右下",
+            "type": "integer",
+            "example": 9
+          },
+          "opacity": {
+            "description": "Opacity 不透明度 0~1（config 键 upload_watermark_opacity_percent 除以 100）。\n默认 0.16 —— 淡到不干扰看图，但截图外传时仍能追溯来源。",
+            "type": "number",
+            "example": 0.16
+          },
+          "position": {
+            "description": "Position 【已废弃】旧字符串位置，type/location 生效后被忽略；仅为兼容旧前端保留。",
+            "type": "string",
+            "example": "bottom-right"
+          },
+          "skip_scenes": {
+            "description": "SkipScenes 不加水印的上传场景（固定含 avatar：头像不加水印）。",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text_template": {
+            "description": "TextTemplate 水印文案模板（config 键 upload_watermark_text_template）。\n占位符：{nickname} 上传者昵称、{username} 用户名、{site} 站点名。",
+            "type": "string",
+            "example": "©{nickname}"
+          },
+          "type": {
+            "description": "Type 水印形态（2026-12-02）：1=全屏平铺（斜向铺满），2=单点定位。",
+            "type": "integer",
+            "example": 2
           }
         }
       }

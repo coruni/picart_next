@@ -136,7 +136,7 @@ export function DashboardCategoriesPage() {
           return (
             <div className="flex min-w-0 items-center gap-3">
               <Avatar
-                url={item.avatar || item.cover}
+                url={item.avatar?.origin || item.cover?.origin}
                 className="size-10 shrink-0 rounded-xl"
               />
               <div className="min-w-0">
@@ -339,7 +339,7 @@ export function DashboardCategoriesPage() {
               page: current,
               limit: pageSize,
               name: typeof name === "string" && name ? name : undefined,
-              parent_id: 0,
+              parent_id: "0",
               sort_by: "sort",
               sort_order: "ASC",
             },
@@ -369,7 +369,7 @@ export function DashboardCategoriesPage() {
                     className="flex items-center gap-3 border-b border-border/30 py-3 last:border-b-0"
                   >
                     <Avatar
-                      url={child.avatar || child.cover}
+                      url={child.avatar?.origin || child.cover?.origin}
                       className="size-8 shrink-0 rounded-lg"
                     />
                     <div className="min-w-0 flex-1">
@@ -459,9 +459,9 @@ export function DashboardCategoriesPage() {
           parentId: editingItem?.parent_id
             ? String(editingItem.parent_id)
             : undefined,
-          avatar: editingItem?.avatar,
-          background: editingItem?.background,
-          cover: editingItem?.cover,
+          avatar: editingItem?.avatar?.origin,
+          background: editingItem?.background?.origin,
+          cover: editingItem?.cover?.origin,
           link: editingItem?.link,
           sort: editingItem?.sort,
           status: editingItem?.status,

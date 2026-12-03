@@ -246,9 +246,9 @@ export function DashboardDecorationActivitiesPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-card">
-              {item.decoration?.image_url ? (
+              {item.decoration?.image_url?.origin ? (
                 <ImageWithFallback
-                  src={item.decoration.image_url}
+                  src={item.decoration.image_url.origin}
                   alt={item.decoration.name || item.name || "decoration"}
                   fill
                   className="object-contain p-1"

@@ -1,6 +1,7 @@
 "use client";
 
 import { uploadControllerUploadFile, userControllerUpdate } from "@/api";
+import { getImageUrl } from "@/components/shared/ImageWithFallback";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import {
@@ -41,8 +42,8 @@ export const ProfileEditForm = ({ user, locale }: ProfileEditFormProps) => {
     description: user.description || "",
     gender: user.gender || "male",
   });
-  const [avatarUrl, setAvatarUrl] = useState(user.avatar || "");
-  const [backgroundUrl, setBackgroundUrl] = useState(user.background || "");
+  const [avatarUrl, setAvatarUrl] = useState(getImageUrl(user.avatar));
+  const [backgroundUrl, setBackgroundUrl] = useState(getImageUrl(user.background));
 
   // Avatar editor states
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);

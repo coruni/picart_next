@@ -32,7 +32,8 @@ import {
 import { buildUploadMetadata } from "@/lib/file-hash";
 import { useUserStore } from "@/stores";
 import { ArticleList } from "@/types";
-import { getImageUrl, ImageInfo } from "@/types/image";
+import { getImageUrl } from "@/components/shared/ImageWithFallback";
+import { ImageInfo } from "@/types/image";
 import { GripVertical, X } from "lucide-react";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 import { InfiniteScrollStatus } from "../shared/InfiniteScrollStatus";
@@ -892,7 +893,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
             title: article.title || `文章 #${article.id}`,
             cover: article.cover,
             images: article.cover
-              ? ([article.cover] as unknown as ImageInfo[])
+              ? [article.cover]
               : undefined,
             author: user || {
               id: 0,
@@ -1065,8 +1066,8 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
           const newArticles = data.map((article) => ({
             id: String(article.id ?? ""),
             title: article.title ?? "",
-            cover: article.cover,
-            images: article.images,
+            cover: getImageUrl(article.cover),
+            images: article.images?.map((image) => getImageUrl(image)),
             author: article.author,
             views: article.views ?? 0,
           }));
@@ -1137,7 +1138,7 @@ export const Editor = forwardRef<Quill | null, EditorProps>(
               {
                 id: String(article.id ?? ""),
                 title: (article.title ?? ""),
-                images: article.images,
+                images: article.images?.map((image) => getImageUrl(image)),
                 author: article.author,
                 views: article.views ?? 0,
               },

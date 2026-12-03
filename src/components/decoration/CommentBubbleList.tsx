@@ -116,7 +116,7 @@ export function CommentBubbleList() {
               <div className="flex items-stretch gap-2">
                 {/* 左侧预览图 */}
                 <div className="w-41.5 shrink-0 rounded-xl overflow-hidden border border-border p-3 relative">
-                  {decoration.decoration?.image_url && (
+                  {decoration.decoration?.image_url?.origin && (
                     <div className="pt-6 w-full relative">
                       <div
                         className="h-11 w-full text-center leading-11 rounded-lg text-sm text-muted-foreground"
@@ -128,10 +128,10 @@ export function CommentBubbleList() {
                         Hello~
                       </div>
                       {/* 定位图片 */}
-                      {decoration.decoration?.image_url && (
+                      {decoration.decoration?.image_url?.origin && (
                         <div className="w-full h-9 absolute top-0 overflow-hidden right-0">
                           <Image
-                            src={decoration.decoration?.image_url}
+                            src={decoration.decoration?.image_url?.origin}
                             alt={(decoration.decoration?.name ?? "")}
                             fill
                             className="object-contain"

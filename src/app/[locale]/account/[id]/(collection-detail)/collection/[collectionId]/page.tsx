@@ -84,11 +84,8 @@ export default async function CollectionDetailPage({
                   name: (collection.name ?? ""),
                   description: collection.description || "",
                   isPublic: collection.is_public,
-                  avatar:
-                    typeof collection.avatar === "string"
-                      ? collection.avatar
-                      : "",
-                  cover: collection.cover || "",
+                  avatar: collection.avatar?.origin || "",
+                  cover: collection.cover?.origin || "",
                 }}
               />
             </div>
@@ -96,12 +93,12 @@ export default async function CollectionDetailPage({
         </div>
       </div>
       <section className="overflow-hidden bg-card mb-2">
-        {collection.cover && (
+        {collection.cover?.origin && (
           <div className="relative h-42 w-full bg-muted">
             <ImageWithFallback
               fill
               quality={95}
-              src={collection.cover}
+              src={collection.cover?.origin}
               alt={(collection.name ?? "")}
               className="object-cover"
             />
@@ -113,21 +110,21 @@ export default async function CollectionDetailPage({
         <div
           className={cn(
             "relative px-4 pb-5 border-b border-border",
-            !collection.cover && "pt-5",
+            !collection.cover?.origin && "pt-5",
           )}
         >
           <div
             className={cn(
               " flex items-start gap-4",
-              collection.cover && "-mt-9",
+              collection.cover?.origin && "-mt-9",
             )}
           >
             <div className="relative size-18 shrink-0 overflow-hidden rounded-2xl border-4 border-card bg-card shadow-sm">
-              {collection.avatar || collection.cover ? (
+              {collection.avatar?.origin || collection.cover?.origin ? (
                 <ImageWithFallback
                   fill
                   quality={95}
-                  src={String(collection.avatar ?? collection.cover ?? "")}
+                  src={collection.avatar?.origin || collection.cover?.origin || ""}
                   alt={(collection.name ?? "")}
                   className="object-cover"
                 />
@@ -170,7 +167,7 @@ export default async function CollectionDetailPage({
               className="inline-flex items-center justify-self-end gap-3 rounded-xl bg-muted/80 px-3 py-2 transition-colors hover:bg-primary/10"
             >
               <Avatar
-                url={collection.user?.avatar}
+                url={collection.user?.avatar?.origin}
                 frameUrl={
                   collection.user?.equipped_decorations?.AVATAR_FRAME?.image_url
                 }

@@ -11,7 +11,7 @@ import {
 import { MODAL_IDS, openLoginDialog, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import { CommentList } from "@/types";
-import { getImageUrls, type ImageInfo } from "@/types/image";
+import { getImageUrls } from "@/components/shared/ImageWithFallback";
 import {
   Crown,
   Image as ImageIcon,
@@ -34,7 +34,7 @@ type CommentReplyItemProps = {
   articleId: string;
   articleAuthorId?: string | number;
   rootCommentId: string;
-  reply: CommentReply & { images?: (string | ImageInfo)[] };
+  reply: CommentReply;
   isReplyEditorOpen: boolean;
   onToggleReplyEditor: (parentId: string | undefined) => void;
   onToggleLike: (commentId: string | undefined) => void | Promise<void>;
@@ -198,7 +198,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
               />
             </GuardedLink>
             <div className="text-foreground space-x-1 flex items-center">
-              <span className={cn(reply.author?.isMember, "font-semibold")}>
+              <span className={cn(reply.author?.is_member, "font-semibold")}>
                 {reply.author?.nickname || reply.author?.username}
               </span>
 

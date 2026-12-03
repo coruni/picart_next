@@ -39,7 +39,7 @@ export default async function AccountLayout({
         <div className="absolute top-0 left-0 z-2 h-16 w-full bg-linear-to-b from-[#00000066] to-transparent md:h-20" />
         <ImageWithFallback
           quality={95}
-          src={user.background || backgroundPlaceholder.src}
+          src={user.background?.origin || backgroundPlaceholder.src}
           fill
           loading="eager"
           alt={`${user.nickname || user.username} background image`}

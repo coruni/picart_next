@@ -1,5 +1,7 @@
 "use client";
 
+import { getImageUrl } from "@/components/shared/ImageWithFallback";
+
 import type { MessageCenterCopy, MessageCenterTabItem } from "@/components/message/MessageCenter.types";
 import { MessageConversationList } from "@/components/message/MessageConversationList";
 import { resolveMessagePreviewText } from "@/components/message/MessageCenter.utils";
@@ -275,7 +277,7 @@ export function MessageCenterLayoutClient({
         setPendingPrivateTarget({
           id: -Number(targetUser.id),
           title: targetUser.nickname || targetUser.username || tMsg("untitled"),
-          avatarUrl: targetUser.avatar || undefined,
+          avatarUrl: getImageUrl(targetUser.avatar) || undefined,
           counterpartId: Number(targetUser.id),
         });
       } catch (error) {

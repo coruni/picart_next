@@ -103,7 +103,7 @@ export function AvatarFrameList() {
               <div className="flex items-center justify-center aspect-square rounded-xl bg-background relative shrink-0">
                 <ImageWithFallback
                   fill
-                  src={(decoration.decoration?.image_url ?? "")}
+                  src={decoration.decoration?.image_url?.origin ?? ""}
                   alt={(decoration.decoration?.name ?? "")}
                   className="object-cover p-4"
                 />

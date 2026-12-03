@@ -26,7 +26,6 @@ import {
 import { MODAL_IDS, openLoginDialog, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import { CommentList } from "@/types";
-import { type ImageInfo } from "@/types/image";
 import {
   Clock,
   Crown,
@@ -54,7 +53,7 @@ import { CommentReplyList } from "./CommentReplyList";
 type CommentItemProps = {
   articleId: string;
   articleAuthorId?: string | number;
-  data: CommentList[number] & { images?: (string | ImageInfo)[] };
+  data: CommentList[number];
   onSubmitted?: () => void | Promise<void>;
   onReplyClick?: (commentId: number) => void;
   commentAvatarClassName?: string;
@@ -413,7 +412,7 @@ export const CommentItem = memo(function CommentItem({
             <span
               className={cn(
                 "text-sm leading-5 font-semibold ",
-                commentState.author?.isMember,
+                commentState.author?.is_member,
               )}
             >
               {commentState.author?.nickname || commentState.author?.username}

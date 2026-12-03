@@ -50,6 +50,13 @@ async function getClientDeviceId(): Promise<string | null> {
     return cookieDeviceId;
   }
 
+  const { getDeviceFingerprint } = await import("@/lib/fingerprint");
+  const deviceId = await getDeviceFingerprint();
+  if (deviceId) {
+    store.setDeviceId(deviceId);
+    return deviceId;
+  }
+
   return null;
 }
 

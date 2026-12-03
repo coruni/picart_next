@@ -15,7 +15,7 @@ import { useUserStore } from "@/stores/useUserStore";
 import { DecorationControllerFindAllResponse } from "@/types";
 import { CheckCircle2Icon, ChevronLeft, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
+import { ImageWithFallback as Image } from "@/components/shared/ImageWithFallback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";

@@ -6,6 +6,8 @@ import {
   articleControllerUpdate,
   categoryControllerFindAll,
   CreateArticleDto,
+  type DtoCreateArticleRequest,
+  type DtoUpdateArticleRequest,
   uploadControllerUploadFile,
 } from "@/api";
 import DownloadDialog from "@/components/article/DownloadDialog";
@@ -26,7 +28,6 @@ import { buildUploadMetadata } from "@/lib/file-hash";
 import { buildCategoryOptions } from "@/lib/category-options";
 import { useUserStore } from "@/stores/useUserStore";
 import type { CategoryList } from "@/types";
-import { getImageUrls, type ImageInfo } from "@/types/image";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -61,59 +62,8 @@ type UploadImageItem = {
   remoteLoaded: boolean;
 };
 
-const normalizeImageList = (value: unknown): string[] => {
-  if (Array.isArray(value) && value.length > 0) {
-    const isImageInfoArray = value.every(
-      (item) =>
-        item &&
-        typeof item === "object" &&
-        ("url" in item || "original" in item || "thumbnails" in item),
-    );
-    if (isImageInfoArray) {
-      return getImageUrls(value as ImageInfo[], "original");
-    }
-
-    return value
-      .filter((item): item is string => typeof item === "string" && !!item)
-      .map((item) => item.trim().replace(/^[\s"'[\]]+|[\s"'[\]]+$/g, ""));
-  }
-
-  if (typeof value !== "string" || !value.trim()) {
-    return [];
-  }
-
-  try {
-    const parsed = JSON.parse(value);
-    if (Array.isArray(parsed)) {
-      const isImageInfoArray = parsed.every(
-        (item) =>
-          item &&
-          typeof item === "object" &&
-          ("url" in item || "original" in item || "thumbnails" in item),
-      );
-      if (isImageInfoArray) {
-        return getImageUrls(parsed as ImageInfo[], "original");
-      }
-
-      return parsed
-        .filter((item): item is string => typeof item === "string" && !!item)
-        .map((item) => item.trim().replace(/^[\s"'[\]]+|[\s"'[\]]+$/g, ""));
-    }
-  } catch {
-    // fallback to comma-separated strings
-  }
-
-  return value
-    .split(",")
-    .map((item) => item.trim().replace(/^[\s"'[\]]+|[\s"'[\]]+$/g, ""))
-    .filter(Boolean);
-};
-
 const sanitizeImageUrl = (value: string) =>
   value.trim().replace(/^[\s"'[\]]+|[\s"'[\]]+$/g, "");
-
-const toNumericTagIds = (value: string[]) =>
-  value.map((item) => Number(item)).filter((item) => Number.isFinite(item));
 
 async function uploadImagesBatch(
   files: File[],
@@ -186,7 +136,7 @@ export default function CreateImagePage() {
   const [_childSearching, setChildSearching] = useState(false);
 
   const initialParentCategoriesRef = useRef<CategoryOption[]>([]);
-  const childrenMapRef = useRef<Map<number, CategoryOption[]>>(new Map());
+  const childrenMapRef = useRef<Map<string, CategoryOption[]>>(new Map());
   const parentSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -249,15 +199,29 @@ export default function CreateImagePage() {
     },
     async onSubmit(formValues) {
       const body = {
-        ...formValues,
-        categoryId: Number(formValues.categoryId),
+        title: formValues.title,
+        category_id: formValues.categoryId,
         sort: 0,
-        type: "image" as const,
-        tagIds: toNumericTagIds(formValues.tagIds),
-        tagNames: formValues.tagNames,
+        type: "image",
+        tag_ids: formValues.tagIds,
+        tag_names: formValues.tagNames,
         images: formValues.images.map(sanitizeImageUrl),
         content: formValues.content,
-      } as unknown as Parameters<typeof articleControllerCreate>[0]["body"];
+        require_login: formValues.requireLogin,
+        require_follow: formValues.requireFollow,
+        require_payment: formValues.requirePayment,
+        require_membership: formValues.requireMembership,
+        list_require_login: formValues.listRequireLogin,
+        view_price: formValues.viewPrice,
+        allow_reprint: formValues.allowReprint,
+        downloads: formValues.downloads?.map((download) => ({
+          type: download.type === "telegram" ? "other" : download.type,
+          url: download.url,
+          password: download.password,
+          extraction_code: download.extractionCode,
+          visible_without_permission: download.visibleWithoutPermission,
+        })),
+      } satisfies DtoCreateArticleRequest & DtoUpdateArticleRequest;
 
       let response;
       let newArticleId: string | undefined;
@@ -266,7 +230,7 @@ export default function CreateImagePage() {
         if (isEditMode && articleId) {
           response = await articleControllerUpdate({
             path: { id: articleId },
-            body: body as Parameters<typeof articleControllerUpdate>[0]["body"],
+            body,
           });
           newArticleId = String(response.data?.data?.id ?? articleId);
         } else {
@@ -334,7 +298,9 @@ export default function CreateImagePage() {
         });
         const article = response.data?.data;
         if (article) {
-          const imageList = normalizeImageList(article.images);
+          const imageList = article.images?.flatMap((image) =>
+            image.origin ? [sanitizeImageUrl(image.origin)] : [],
+          ) || [];
 
           setFieldValues({
             title: article.title || "",
@@ -401,16 +367,16 @@ export default function CreateImagePage() {
             };
 
             const existingChildren =
-              childrenMapRef.current.get(parentIdNum) || [];
+              childrenMapRef.current.get(String(parentIdNum)) || [];
             if (!existingChildren.some((c) => c.value === categoryIdStr)) {
-              childrenMapRef.current.set(parentIdNum, [
+              childrenMapRef.current.set(String(parentIdNum), [
                 ...existingChildren,
                 childOption,
               ]);
             }
 
             setSelectedParentId(String(parentIdNum));
-            setChildCategories(childrenMapRef.current.get(parentIdNum) || []);
+            setChildCategories(childrenMapRef.current.get(String(parentIdNum)) || []);
             setShowChildSelect(true);
           } else {
             const parentOption: CategoryOption = {
@@ -502,7 +468,7 @@ export default function CreateImagePage() {
 
   const handleParentCategoryChange = (value: string) => {
     setSelectedParentId(value);
-    const parentId = parseInt(value, 10);
+    const parentId = value;
     const children = childrenMapRef.current.get(parentId) || [];
     setChildCategories(children);
     setFieldValues({ categoryId: "" });
@@ -561,7 +527,7 @@ export default function CreateImagePage() {
             .map((cat) => ({
               value: String(cat.id),
               label: cat.name ?? "",
-              ...(cat.avatar ? { avatar: cat.avatar } : {}),
+              ...(cat.avatar?.origin ? { avatar: cat.avatar.origin } : {}),
             }));
           setParentCategories(parents);
         }
@@ -591,7 +557,7 @@ export default function CreateImagePage() {
     }
 
     if (!query.trim()) {
-      const parentId = parseInt(selectedParentId, 10);
+      const parentId = selectedParentId;
       const cached = childrenMapRef.current.get(parentId) || [];
       const currentSelectedId = values.categoryId;
 
@@ -620,11 +586,11 @@ export default function CreateImagePage() {
       setChildSearching(true);
 
       try {
-        const parentId = parseInt(selectedParentId, 10);
+        const parentId = selectedParentId;
         const currentSelectedId = values.categoryId;
 
         const response = await categoryControllerFindAll({
-          query: { name: query, parent_id: parentId },
+          query: { name: query, parent_id: selectedParentId },
           signal: abortController.signal,
         });
 
@@ -641,7 +607,7 @@ export default function CreateImagePage() {
             .map((cat) => ({
               value: String(cat.id),
               label: cat.name ?? "",
-              ...(cat.avatar ? { avatar: cat.avatar } : {}),
+              ...(cat.avatar?.origin ? { avatar: cat.avatar.origin } : {}),
             }));
 
           if (

@@ -1,8 +1,10 @@
 "use client";
 
+import type { DtoImageDto } from "@/api/types.gen";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { cn } from "@/lib";
-import { getImageUrl, type ImageInfo } from "@/types/image";
+import { getImageUrl } from "@/components/shared/ImageWithFallback";
+import type { ImageInfo } from "@/types/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -16,7 +18,7 @@ const COMMENT_IMAGE_MAX_WIDTH = 320;
 const COMMENT_IMAGE_MAX_HEIGHT = 180;
 
 type CommentImageGalleryProps = {
-  images: (string | ImageInfo)[];
+  images: (string | ImageInfo | DtoImageDto)[];
   imageAltPrefix: string;
   className?: string;
   singleImageClassName?: string;
@@ -49,8 +51,8 @@ export function CommentImageGallery({
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
 
-  const getDisplaySize = (image: string | ImageInfo) => {
-    if (typeof image === "string" || image.width <= 0 || image.height <= 0) {
+  const getDisplaySize = (image: string | ImageInfo | DtoImageDto) => {
+    if (typeof image === "string" || !("width" in image) || image.width <= 0 || image.height <= 0) {
       return {
         width: COMMENT_IMAGE_MAX_WIDTH,
         height: COMMENT_IMAGE_MAX_HEIGHT,

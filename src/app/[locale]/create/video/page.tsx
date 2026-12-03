@@ -6,6 +6,8 @@ import {
   articleControllerUpdate,
   categoryControllerFindAll,
   CreateArticleDto,
+  type DtoCreateArticleRequest,
+  type DtoUpdateArticleRequest,
   uploadControllerUploadFile,
 } from "@/api";
 import DownloadDialog from "@/components/article/DownloadDialog";
@@ -62,9 +64,6 @@ type UploadVideoItem = {
   remoteUrl?: string;
   status: "uploading" | "ready";
 };
-
-const toNumericTagIds = (value: string[]) =>
-  value.map((item) => Number(item)).filter((item) => Number.isFinite(item));
 
 // Extract preview frames from the uploaded video.
 async function extractVideoFrames(
@@ -253,7 +252,7 @@ export default function CreateVideoPage() {
   const [categoriesLoading, setCategoriesLoading] = useState(true);
 
   const initialParentCategoriesRef = useRef<CategoryOption[]>([]);
-  const childrenMapRef = useRef<Map<number, CategoryOption[]>>(new Map());
+  const childrenMapRef = useRef<Map<string, CategoryOption[]>>(new Map());
   const parentSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -336,14 +335,30 @@ export default function CreateVideoPage() {
       }
 
       const body = {
-        ...formValues,
+        title: formValues.title,
+        content: formValues.content,
         cover: coverUrl,
-        categoryId: Number(formValues.categoryId),
+        video_url: formValues.videoUrl,
+        category_id: formValues.categoryId,
         sort: 0,
-        type: "video" as const,
-        tagIds: toNumericTagIds(formValues.tagIds),
-        tagNames: formValues.tagNames,
-      } as unknown as Parameters<typeof articleControllerCreate>[0]["body"];
+        type: "video",
+        tag_ids: formValues.tagIds,
+        tag_names: formValues.tagNames,
+        require_login: formValues.requireLogin,
+        require_follow: formValues.requireFollow,
+        require_payment: formValues.requirePayment,
+        require_membership: formValues.requireMembership,
+        list_require_login: formValues.listRequireLogin,
+        view_price: formValues.viewPrice,
+        allow_reprint: formValues.allowReprint,
+        downloads: formValues.downloads?.map((download) => ({
+          type: download.type === "telegram" ? "other" : download.type,
+          url: download.url,
+          password: download.password,
+          extraction_code: download.extractionCode,
+          visible_without_permission: download.visibleWithoutPermission,
+        })),
+      } satisfies DtoCreateArticleRequest & DtoUpdateArticleRequest;
 
       let response;
       let newArticleId: string | undefined;
@@ -352,7 +367,7 @@ export default function CreateVideoPage() {
         if (isEditMode && articleId) {
           response = await articleControllerUpdate({
             path: { id: articleId },
-            body: body as Parameters<typeof articleControllerUpdate>[0]["body"],
+            body,
           });
           newArticleId = String(response?.data?.data?.id ?? articleId);
         } else {
@@ -415,7 +430,7 @@ export default function CreateVideoPage() {
             categoryId: String(article.category?.id || ""),
             tagIds: article.tags?.map((tag) => String(tag.id)) || [],
             tagNames: [],
-            cover: article.cover || "",
+            cover: article.cover?.origin || "",
             videoUrl,
             requireLogin: article.require_login || false,
             requireFollow: article.require_follow || false,
@@ -476,16 +491,16 @@ export default function CreateVideoPage() {
             };
 
             const existingChildren =
-              childrenMapRef.current.get(parentIdNum) || [];
+              childrenMapRef.current.get(String(parentIdNum)) || [];
             if (!existingChildren.some((c) => c.value === categoryIdStr)) {
-              childrenMapRef.current.set(parentIdNum, [
+              childrenMapRef.current.set(String(parentIdNum), [
                 ...existingChildren,
                 childOption,
               ]);
             }
 
             setSelectedParentId(String(parentIdNum));
-            setChildCategories(childrenMapRef.current.get(parentIdNum) || []);
+            setChildCategories(childrenMapRef.current.get(String(parentIdNum)) || []);
             setShowChildSelect(true);
           } else {
             const parentOption: CategoryOption = {
@@ -646,7 +661,7 @@ export default function CreateVideoPage() {
 
   const handleParentCategoryChange = (value: string) => {
     setSelectedParentId(value);
-    const parentId = parseInt(value, 10);
+    const parentId = value;
     const children = childrenMapRef.current.get(parentId) || [];
     setChildCategories(children);
     setFieldValues({ categoryId: "" });

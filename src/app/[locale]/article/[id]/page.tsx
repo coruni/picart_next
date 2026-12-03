@@ -253,11 +253,11 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
             <div className="relative w-full">
               <VideoPlayer
                 videoUrl={article.video_url}
-                cover={article.cover}
+                cover={article.cover?.origin}
                 title={article.title}
               />
             </div>
-          ) : article?.cover ? (
+          ) : article?.cover?.origin ? (
             <div
               className={cn(
                 "relative w-full h-full min-h-80",
@@ -265,7 +265,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
               )}
             >
               <ImageWithFallback
-                src={article.cover}
+                src={article.cover?.origin}
                 fill
                 loading="eager"
                 fetchPriority="high"
@@ -302,7 +302,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
               <div className="relative w-full min-w-0 overflow-hidden">
                 <ImageGallery
                   article={article}
-                  images={article?.images || []}
+                  images={article.images?.flatMap((image) => image.origin ? [image.origin] : []) || []}
                   alt={article?.title || ""}
                 />
               </div>
@@ -419,7 +419,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
             favoriteCount={article.favorite_count || 0}
             initialIsFavorited={Boolean(article.is_favorited)}
             likes={article.likes!}
-            cover={article?.cover}
+            cover={article?.cover?.origin}
             title={article.title}
             summary={
               decodeHtmlEntities(stripHtmlTags(article.summary || ""))

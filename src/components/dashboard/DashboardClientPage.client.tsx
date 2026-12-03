@@ -328,7 +328,7 @@ export function DashboardClientPage() {
                       className="flex min-w-0 items-center gap-3"
                     >
                       <Avatar
-                        url={item.avatar}
+                        url={item.avatar?.origin}
                         frameUrl={item.equipped_decorations?.AVATAR_FRAME?.image_url}
                         className="size-9 shrink-0"
                         alt={item.nickname || item.username}
