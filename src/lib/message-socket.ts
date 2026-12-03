@@ -5,6 +5,8 @@ import { io, type Socket } from "socket.io-client";
 
 const SOCKET_REQUEST_TIMEOUT = 10000;
 const RECONNECT_DELAY = 2000;
+// 401 后最多换两次 token：再不行就是 token 本身有问题，继续重试只会刷屏
+const MAX_AUTH_RETRIES = 2;
 
 /** 后端载荷一律 snake_case，这里照抄线上字段名，别在传输层做驼峰转换 */
 export interface MessageSocketUser {
@@ -102,6 +104,26 @@ function isErrorPayload(value: unknown): value is MessageSocketErrorPayload {
   return typeof code === "string" && /^[A-Z][A-Z0-9_]*$/.test(code);
 }
 
+function describeToken(token: string | null | undefined): string {
+  if (!token) return "没有 token";
+  const parts = token.split(".");
+  if (parts.length !== 3) return `不是 JWT（长度 ${token.length}）`;
+
+  try {
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as Record<string, unknown>;
+    const exp = typeof payload.exp === "number" ? payload.exp : null;
+    const left = exp === null ? "无 exp" : `剩余 ${Math.round(exp - Date.now() / 1000)}s`;
+    const owner = payload.uid
+      ? `uid=${String(payload.uid)}`
+      : "无 uid（不是这套后端签发的）";
+    return `${owner} · ${left}`;
+  } catch {
+    return "载荷解析失败";
+  }
+}
+
 function resolveMessageSocketUrl(): string {
   if (typeof window === "undefined") {
     return "";
@@ -134,6 +156,12 @@ class MessageSocketClient {
 
   private isManualDisconnect = false;
 
+  private tokenRefresher: (() => Promise<string | null>) | null = null;
+
+  private authRetryInFlight = false;
+
+  private authRetryCount = 0;
+
   private visibilityHandler: (() => void) | null = null;
 
   private onlineHandler: (() => void) | null = null;
@@ -153,12 +181,15 @@ class MessageSocketClient {
 
     this.token = token;
     this.isManualDisconnect = false;
+    this.authRetryCount = 0;
+    this.authRetryInFlight = false;
 
     this.socket = io(resolveMessageSocketUrl(), {
       path: "/socket.io/",
       // 只用 ws：这台后端的 polling 握手会静默挂起，放进 transports 只会让开局卡到超时
       transports: ["websocket"],
-      auth: { token },
+      // 用函数形式：刷新过 token 后重连会自动带上新值
+      auth: (cb) => cb({ token: this.token ?? "" }),
       reconnection: true,
       // 无限重连：网络回来就该自己接上，不该等用户刷新页面
       reconnectionAttempts: Infinity,
@@ -193,6 +224,7 @@ class MessageSocketClient {
     });
 
     this.socket.on("connect", () => {
+      this.authRetryCount = 0;
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);
         this.reconnectTimer = null;
@@ -200,12 +232,25 @@ class MessageSocketClient {
     });
 
     this.socket.on("connect_error", (error: Error & { data?: unknown }) => {
-      // 401 = token 过期：留着让 socket.io 用最新 token 继续试，别把连接判死刑
+      const data = error?.data as { status_code?: number } | undefined;
       console.warn(
         "MessageSocket: connect_error",
         error?.message,
-        (error as { data?: unknown })?.data,
+        data,
+        "| 后端:",
+        process.env.NEXT_PUBLIC_API_BASE_URL,
+        "| token:",
+        describeToken(this.token),
       );
+
+      // 401 = token 被拒（过期，或压根不是这套后端签发的）。先换 token 再重连，
+      // 换不到就收手 —— 无限重连只会刷一条同样的日志。
+      if (
+        data?.status_code === 401 ||
+        /invalid token|please log in/i.test(error?.message ?? "")
+      ) {
+        void this.handleAuthFailure(error?.message ?? "");
+      }
     });
 
     this.socket.on("error", (payload: MessageSocketErrorPayload) => {
@@ -269,6 +314,42 @@ class MessageSocketClient {
     window.addEventListener("offline", this.offlineHandler);
   }
 
+  /** 由 store 注入：401 时用它换新 token（返回 null 表示换不到） */
+  setTokenRefresher(refresher: (() => Promise<string | null>) | null) {
+    this.tokenRefresher = refresher;
+  }
+
+  /** 401：先换 access token 再重连；换不到就收手，别无限刷同一条错误 */
+  private async handleAuthFailure(message: string): Promise<void> {
+    if (this.authRetryInFlight || this.isManualDisconnect) return;
+
+    if (this.authRetryCount >= MAX_AUTH_RETRIES) {
+      console.warn(
+        "MessageSocket: token 仍被拒，停止重连（大概率是用另一套后端签发的 token）",
+        message,
+      );
+      this.disconnect();
+      return;
+    }
+
+    this.authRetryCount += 1;
+    this.authRetryInFlight = true;
+
+    try {
+      const nextToken = await this.tokenRefresher?.();
+      if (!nextToken) {
+        console.warn("MessageSocket: 刷新 token 失败，停止重连");
+        this.disconnect();
+        return;
+      }
+
+      this.token = nextToken;
+      this.socket?.connect();
+    } finally {
+      this.authRetryInFlight = false;
+    }
+  }
+
   private scheduleReconnect() {
     if (this.reconnectTimer || this.isManualDisconnect) return;
 
@@ -307,6 +388,8 @@ class MessageSocketClient {
     this.socket?.disconnect();
     this.socket = null;
     this.token = null;
+    this.authRetryCount = 0;
+    this.authRetryInFlight = false;
   }
 
   /**

@@ -583,6 +583,13 @@ export const useMessageNotificationStore = create<MessageNotificationState>()(
 
       cleanupSocketListeners();
 
+      // 401 时由这里换 token：refreshAccessToken 成功后 store.token 变化，
+      // 组件里的 effect 会带着新 token 再调一次 initializeSocket
+      messageSocketClient.setTokenRefresher(async () => {
+        const refreshed = await useUserStore.getState().refreshAccessToken();
+        return refreshed ? useUserStore.getState().token : null;
+      });
+
       const socket = messageSocketClient.connect(token);
 
       const handleConnect = () => {

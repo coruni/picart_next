@@ -85,6 +85,7 @@ messageSocketClient.isConnected
 | 8 | 会话列表只读 `response.data`，历史只读 `res.data.data.data` | 后端删 `data` 后列表全空 | 读 `list`，`data` 兜底 |
 | 9 | 重连上限 5 次 | 断网久一点就永久离线，只能刷新页面 | 无限重连 + 页面可见/网络恢复时补连 |
 | 10 | 系统通知点击用 `message.counterpartId` | 私信 DTO 没这个字段，跳转到 `/message/private/undefined` | 用收发双方里不是我的那个 uid |
+| 11 | 401 时无限重连、不换 token | 控制台反复 `Invalid token`，永不恢复 | 收到 401 先调 store 的 `refreshAccessToken` 换新 token 再重连；连换两次仍失败就停连 |
 
 验证：真实账号在 `testend.cerylab.com` 上跑通 —— `sendMessage` ack 回落库消息体、
 对端收到 `privateMessage`（13 字段全 snake_case）、`readPrivateMessages` / `readPrivateConversation` /
@@ -96,6 +97,7 @@ messageSocketClient.isConnected
 | 现象 | 原因 |
 |---|---|
 | 连上了收不到事件 | namespace 写成 `/`（URL 少了 `/ws-message`） |
+| `Invalid token` 但确认传了 token | token 不是这套后端签发的，或已过期。看 `connect_error` 日志尾部：`token: 无 uid…` = 老 NestJS 的 token（只有 `sub`、数字 id、30 天），换到新后端必然被拒；`剩余 -30s` = 过期 |
 | 400 带 Origin / 404 | 服务端 CORS 未修 / path 写成 `/api/v1/socket.io/` |
 | 发送失败但连接正常 | 载荷字段写成 camelCase，或 `to_user_id` 不是字符串 |
 | 连不上也不报错、十几秒才超时 | `transports` 里放了 `polling` |
