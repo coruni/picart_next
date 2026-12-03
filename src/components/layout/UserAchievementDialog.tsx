@@ -7,11 +7,12 @@ import {
   decorationControllerUnuseDecoration,
   decorationControllerUseDecoration,
 } from "@/api";
-import { getImageUrl, ImageWithFallback } from "@/components/shared/ImageWithFallback";
+import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogOverlay } from "@/components/ui/Dialog";
 import { MODAL_IDS } from "@/lib/modal-helpers";
 import { formatDate } from "@/lib/utils";
+import { getImageUrl } from "@/types/image";
 import { useModalStore } from "@/stores/useModalStore";
 import { Clock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -21,13 +22,7 @@ type UserDecorationItem =
   NonNullable<NonNullable<DecorationControllerGetMyDecorationsResponse["data"]>["list"]>[number];
 
 // Type for non-owned decoration details from API
-type DecorationDetail = {
-  id: number;
-  name: string;
-  description: string;
-  imageUrl: string;
-  type: string;
-};
+type DecorationDetail = NonNullable<UserDecorationItem["decoration"]>;
 
 // Union type for selected item (owned or non-owned)
 type SelectedAchievement =
@@ -55,7 +50,7 @@ function resolveBadgeImage(item: SelectedAchievement | null): string {
   if (item.isOwned) {
     return getImageUrl(item.decoration?.image_url);
   }
-  return item.decoration?.imageUrl || "";
+  return getImageUrl(item.decoration?.image_url);
 }
 
 function resolveBadgeEarnedAt(item: SelectedAchievement | null): string | undefined {
@@ -93,13 +88,6 @@ export function UserAchievementDialog() {
   const [isLoading, setIsLoading] = useState(false);
   const [dialogLoading, setDialogLoading] = useState(false);
 
-  // 加载成就徽章列表
-  useEffect(() => {
-    if (achievementDialogOpen) {
-      fetchBadges();
-    }
-  }, [achievementDialogOpen]);
-
   // 处理初始选中项
   useEffect(() => {
     if (!initialItemId || items.length === 0) return;
@@ -124,15 +112,7 @@ export function UserAchievementDialog() {
       const response = await decorationControllerGetMyDecorations({
         query: { type: "achievement_badge", page: 1, limit: 100 },
       });
-      const data = response?.data as
-        | {
-            data?: {
-              data?: UserDecorationItem[];
-            };
-          }
-        | undefined;
-
-      const newItems = data?.data?.data || [];
+      const newItems = response.data?.data?.list ?? [];
       setItems(newItems);
 
       // 如果有 initialItemId，先尝试在已拥有列表中查找
@@ -160,7 +140,7 @@ export function UserAchievementDialog() {
   };
 
   // 获取非拥有的装饰品详情
-  const fetchDecorationDetail = async (decorationId: number) => {
+  const fetchDecorationDetail = async (decorationId: string | number) => {
     try {
       const response = await decorationControllerFindOne({
         path: { id: String(decorationId) },
@@ -176,6 +156,13 @@ export function UserAchievementDialog() {
       console.error("Failed to fetch decoration detail:", error);
     }
   };
+
+  // 加载成就徽章列表
+  useEffect(() => {
+    if (achievementDialogOpen) {
+      fetchBadges();
+    }
+  }, [achievementDialogOpen]);
 
   const handleCloseDialog = () => {
     closeModal(MODAL_IDS.ACHIEVEMENT_BADGE);

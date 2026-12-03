@@ -15,7 +15,6 @@ import { Form, FormDescription, FormField } from "@/components/ui/Form";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
 import { cn } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { getCropExportType } from "@/lib/imageProcessing";
 import { ImagePlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -148,13 +147,9 @@ export function CollectionEditDialog({
         type: exportType,
       });
 
-      // 计算裁剪后文件的 hash
-      const metadata = await buildUploadMetadata([croppedFile]);
-
       const { data } = await uploadControllerUploadFile({
         body: {
           file: croppedFile,
-          metadata,
           scene: "other",
         },
       });

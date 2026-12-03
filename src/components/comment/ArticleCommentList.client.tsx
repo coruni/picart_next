@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { commentControllerFindAll } from "@/api";
 import {
@@ -30,14 +30,14 @@ const MemoizedCommentItem = memo(CommentItem);
 
 type ArticleCommentListProps = {
   articleId: string;
-  articleAuthorId?: string | number;
+  articleAuthorId?: string;
   pageSize?: number;
   commentCount?: number;
   showTopCommentEditor?: boolean;
   stickySort?: boolean;
   sortClassName?: string;
   onSubmitted?: () => void;
-  onReplyClick?: (commentId: number) => void;
+  onReplyClick?: (commentId: string) => void;
   commentAvatarClassName?: string;
   replyAvatarClassName?: string;
   compact?: boolean;
@@ -93,7 +93,7 @@ export function ArticleCommentList({
           page: pageToLoad,
           limit: pageSize,
           sort_by: sortByMap[sortKey],
-          ...(sortKey === "rootOnly" && { onlyAuthor: true }),
+          ...(sortKey === "rootOnly" && { only_author: true }),
         },
       });
 

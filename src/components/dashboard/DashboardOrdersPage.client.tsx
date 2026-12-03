@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   orderControllerCancelOrder,
@@ -163,8 +163,8 @@ export function DashboardOrdersPage() {
     try {
       if (actionType === "cancel") {
         await orderControllerCancelOrder({
-          path: { id: String(actionItem.id) },
           body: {},
+          path: { id: String(actionItem.id) },
         });
       } else if (actionType === "refund") {
         await orderControllerRequestRefund({
@@ -217,7 +217,7 @@ export function DashboardOrdersPage() {
             totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => (item.id ?? 0)}
+        getRowKey={(item) => item.id ?? item.order_no ?? ""}
         emptyText={copy.empty.orders}
         className="h-full"
       />

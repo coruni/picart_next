@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useModalStore } from "@/stores/useModalStore";
 import { CheckCircle2Icon, ChevronRight, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { ImageWithFallback } from "../shared/ImageWithFallback";
 import { useEffect, useState } from "react";
 
 type Decoration =
@@ -32,7 +32,7 @@ export function CommentBubbleList() {
         });
 
         if (response.data?.data) {
-          setDecorations(response.data.data.list as Decoration[]);
+          setDecorations(response.data.data.list ?? []);
         }
       } catch (error) {
         console.error("Failed to fetch decorations:", error);
@@ -47,7 +47,7 @@ export function CommentBubbleList() {
 
   const handleItemClick = (decoration: Decoration) => {
     openModal(MODAL_IDS.COMMENT_BUBBLE, {
-      commentBubbleId: Number(decoration.decoration_id ?? 0),
+      commentBubbleId: decoration.decoration_id,
     });
   };
 
@@ -55,7 +55,7 @@ export function CommentBubbleList() {
     // 打开第一个装饰品的对话框，如果没有则打开空对话框
     if (decorations.length > 0) {
       openModal(MODAL_IDS.COMMENT_BUBBLE, {
-        commentBubbleId: Number(decorations[0]?.decoration_id ?? 0),
+        commentBubbleId: decorations[0].decoration_id,
       });
     } else {
       openModal(MODAL_IDS.COMMENT_BUBBLE, {});
@@ -116,7 +116,7 @@ export function CommentBubbleList() {
               <div className="flex items-stretch gap-2">
                 {/* 左侧预览图 */}
                 <div className="w-41.5 shrink-0 rounded-xl overflow-hidden border border-border p-3 relative">
-                  {decoration.decoration?.image_url?.origin && (
+                  {decoration.decoration?.image_url && (
                     <div className="pt-6 w-full relative">
                       <div
                         className="h-11 w-full text-center leading-11 rounded-lg text-sm text-muted-foreground"
@@ -128,11 +128,11 @@ export function CommentBubbleList() {
                         Hello~
                       </div>
                       {/* 定位图片 */}
-                      {decoration.decoration?.image_url?.origin && (
+                      {decoration.decoration?.image_url && (
                         <div className="w-full h-9 absolute top-0 overflow-hidden right-0">
-                          <Image
-                            src={decoration.decoration?.image_url?.origin}
-                            alt={(decoration.decoration?.name ?? "")}
+                          <ImageWithFallback
+                            src={decoration.decoration?.image_url}
+                            alt={decoration.decoration?.name ?? ""}
                             fill
                             className="object-contain"
                           />

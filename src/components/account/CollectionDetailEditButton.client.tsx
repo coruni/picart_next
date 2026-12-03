@@ -1,6 +1,7 @@
 "use client";
 
 import { collectionControllerUpdate } from "@/api";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import { useRouter } from "@/i18n/routing";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
@@ -14,8 +15,8 @@ type CollectionDetailEditButtonProps = {
     name: string;
     description?: string;
     isPublic?: boolean;
-    avatar?: string;
-    cover?: string;
+    avatar?: string | ImageInfo;
+    cover?: string | ImageInfo;
   };
 };
 
@@ -85,8 +86,8 @@ export function CollectionDetailEditButton({
           name: collection.name,
           description: collection.description || "",
           isPublic: Boolean(collection.isPublic),
-          avatar: collection.avatar || "",
-          cover: collection.cover || "",
+          avatar: getImageUrl(collection.avatar, "original"),
+          cover: getImageUrl(collection.cover, "original"),
         }}
         onOpenChange={(nextOpen) => {
           setOpen(nextOpen);

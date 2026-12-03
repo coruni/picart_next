@@ -1,5 +1,6 @@
 "use client";
 
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import Artplayer from "artplayer";
 import {
   Maximize,
@@ -18,7 +19,7 @@ import ReactDOMServer from "react-dom/server";
 
 interface VideoPlayerProps {
   videoUrl: string;
-  cover?: string;
+  cover?: string | ImageInfo;
   title?: string;
 }
 
@@ -42,7 +43,7 @@ export function VideoPlayer({ videoUrl, cover, title }: VideoPlayerProps) {
     const art = new Artplayer({
       container: containerRef.current,
       url: videoUrl,
-      poster: cover ?? "",
+      poster: getImageUrl(cover, "large"),
       volume: 0.7,
       isLive: false,
       muted: false,

@@ -123,7 +123,7 @@ export function DashboardSearchPage() {
       {
         key: "documents",
         label: copy.pages.search.documentCount,
-        value: status?.documentCount || 0,
+        value: status?.documents || 0,
         icon: Search,
         accent: "from-violet-500/18 via-violet-500/8 to-transparent",
       },
@@ -133,7 +133,7 @@ export function DashboardSearchPage() {
         icon: Database,
         accent: "from-emerald-500/18 via-emerald-500/8 to-transparent",
         valueNode: (
-          <span className="text-base">{status?.indexSize || "-"}</span>
+          <span className="text-base">{status?.index || "-"}</span>
         ),
       },
       {

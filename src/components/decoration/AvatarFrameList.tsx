@@ -21,7 +21,7 @@ export function AvatarFrameList() {
   const [loading, setLoading] = useState(false);
   const openModal = useModalStore((state) => state.openModal);
 
-  const handleAvatarFrameClick = (decorationId: number) => {
+  const handleAvatarFrameClick = (decorationId?: string) => {
     openModal(MODAL_IDS.AVATAR_FRAME, { avatarFrameId: decorationId });
   };
 
@@ -36,7 +36,7 @@ export function AvatarFrameList() {
         });
 
         if (response.data?.data) {
-          setDecorations(response.data.data.list as Decoration[]);
+          setDecorations(response.data.data.list ?? []);
         }
       } catch (error) {
         console.error("Failed to fetch decorations:", error);
@@ -61,12 +61,12 @@ export function AvatarFrameList() {
     <div className="flex flex-col h-full">
       <div
         className="mb-4"
-        onClick={() => handleAvatarFrameClick(Number(decorations?.[0]?.decoration?.id ?? 0))}
+        onClick={() => handleAvatarFrameClick(decorations[0]?.decoration?.id)}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
-            handleAvatarFrameClick(Number(decorations?.[0]?.decoration?.id ?? 0));
+            handleAvatarFrameClick(decorations[0]?.decoration?.id);
           }
         }}
       >
@@ -97,14 +97,14 @@ export function AvatarFrameList() {
           {decorations.map((decoration) => (
             <div
               className="flex h-24 md:h-31 items-stretch cursor-pointer gap-2 group"
-              key={decoration.id}
-              onClick={() => handleAvatarFrameClick(Number(decoration.decoration?.id ?? 0))}
+              key={decoration?.id}
+              onClick={() => handleAvatarFrameClick(decoration.decoration?.id)}
             >
               <div className="flex items-center justify-center aspect-square rounded-xl bg-background relative shrink-0">
                 <ImageWithFallback
                   fill
-                  src={decoration.decoration?.image_url?.origin ?? ""}
-                  alt={(decoration.decoration?.name ?? "")}
+                  src={decoration.decoration?.image_url}
+                  alt={decoration.decoration?.name ?? ""}
                   className="object-cover p-4"
                 />
                 {decoration.is_using && (

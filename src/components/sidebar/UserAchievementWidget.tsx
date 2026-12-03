@@ -2,16 +2,17 @@
 
 import type { DecorationControllerGetUserDecorationsResponse } from "@/api";
 import { cn } from "@/lib";
+import { getImageUrl } from "@/types/image";
 import { MODAL_IDS } from "@/lib/modal-helpers";
 import { useModalStore, useUserStore } from "@/stores";
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { memo, useCallback } from "react";
 import { GuardedLink } from "../shared";
-import { getImageUrl, ImageWithFallback } from "../shared/ImageWithFallback";
+import { ImageWithFallback } from "../shared/ImageWithFallback";
 
 type UserDecoration = NonNullable<
-  NonNullable<DecorationControllerGetUserDecorationsResponse["data"]>["list"]
+  NonNullable<NonNullable<DecorationControllerGetUserDecorationsResponse["data"]>["list"]>
 >[number];
 
 type UserAchievementWidgetProps = {
@@ -28,14 +29,14 @@ const UserAchievementWidgetComponent = ({
   const openModal = useModalStore((state) => state.openModal);
 
   const handleAchievementClick = useCallback(
-    (achievementId: number) => {
+    (achievementId?: string) => {
       openModal(MODAL_IDS.ACHIEVEMENT_BADGE, { achievementId });
     },
     [openModal],
   );
 
   const handleViewAllClick = useCallback(() => {
-    openModal(MODAL_IDS.ACHIEVEMENT_BADGE, { achievementId: 0 });
+    openModal(MODAL_IDS.ACHIEVEMENT_BADGE, { achievementId: undefined });
   }, [openModal]);
 
   const achievementHref = currentUserId
@@ -54,7 +55,7 @@ const UserAchievementWidgetComponent = ({
           ?.slice(0, 11)
           ?.filter(
             (achievement) =>
-              achievement?.decoration?.image_url &&
+              getImageUrl(achievement?.decoration?.image_url) &&
               !getImageUrl(achievement?.decoration?.image_url).includes(
                 "default-achievement-badge.png",
               ),
@@ -62,7 +63,7 @@ const UserAchievementWidgetComponent = ({
           .map((achievement) => (
             <div
               key={achievement.id}
-              onClick={() => handleAchievementClick(Number(achievement.decoration_id ?? 0))}
+              onClick={() => handleAchievementClick(achievement.decoration_id)}
               className={cn(
                 "w-full size-17.5 inline-flex items-center justify-center cursor-pointer",
                 "overflow-hidden relative transition-transform duration-300 hover:scale-110",
@@ -71,12 +72,12 @@ const UserAchievementWidgetComponent = ({
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
-                  handleAchievementClick(Number(achievement.decoration_id ?? 0));
+                  handleAchievementClick(achievement.decoration_id);
                 }
               }}
             >
               <ImageWithFallback
-                src={achievement?.decoration?.image_url || ""}
+                src={getImageUrl(achievement?.decoration?.image_url) || ""}
                 alt={achievement.decoration?.name || ""}
                 fill
                 className="size-17.5"

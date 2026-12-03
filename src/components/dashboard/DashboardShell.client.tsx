@@ -227,8 +227,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
             title={user?.nickname || user?.username}
           >
             <Avatar
-              url={user?.avatar?.origin}
-              frameUrl={user?.equipped_decorations?.AVATAR_FRAME?.image_url}
+              url={user?.avatar}
+              frameUrl={user?.equipped_decorations?.avatar_frame?.image_url}
               className="size-8 shrink-0"
               alt={user?.nickname || user?.username || "User"}
             />
@@ -283,8 +283,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <div className="border-t border-border p-3">
               <div className="flex items-center gap-3 rounded-lg p-2">
                 <Avatar
-                  url={user?.avatar?.origin}
-                  frameUrl={user?.equipped_decorations?.AVATAR_FRAME?.image_url}
+                  url={user?.avatar}
+                  frameUrl={user?.equipped_decorations?.avatar_frame?.image_url}
                   className="size-8"
                   alt={user?.nickname || user?.username || "User"}
                 />
@@ -333,7 +333,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 className={cn(
                   "hidden rounded-full border px-2.5 py-1 text-xs font-medium sm:inline-flex",
                   idx === 0 && looksLikeAdminRole(user?.roles)
-                    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700"
+                    ? "border-success/25 bg-success/10 text-success"
                     : "border-border bg-card text-muted-foreground",
                 )}
               >

@@ -10,7 +10,7 @@ import {
 } from "@/lib";
 import { formatRelativeTime } from "@/lib/utils";
 import { CommentList, UserCommentList } from "@/types";
-import { getImageUrl, type ImageInfo } from "@/types/image";
+import { getImageUrl } from "@/types/image";
 import { Languages, LoaderCircle, MessageCircle, ThumbsUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -53,7 +53,7 @@ export function CommentCard({
   const user = isUserComment
     ? (comment as UserCommentList[number]).author
     : (comment as CommentList[number]).author;
-  const isLikedValue = "isLiked" in comment ? comment.isLiked : false;
+  const isLikedValue = comment.is_liked ?? false;
 
   const [isLiked, setIsLiked] = useState(isLikedValue || false);
   const [likeCount, setLikeCount] = useState(comment.likes || 0);
@@ -91,11 +91,11 @@ export function CommentCard({
       const newIsLiked = !prev;
       return newIsLiked ? prev + 1 : prev - 1;
     });
-    onLike?.(String(commentIdRef.current ?? ""));
+    onLike?.(commentIdRef.current || "");
   }, [onLike]);
 
   const handleReply = useCallback(() => {
-    onReply?.(String(commentIdRef.current ?? ""));
+    onReply?.(commentIdRef.current || "");
   }, [onReply]);
 
   return (
@@ -162,22 +162,9 @@ export function CommentCard({
           className="flex h-12.5 items-center overflow-hidden rounded-lg bg-gray-50 dark:bg-gray-600"
         >
           {(() => {
-            const rawImages = (comment?.article?.images || []) as (
-              | string
-              | ImageInfo
-            )[];
             const cover = comment?.article?.cover;
-            let imageUrl: string | undefined;
-
-            if (cover) {
-              imageUrl = cover;
-            } else if (rawImages.length > 0) {
-              const firstImg = rawImages[0];
-              imageUrl =
-                typeof firstImg === "string"
-                  ? firstImg
-                  : getImageUrl(firstImg, "small");
-            }
+            const imageUrl =
+              getImageUrl(cover, "small");
 
             if (!imageUrl) return null;
 

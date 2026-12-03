@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { commentControllerFindAllComments, commentControllerRemove, commentControllerUpdate } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
@@ -121,7 +121,7 @@ export function DashboardCommentsPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -180,7 +180,6 @@ export function DashboardCommentsPage() {
             query: {
               page: current,
               limit: pageSize,
-              keyword: keywordValue || undefined,
             },
           });
 
@@ -190,7 +189,7 @@ export function DashboardCommentsPage() {
             totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => (item.id ?? 0)}
+        getRowKey={(item) => item.id ?? ""}
         emptyText={copy.empty.comments}
         className="h-full"
       />

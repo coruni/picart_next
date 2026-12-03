@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   achievementControllerCreate,
@@ -73,7 +73,7 @@ export function DashboardAchievementsPage() {
       )
         ? [{ value: editingItem.code, label: editingItem.code }, ...ACHIEVEMENT_CODE_OPTIONS]
         : [...ACHIEVEMENT_CODE_OPTIONS],
-    [editingItem?.code],
+    [editingItem],
   );
 
   const stringifyAchievementCondition = (condition: unknown) => {
@@ -116,10 +116,7 @@ export function DashboardAchievementsPage() {
         name: "code",
         label: copy.columns.code,
         type: "select",
-        options: achievementCodeOptions as unknown as Array<{
-          value: string;
-          label: string;
-        }>,
+        options: achievementCodeOptions,
       },
       { name: "name", label: copy.columns.name },
       {
@@ -167,19 +164,19 @@ export function DashboardAchievementsPage() {
         placeholder: achievementCopy.fields.conditionPlaceholder,
       },
       {
-        name: "rewardPoints",
+        name: "reward_points",
         label: achievementCopy.fields.rewardPoints,
         type: "number",
         step: 1,
       },
       {
-        name: "rewardExp",
+        name: "reward_exp",
         label: achievementCopy.fields.rewardExp,
         type: "number",
         step: 1,
       },
       {
-        name: "rewardDecorationId",
+        name: "reward_decoration_id",
         label: achievementCopy.fields.rewardDecorationId,
         type: "select",
         searchable: true,
@@ -219,7 +216,7 @@ export function DashboardAchievementsPage() {
       { name: "sort", label: copy.columns.sort, type: "number", step: 1 },
       { name: "enabled", label: copy.columns.enabled, type: "switch" },
     ],
-    [achievementCodeOptions, achievementCopy, copy, editingItem?.reward_decoration_id],
+    [achievementCodeOptions, achievementCopy, copy, editingItem],
   );
 
   const columns = useMemo<DashboardTableColumn<DashboardAchievementItem>[]>(
@@ -322,7 +319,7 @@ export function DashboardAchievementsPage() {
                 {
                   label: copy.common.delete,
                   icon: <Trash2 size={16} />,
-                  className: "text-red-500",
+                  className: "text-danger",
                   onClick: () => setDeletingItem(item),
                 },
               ]}
@@ -379,11 +376,11 @@ export function DashboardAchievementsPage() {
       | "LEGENDARY"
       | undefined,
     condition: parseAchievementCondition(values.condition),
-    rewardPoints: values.rewardPoints as number | undefined,
-    rewardExp: values.rewardExp as number | undefined,
-    rewardDecorationId:
-      typeof values.rewardDecorationId === "string" && values.rewardDecorationId
-        ? Number(values.rewardDecorationId)
+    reward_points: values.reward_points as number | undefined,
+    reward_exp: values.reward_exp as number | undefined,
+    reward_decoration_id:
+      typeof values.reward_decoration_id === "string" && values.reward_decoration_id
+        ? values.reward_decoration_id
         : undefined,
     hidden: values.hidden as boolean | undefined,
     sort: values.sort as number | undefined,
@@ -411,12 +408,12 @@ export function DashboardAchievementsPage() {
             (values.rarity as "COMMON" | "RARE" | "EPIC" | "LEGENDARY") ||
             "COMMON",
           condition: parseAchievementCondition(values.condition),
-          reward_points: (values.rewardPoints as number | undefined) ?? 0,
-          reward_exp: (values.rewardExp as number | undefined) ?? 0,
+          reward_points: (values.reward_points as number | undefined) ?? 0,
+          reward_exp: (values.reward_exp as number | undefined) ?? 0,
           reward_decoration_id:
-            typeof values.rewardDecorationId === "string" &&
-            values.rewardDecorationId
-              ? values.rewardDecorationId
+            typeof values.reward_decoration_id === "string" &&
+            values.reward_decoration_id
+              ? values.reward_decoration_id
               : undefined,
           hidden: (values.hidden as boolean | undefined) ?? false,
           sort: (values.sort as number | undefined) ?? 0,
@@ -479,8 +476,7 @@ export function DashboardAchievementsPage() {
             },
           });
 
-          const raw = response?.data?.data;
-          const rows = Array.isArray(raw) ? raw : (raw?.list ?? []);
+          const rows = response?.data?.data?.list || [];
           const start = (current - 1) * pageSize;
 
           return {
@@ -509,9 +505,9 @@ export function DashboardAchievementsPage() {
           icon: "",
           type: "SPECIAL",
           rarity: "COMMON",
-          rewardPoints: 0,
-          rewardExp: 0,
-          rewardDecorationId: "",
+          reward_points: 0,
+          reward_exp: 0,
+          reward_decoration_id: "",
           hidden: false,
           sort: 0,
           enabled: true,
@@ -536,9 +532,9 @@ export function DashboardAchievementsPage() {
           icon: editingItem?.icon,
           type: editingItem?.type,
           rarity: editingItem?.rarity,
-          rewardPoints: editingItem?.reward_points,
-          rewardExp: editingItem?.reward_exp,
-          rewardDecorationId:
+          reward_points: editingItem?.reward_points,
+          reward_exp: editingItem?.reward_exp,
+          reward_decoration_id:
             editingItem?.reward_decoration_id == null
               ? ""
               : String(editingItem.reward_decoration_id),

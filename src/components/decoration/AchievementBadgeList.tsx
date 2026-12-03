@@ -20,7 +20,7 @@ function resolveBadgeName(item: UserDecorationItem) {
 }
 
 function resolveBadgeImage(item: UserDecorationItem) {
-  return item.decoration?.image_url?.origin || "";
+  return item.decoration?.image_url || "";
 }
 
 function resolveBadgeEarnedAt(item: UserDecorationItem) {
@@ -42,15 +42,7 @@ export function AchievementBadgeList() {
         const response = await decorationControllerGetMyDecorations({
           query: { type: "achievement_badge", page: 1, limit: 100 },
         });
-        const data = response?.data as
-          | {
-              data?: {
-                data?: UserDecorationItem[];
-              };
-            }
-          | undefined;
-
-        setItems(data?.data?.data || []);
+        setItems(response.data?.data?.list ?? []);
       } catch (error) {
         console.error("Failed to fetch achievement badges:", error);
         setItems([]);
@@ -64,7 +56,7 @@ export function AchievementBadgeList() {
 
   const handleItemClick = (item: UserDecorationItem) => {
     openModal(MODAL_IDS.ACHIEVEMENT_BADGE, {
-      achievementId: Number(item.decoration_id ?? 0),
+      achievementId: item.decoration_id,
     });
   };
 

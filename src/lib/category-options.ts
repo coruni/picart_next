@@ -16,21 +16,22 @@ export function buildCategoryOptions(
   const childrenByParentId = new Map<string, CategoryOption[]>();
 
   for (const category of categories) {
+    if (!category.id) continue;
     if (!category.parent_id || category.parent_id === "0") {
       parents.push({
         value: String(category.id),
-        label: (category.name ?? ""),
-        ...(category.avatar?.origin ? { avatar: category.avatar.origin } : {}),
+        label: category.name ?? "",
+        ...(category.avatar ? { avatar: category.avatar } : {}),
       });
     }
 
     if (category.children && category.children.length > 0) {
       childrenByParentId.set(
-        String(category.id ?? ""),
-        category.children.map((child) => ({
+        category.id,
+        category.children.filter((child) => child.id).map((child) => ({
           value: String(child.id),
           label: child.name ?? "",
-          ...(child.avatar?.origin ? { avatar: child.avatar.origin } : {}),
+          ...(child.avatar ? { avatar: child.avatar } : {}),
         })),
       );
     }

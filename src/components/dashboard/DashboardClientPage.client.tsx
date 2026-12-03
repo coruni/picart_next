@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   articleControllerFindAll,
@@ -186,42 +186,42 @@ export function DashboardClientPage() {
         label: copy.summary.users,
         value: data.summary.usersTotal,
         icon: ShieldUser,
-        accent: "from-sky-500/18 via-sky-500/8 to-transparent",
+        accent: "from-info/18 via-info/8 to-transparent",
       },
       {
         key: "articles",
         label: copy.summary.articles,
         value: data.summary.articlesTotal,
         icon: FileText,
-        accent: "from-violet-500/18 via-violet-500/8 to-transparent",
+        accent: "from-member/18 via-member/8 to-transparent",
       },
       {
         key: "comments",
         label: copy.summary.comments,
         value: data.summary.commentsTotal,
         icon: MessageSquareText,
-        accent: "from-emerald-500/18 via-emerald-500/8 to-transparent",
+        accent: "from-success/18 via-success/8 to-transparent",
       },
       {
         key: "orders",
         label: copy.summary.orders,
         value: data.summary.ordersTotal,
         icon: ReceiptText,
-        accent: "from-amber-500/18 via-amber-500/8 to-transparent",
+        accent: "from-warning/18 via-warning/8 to-transparent",
       },
       {
         key: "pendingOrders",
         label: copy.summary.pendingOrders,
         value: data.summary.pendingOrdersTotal,
         icon: UserRoundCog,
-        accent: "from-rose-500/18 via-rose-500/8 to-transparent",
+        accent: "from-danger/18 via-danger/8 to-transparent",
       },
       {
         key: "configs",
         label: copy.summary.configs,
         value: data.summary.configsTotal,
         icon: FileCog,
-        accent: "from-cyan-500/18 via-cyan-500/8 to-transparent",
+        accent: "from-primary/18 via-primary/8 to-transparent",
       },
     ];
   }, [copy.summary, data]);
@@ -253,7 +253,7 @@ export function DashboardClientPage() {
       description={copy.pages.overview.description}
     >
       {permissionWarning ? (
-        <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-700">
+        <div className="rounded-lg border border-warning/25 bg-warning/10 px-4 py-3 text-sm text-warning">
           {permissionWarning}
         </div>
       ) : null}
@@ -316,7 +316,7 @@ export function DashboardClientPage() {
           >
             <DashboardTable
               rows={data.users}
-              getRowKey={(item) => (item.id ?? 0)}
+              getRowKey={(item) => item.id ?? ""}
               emptyText={copy.empty.users}
               columns={[
                 {
@@ -328,8 +328,8 @@ export function DashboardClientPage() {
                       className="flex min-w-0 items-center gap-3"
                     >
                       <Avatar
-                        url={item.avatar?.origin}
-                        frameUrl={item.equipped_decorations?.AVATAR_FRAME?.image_url}
+                        url={item.avatar}
+                        frameUrl={item.equipped_decorations?.avatar_frame?.image_url}
                         className="size-9 shrink-0"
                         alt={item.nickname || item.username}
                       />
@@ -356,7 +356,7 @@ export function DashboardClientPage() {
                   header: copy.columns.updatedAt,
                   render: (item) => (
                     <span className="text-sm text-muted-foreground">
-                      {formatDashboardDate(item.updatedAt)}
+                      {formatDashboardDate(item.created_at)}
                     </span>
                   ),
                 },
@@ -378,7 +378,7 @@ export function DashboardClientPage() {
           >
             <DashboardTable
               rows={data.articles}
-              getRowKey={(item) => (item.id ?? 0)}
+              getRowKey={(item) => item.id ?? ""}
               emptyText={copy.empty.articles}
               columns={[
                 {
@@ -534,7 +534,7 @@ export function DashboardClientPage() {
                   <div className="mt-2 space-y-1 text-xs text-muted-foreground">
                     <div className="flex justify-between">
                       <span>{overviewText.site}</span>
-                      <span className="text-foreground">{String(data.publicConfig.site_name ?? "-")}</span>
+                      <span className="text-foreground">{String(data.publicConfig.site_name || "-")}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>{overviewText.maintenance}</span>
@@ -557,7 +557,7 @@ export function DashboardClientPage() {
                       { key: "global", label: overviewText.globalAd },
                     ].map(({ key, label }) => {
                       const config = data.advertisementConfig?.[key as keyof typeof data.advertisementConfig];
-                      const enabled = Boolean((config as { enabled?: boolean } | undefined)?.enabled);
+                      const enabled = typeof config === "object" && config !== null && config.enabled === true;
                       return (
                         <div key={key} className="flex items-center justify-between">
                           <span className="text-muted-foreground">{label}</span>

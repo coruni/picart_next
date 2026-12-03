@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   messageControllerGetBlockedUsers,
@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState } from "react";
 
 type BlockedUser = {
   id: number;
-  userId: number;
+  user_id: number;
   username: string;
   nickname?: string;
   avatar?: string;
@@ -44,7 +44,7 @@ export function BlockedUsersClient() {
     try {
       const response = await messageControllerGetBlockedUsers();
       // API 返回的是用户ID数组，需要额外获取用户信息
-      const userIds = response?.data?.data || [];
+      const userIds = response?.data?.data?.data || [];
       // 这里简化处理，实际应该根据 userIds 获取用户信息
       // 目前先显示空列表，等待后端提供完整的用户信息接口
       setBlockedUsers([]);
@@ -71,7 +71,7 @@ export function BlockedUsersClient() {
     setUnblockSubmitting(true);
     try {
       await messageControllerUnblockPrivateUser({
-        path: { user_id: String(selectedUser.userId) },
+        path: { user_id: String(selectedUser.user_id) },
       });
       setUnblockDialogOpen(false);
       setSelectedUser(null);
@@ -136,7 +136,7 @@ export function BlockedUsersClient() {
                 variant="outline"
                 size="sm"
                 className="h-8 rounded-full px-4"
-                onClick={() => router.push(`/account/${user.userId}`)}
+                onClick={() => router.push(`/account/${user.user_id}`)}
               >
                 {t("viewProfile")}
               </Button>

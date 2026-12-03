@@ -144,8 +144,8 @@ export function ArticleAuthor({
             {author?.equipped_decorations?.ACHIEVEMENT_BADGE && (
               <span className="relative block size-4" data-auto-translate-conten>
                 <ImageWithFallback
-                  src={(author?.equipped_decorations?.ACHIEVEMENT_BADGE?.image_url ?? "")}
-                  alt={(author?.equipped_decorations?.ACHIEVEMENT_BADGE?.name ?? "")}
+                  src={author?.equipped_decorations?.ACHIEVEMENT_BADGE?.image_url}
+                  alt={author?.equipped_decorations?.ACHIEVEMENT_BADGE?.name ?? ""}
                   title={author?.equipped_decorations?.ACHIEVEMENT_BADGE?.name}
                   fill
                   className="object-cover"

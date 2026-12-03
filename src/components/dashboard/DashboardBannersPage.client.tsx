@@ -1,6 +1,5 @@
-﻿"use client";
+"use client";
 
-import { toActiveStatus } from "@/lib/query-enums";
 import {
   bannerControllerCreate,
   bannerControllerFindAll,
@@ -58,15 +57,15 @@ export function DashboardBannersPage() {
         type: "textarea",
       },
       {
-        name: "imageUrl",
+        name: "image_url",
         label: copy.fields.image,
         type: "image",
         imagePreviewClassName: "aspect-video h-auto w-full max-w-52",
         imageObjectFit: "cover",
       },
-      { name: "linkUrl", label: copy.fields.link },
+      { name: "link_url", label: copy.fields.link },
       {
-        name: "sortOrder",
+        name: "sort_order",
         label: copy.columns.sort,
         type: "number",
         step: 1,
@@ -94,9 +93,9 @@ export function DashboardBannersPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
-              {item.image_url?.origin ? (
+              {item.image_url ? (
                 <ImageWithFallback
-                  src={item.image_url?.origin}
+                  src={item.image_url}
                   alt={item.title || "banner"}
                   fill
                   className="object-cover"
@@ -153,7 +152,7 @@ export function DashboardBannersPage() {
           (() => {
             const bannerId = item.id;
 
-            return typeof bannerId === "number" ? (
+            return typeof bannerId === "string" ? (
               <DropdownMenu
                 title={copy.columns.action}
                 items={[
@@ -165,7 +164,7 @@ export function DashboardBannersPage() {
                   {
                     label: copy.common.delete,
                     icon: <Trash2 size={16} />,
-                    className: "text-red-500",
+                    className: "text-danger",
                     onClick: () => setDeletingItem(item),
                   },
                 ]}
@@ -229,7 +228,7 @@ export function DashboardBannersPage() {
             query: {
               page: current,
               limit: pageSize,
-              status: toActiveStatus(status),
+              status: status === "active" || status === "inactive" ? status : undefined,
               sort_by: "sort",
               sort_order: "desc",
             },
@@ -261,7 +260,7 @@ export function DashboardBannersPage() {
         }}
         getRowKey={(item) =>
           item.id ||
-          `${item.title || "banner"}-${item.link_url || item.image_url?.origin || ""}`
+          `${item.title || "banner"}-${item.link_url || item.image_url || ""}`
         }
         emptyText={copy.empty.banners}
         className="h-full"
@@ -273,9 +272,9 @@ export function DashboardBannersPage() {
         initialValues={{
           title: editingItem?.title,
           description: editingItem?.description,
-          imageUrl: editingItem?.image_url?.origin,
-          linkUrl: editingItem?.link_url,
-          sortOrder: editingItem?.sort_order,
+          image_url: editingItem?.image_url,
+          link_url: editingItem?.link_url,
+          sort_order: editingItem?.sort_order,
           status: editingItem?.status,
         }}
         loading={submitting}
@@ -295,12 +294,12 @@ export function DashboardBannersPage() {
             await bannerControllerUpdate({
               path: { id: editingItem.id },
               body: {
-                title: String(values.title ?? ""),
-                description: String(values.description ?? ""),
-                image_url: values.imageUrl as string | undefined,
-                link_url: values.linkUrl as string | undefined,
-                sort_order: values.sortOrder as number | undefined,
-                status: String(values.status ?? ""),
+                title: typeof values.title === "string" ? values.title : undefined,
+                description: typeof values.description === "string" ? values.description : undefined,
+                image_url: typeof values.image_url === "string" ? values.image_url : undefined,
+                link_url: typeof values.link_url === "string" ? values.link_url : undefined,
+                sort_order: typeof values.sort_order === "number" ? values.sort_order : undefined,
+                status: typeof values.status === "string" ? values.status : undefined,
               },
             });
             setEditingItem(null);
@@ -317,9 +316,9 @@ export function DashboardBannersPage() {
         initialValues={{
           title: "",
           description: "",
-          imageUrl: "",
-          linkUrl: "",
-          sortOrder: 0,
+          image_url: "",
+          link_url: "",
+          sort_order: 0,
           status: "active",
         }}
         loading={submitting}
@@ -336,9 +335,9 @@ export function DashboardBannersPage() {
               body: {
                 title: String(values.title || ""),
                 description: String(values.description || ""),
-                image_url: String(values.imageUrl || ""),
-                link_url: values.linkUrl ? String(values.linkUrl) : undefined,
-                sort_order: Number(values.sortOrder) || 0,
+                image_url: String(values.image_url || ""),
+                link_url: values.link_url ? String(values.link_url) : undefined,
+                sort_order: Number(values.sort_order) || 0,
                 status: values.status as "active" | "inactive",
               },
             });

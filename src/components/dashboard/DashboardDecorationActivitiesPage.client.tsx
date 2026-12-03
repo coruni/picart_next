@@ -1,6 +1,5 @@
-﻿"use client";
+"use client";
 
-import { toActiveStatus, toDecorationQueryType } from "@/lib/query-enums";
 import {
   decorationControllerCreateActivity,
   decorationControllerFindAll,
@@ -49,7 +48,7 @@ function sortActivities(items: DashboardDecorationActivityItem[]) {
       return rightStart - leftStart;
     }
 
-    return Number(right.id ?? 0) - Number(left.id ?? 0);
+    return (right.id ?? "").localeCompare(left.id ?? "", undefined, { numeric: true });
   });
 }
 
@@ -147,8 +146,7 @@ export function DashboardDecorationActivitiesPage() {
       {
         name: "articleId",
         label: copy.pages.decorationActivities.fields.articleId,
-        type: "number",
-        min: 1,
+        type: "text",
         step: 1,
       },
       {
@@ -246,9 +244,9 @@ export function DashboardDecorationActivitiesPage() {
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-card">
-              {item.decoration?.image_url?.origin ? (
+              {item.decoration?.image_url ? (
                 <ImageWithFallback
-                  src={item.decoration.image_url.origin}
+                  src={item.decoration.image_url}
                   alt={item.decoration.name || item.name || "decoration"}
                   fill
                   className="object-contain p-1"
@@ -365,7 +363,7 @@ export function DashboardDecorationActivitiesPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -403,17 +401,17 @@ export function DashboardDecorationActivitiesPage() {
       | "SIGN_IN"
       | "CUSTOM"
       | undefined,
-    decorationId: toNumberOrUndefined(values.decorationId),
-    articleId: toNumberOrUndefined(values.articleId),
-    requiredLikes: toNumberOrUndefined(values.requiredLikes),
-    requiredComments: toNumberOrUndefined(values.requiredComments),
-    requiredShares: toNumberOrUndefined(values.requiredShares),
-    requiredRecharge: toNumberOrUndefined(values.requiredRecharge),
-    requiredSignInDays: toNumberOrUndefined(values.requiredSignInDays),
-    isPermanent: values.isPermanent as boolean | undefined,
-    validDays: toNumberOrUndefined(values.validDays),
-    startTime: values.startTime as string | undefined,
-    endTime: values.endTime as string | undefined,
+    decoration_id: values.decorationId ? String(values.decorationId) : undefined,
+    article_id: values.articleId ? String(values.articleId) : undefined,
+    required_likes: toNumberOrUndefined(values.requiredLikes),
+    required_comments: toNumberOrUndefined(values.requiredComments),
+    required_shares: toNumberOrUndefined(values.requiredShares),
+    required_recharge: toNumberOrUndefined(values.requiredRecharge),
+    required_sign_in_days: toNumberOrUndefined(values.requiredSignInDays),
+    is_permanent: values.isPermanent as boolean | undefined,
+    valid_days: toNumberOrUndefined(values.validDays),
+    start_time: values.startTime as string | undefined,
+    end_time: values.endTime as string | undefined,
   });
 
   const handleCreate = async (values: Record<string, unknown>) => {
@@ -432,10 +430,8 @@ export function DashboardDecorationActivitiesPage() {
               | "RECHARGE"
               | "SIGN_IN"
               | "CUSTOM") || "CUSTOM",
-          decoration_id:
-            values.decorationId != null ? String(values.decorationId) : undefined,
-          article_id:
-            values.articleId != null ? String(values.articleId) : undefined,
+          decoration_id: String(values.decorationId || ""),
+          article_id: values.articleId ? String(values.articleId) : undefined,
           required_likes: toNumberOrUndefined(values.requiredLikes),
           required_comments: toNumberOrUndefined(values.requiredComments),
           required_shares: toNumberOrUndefined(values.requiredShares),
@@ -523,8 +519,8 @@ export function DashboardDecorationActivitiesPage() {
             query: {
               page: current,
               limit: pageSize,
-              type: toDecorationQueryType(type),
-              status: toActiveStatus(status),
+              type: type === "AVATAR_FRAME" ? "avatar_frame" : type === "COMMENT_BUBBLE" ? "comment_bubble" : type === "ACHIEVEMENT_BADGE" ? "achievement_badge" : undefined,
+              status: status === "ACTIVE" ? "active" : status === "INACTIVE" ? "inactive" : undefined,
             },
           });
 

@@ -1,14 +1,14 @@
 import type {
-  AchievementControllerFindAllResponse,
-  CategoryControllerFindAllResponse,
-  CommentControllerFindAllCommentsResponse,
   ConfigControllerGetAdvertisementConfigResponse,
   ConfigControllerGetPublicConfigsResponse,
-  DecorationControllerFindAllActivitiesResponse,
-  OrderControllerGetAllOrdersResponse,
-  PermissionControllerFindAllResponse,
-  PointsControllerFindAllActivitiesResponse,
-} from "@/api";
+  DtoAchievementDto,
+  DtoCategoryDto,
+  DtoCommentDto,
+  DtoDecorationActivityDto,
+  DtoOrderDto,
+  DtoPermissionDto,
+  DtoPointsActivityDto,
+} from "@/api/types.gen";
 import type {
   ArticleList,
   BannerList,
@@ -23,25 +23,18 @@ import type {
 export type DashboardUserItem = UserList[number];
 export type DashboardArticleItem = ArticleList[number];
 export type DashboardTagItem = TagList[number];
-export type DashboardCategoryItem =
-  NonNullable<NonNullable<CategoryControllerFindAllResponse["data"]>["list"]>[number];
+export type DashboardCategoryItem = DtoCategoryDto;
 export type DashboardRoleItem = RolePaginated[number];
-export type DashboardPermissionItem =
-  NonNullable<NonNullable<PermissionControllerFindAllResponse["data"]>>[number];
+export type DashboardPermissionItem = DtoPermissionDto;
 export type DashboardBannerItem = BannerList[number];
-export type DashboardCommentItem =
-  NonNullable<NonNullable<CommentControllerFindAllCommentsResponse["data"]>["list"]>[number];
-export type DashboardOrderItem =
-  NonNullable<NonNullable<OrderControllerGetAllOrdersResponse["data"]>["list"]>[number];
+export type DashboardCommentItem = DtoCommentDto;
+export type DashboardOrderItem = DtoOrderDto;
 export type DashboardConfigItem = ConfigList[number];
 export type DashboardDecorationItem = DecorationList[number];
 export type DashboardReportItem = Record<string, unknown>;
-export type DashboardAchievementItem =
-  NonNullable<NonNullable<AchievementControllerFindAllResponse["data"]> extends { list?: infer L } ? L : never>[number];
-export type DashboardPointsActivityItem =
-  NonNullable<PointsControllerFindAllActivitiesResponse["data"]>[number];
-export type DashboardDecorationActivityItem =
-  NonNullable<NonNullable<DecorationControllerFindAllActivitiesResponse["data"]>["list"]>[number];
+export type DashboardAchievementItem = DtoAchievementDto;
+export type DashboardPointsActivityItem = DtoPointsActivityDto;
+export type DashboardDecorationActivityItem = DtoDecorationActivityDto;
 export type DashboardPublicConfig = NonNullable<
   ConfigControllerGetPublicConfigsResponse["data"]
 >;
@@ -72,7 +65,7 @@ export type DashboardOverviewData = {
 };
 
 export type DashboardHotSearchItem = {
-  id?: number;
+  id?: string;
   keyword: string;
   count: number;
   createdAt?: string;

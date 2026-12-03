@@ -21,7 +21,7 @@ export default async function TopicDetailNewPage(
     query: {
       page: 1,
       limit: 20,
-      tag_id: String(id),
+      tag_id: id,
       type: sortType,
     },
   });

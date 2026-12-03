@@ -1,6 +1,6 @@
 "use client";
 
-import { reportControllerCreate } from "@/api";
+import { reportControllerCreate, userControllerGetIdentityByUserId } from "@/api";
 import {
   createDefaultReportReasons,
   DropdownMenu,
@@ -27,7 +27,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CertificationBadge } from "../shared/CertificationBadge";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 import { Avatar } from "../ui/Avatar";
@@ -65,6 +65,15 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [isFollowed, setIsFollowed] = useState(Boolean(user.is_followed));
+  const [certification, setCertification] = useState<import("@/api").DtoIdentityDto>();
+  useEffect(() => {
+    if (!user.id) return;
+    let active = true;
+    userControllerGetIdentityByUserId({ path: { user_id: user.id } }).then((response) => {
+      if (active) setCertification(response.data?.data);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [user.id]);
   const reportReasons = createDefaultReportReasons(tMenu);
   const compactNumberLabels = {
     thousand: t("numberUnits.thousand"),
@@ -94,7 +103,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
       return;
     }
 
-    router.push(buildMessageCenterHref("private", Number(user.id ?? 0)));
+    router.push(buildMessageCenterHref("private", user.id || ""));
   };
 
   const handleOpenReportDialog = () => {
@@ -124,7 +133,7 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
           type: "USER",
           category: payload.category,
           reason: payload.reason,
-          reported_user_id: String(user.id),
+          reported_user_id: user.id,
         },
       });
       setShowReportDialog(false);
@@ -276,8 +285,8 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
                 >
                   {user.nickname || user.username}
                 </span>
-                {user?.certification && (
-                  <CertificationBadge certification={user.certification} />
+                {certification?.type && (
+                  <CertificationBadge certification={certification} />
                 )}
                 {user?.equipped_decorations?.ACHIEVEMENT_BADGE && (
                   <span
@@ -286,10 +295,10 @@ export const AccountInfo = ({ user }: AccountInfoProps) => {
                   >
                     <ImageWithFallback
                       src={
-                        user?.equipped_decorations?.ACHIEVEMENT_BADGE?.image_url ?? ""
+                        user?.equipped_decorations?.ACHIEVEMENT_BADGE?.image_url
                       }
-                      alt={(user?.equipped_decorations?.ACHIEVEMENT_BADGE?.name ?? "")}
-                      title={user?.equipped_decorations?.ACHIEVEMENT_BADGE?.name ?? ""}
+                      alt={user?.equipped_decorations?.ACHIEVEMENT_BADGE?.name || ""}
+                      title={user?.equipped_decorations?.ACHIEVEMENT_BADGE?.name}
                       fill
                       className="object-cover"
                     />

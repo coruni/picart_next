@@ -61,7 +61,7 @@ export function SearchUser({ user, border, keyword }: SearchUserProps) {
       >
         <Avatar
           url={user.avatar}
-          frameUrl={user.equipped_decorations?.AVATAR_FRAME?.image_url}
+          frameUrl={user.equipped_decorations?.avatar_frame?.image_url}
           className="mt-1 size-12 shrink-0"
           alt={displayName}
         />
@@ -71,7 +71,7 @@ export function SearchUser({ user, border, keyword }: SearchUserProps) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <h2 className={cn("truncate font-semibold text-foreground", user?.is_member )}>
-                  {highlightText((displayName ?? ""), keyword)}
+                  {highlightText(displayName ?? "", keyword)}
                 </h2>
                 <span className="truncate text-xs text-muted-foreground">
                   @{user.username}

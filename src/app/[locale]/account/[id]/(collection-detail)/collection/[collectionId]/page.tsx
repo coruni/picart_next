@@ -1,4 +1,4 @@
-﻿import {
+import {
   CollectionAddArticlesButton,
   CollectionArticleListClient,
   CollectionDetailEditButton,
@@ -10,6 +10,7 @@ import { cn, formatCompactNumber } from "@/lib";
 import { getCurrentUserId } from "@/lib/current-user";
 import { generateCollectionMetadata } from "@/lib/seo";
 import { serverApi } from "@/lib/server-api";
+import { getImageUrl } from "@/types/image";
 import { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ import { cache } from "react";
 
 const getCollectionDetail = cache(async (collectionId: string) => {
   const response = await serverApi.collectionControllerFindOne({
-    path: { id: String(collectionId) },
+    path: { id: collectionId },
   });
 
   return response.data?.data ?? null;
@@ -47,7 +48,7 @@ export default async function CollectionDetailPage({
       getCurrentUserId(),
       getCollectionDetail(collectionId),
       serverApi.collectionControllerFindItems({
-        path: { id: String(collectionId) },
+        path: { id: collectionId },
         query: {
           page: 1,
           limit: 20,
@@ -58,6 +59,10 @@ export default async function CollectionDetailPage({
   if (!collection) {
     notFound();
   }
+
+  const owner = collection.user_id
+    ? (await serverApi.userControllerFindOne({ path: { id: collection.user_id } })).data?.data
+    : undefined;
 
   const compactNumberLabels = {
     thousand: tAccountInfo("numberUnits.thousand"),
@@ -71,21 +76,21 @@ export default async function CollectionDetailPage({
     <>
       <div className="rounded-t-xl bg-card sticky top-header z-10">
         <div className="flex items-center h-14 justify-between gap-3 border-b border-border px-4 py-4 font-semibold">
-          <span>{collection.name}</span>
+          <span>{(collection.name || "")}</span>
           {currentUserId === String(collection.user_id) ? (
             <div className="flex items-center gap-3">
               <CollectionAddArticlesButton
-                collectionId={String(collection.id ?? "")}
+                collectionId={collectionId}
                 currentUserId={String(collection.user_id)}
               />
               <CollectionDetailEditButton
                 collection={{
-                  id: String(collection.id ?? ""),
-                  name: (collection.name ?? ""),
+                  id: collectionId,
+                  name: (collection.name || ""),
                   description: collection.description || "",
                   isPublic: collection.is_public,
-                  avatar: collection.avatar?.origin || "",
-                  cover: collection.cover?.origin || "",
+                  avatar: getImageUrl(collection.avatar, "original"),
+                  cover: getImageUrl(collection.cover, "original"),
                 }}
               />
             </div>
@@ -93,13 +98,13 @@ export default async function CollectionDetailPage({
         </div>
       </div>
       <section className="overflow-hidden bg-card mb-2">
-        {collection.cover?.origin && (
+        {collection.cover && (
           <div className="relative h-42 w-full bg-muted">
             <ImageWithFallback
               fill
               quality={95}
-              src={collection.cover?.origin}
-              alt={(collection.name ?? "")}
+              src={collection.cover}
+              alt={(collection.name || "")}
               className="object-cover"
             />
 
@@ -110,28 +115,28 @@ export default async function CollectionDetailPage({
         <div
           className={cn(
             "relative px-4 pb-5 border-b border-border",
-            !collection.cover?.origin && "pt-5",
+            !collection.cover && "pt-5",
           )}
         >
           <div
             className={cn(
               " flex items-start gap-4",
-              collection.cover?.origin && "-mt-9",
+              collection.cover && "-mt-9",
             )}
           >
             <div className="relative size-18 shrink-0 overflow-hidden rounded-2xl border-4 border-card bg-card shadow-sm">
-              {collection.avatar?.origin || collection.cover?.origin ? (
+              {collection.avatar || collection.cover ? (
                 <ImageWithFallback
                   fill
                   quality={95}
-                  src={collection.avatar?.origin || collection.cover?.origin || ""}
-                  alt={(collection.name ?? "")}
+                  src={collection.avatar || collection.cover}
+                  alt={(collection.name || "")}
                   className="object-cover"
                 />
               ) : (
                 <div className="flex size-full items-center justify-center bg-muted text-primary">
                   <span className="text-xl font-semibold">
-                    {collection.name?.slice(0, 1)}
+                    {(collection.name || "").slice(0, 1)}
                   </span>
                 </div>
               )}
@@ -139,7 +144,7 @@ export default async function CollectionDetailPage({
 
             <div className="min-w-0 flex-1 pt-3">
               <h1 className="truncate text-white/95 font-semibold ">
-                {collection.name}
+                {(collection.name || "")}
               </h1>
               <div className="mt-2 text-xs text-secondary">
                 {formatCompactNumber(collection.item_count || 0, {
@@ -147,7 +152,7 @@ export default async function CollectionDetailPage({
                   labels: compactNumberLabels,
                 })}{" "}
                 {tCollection("posts")} /{" "}
-                {formatCompactNumber(collection.user?.follower_count || 0, {
+                {formatCompactNumber(owner?.follower_count || 0, {
                   locale,
                   labels: compactNumberLabels,
                 })}{" "}
@@ -163,23 +168,23 @@ export default async function CollectionDetailPage({
           ) : null}
           <div className="mt-4 flex justify-end">
             <Link
-              href={`/account/${collection.user?.id}`}
+              href={`/account/${owner?.id}`}
               className="inline-flex items-center justify-self-end gap-3 rounded-xl bg-muted/80 px-3 py-2 transition-colors hover:bg-primary/10"
             >
               <Avatar
-                url={collection.user?.avatar?.origin}
+                url={owner?.avatar}
                 frameUrl={
-                  collection.user?.equipped_decorations?.AVATAR_FRAME?.image_url
+                  owner?.equipped_decorations?.AVATAR_FRAME?.image_url
                 }
                 className="size-9 shrink-0"
-                alt={collection.user?.nickname || collection.user?.username}
+                alt={owner?.nickname || owner?.username || ""}
               />
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium text-foreground">
-                  {collection.user?.nickname || collection.user?.username}
+                  {owner?.nickname || owner?.username}
                 </div>
                 <div className="truncate text-xs text-muted-foreground">
-                  @{collection.user?.username}
+                  @{owner?.username}
                 </div>
               </div>
             </Link>
@@ -191,7 +196,7 @@ export default async function CollectionDetailPage({
         initItems={itemsResponse.data?.data?.list || []}
         initPage={2}
         initTotal={itemsResponse.data?.data?.meta?.total || 0}
-        collectionId={String(collection.id ?? "")}
+        collectionId={collectionId}
       />
     </>
   );

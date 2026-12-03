@@ -26,7 +26,7 @@ export const ChannelArticleListClient = (props: ChannelArticleListClientProps) =
             fetchArticles={articleControllerFindAll}
             fetchParams={{ 
                 query: { 
-                    categoryId: Number(props.categoryId),
+                    category_id: props.categoryId,
                     type: props.sortType,
                 } 
             }}

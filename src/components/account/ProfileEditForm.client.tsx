@@ -1,7 +1,6 @@
 "use client";
 
 import { uploadControllerUploadFile, userControllerUpdate } from "@/api";
-import { getImageUrl } from "@/components/shared/ImageWithFallback";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import {
@@ -14,11 +13,11 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useRouter } from "@/i18n/routing";
 import { showToast, getErrorMessage } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { getCropExportType } from "@/lib/imageProcessing";
 import { MODAL_IDS } from "@/lib/modal-helpers";
 import { useModalStore } from "@/stores/useModalStore";
 import type { UserDetail } from "@/types";
+import { getImageUrl } from "@/types/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import AvatarEditor from "react-avatar-editor";
@@ -42,8 +41,8 @@ export const ProfileEditForm = ({ user, locale }: ProfileEditFormProps) => {
     description: user.description || "",
     gender: user.gender || "male",
   });
-  const [avatarUrl, setAvatarUrl] = useState(getImageUrl(user.avatar));
-  const [backgroundUrl, setBackgroundUrl] = useState(getImageUrl(user.background));
+  const [avatarUrl, setAvatarUrl] = useState(getImageUrl(user.avatar, "original"));
+  const [backgroundUrl, setBackgroundUrl] = useState(getImageUrl(user.background, "original"));
 
   // Avatar editor states
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
@@ -113,13 +112,9 @@ export const ProfileEditForm = ({ user, locale }: ProfileEditFormProps) => {
         type: exportType,
       });
 
-      // 计算裁剪后文件的 hash
-      const metadata = await buildUploadMetadata([croppedFile]);
-
       const { data } = await uploadControllerUploadFile({
         body: {
           file: croppedFile,
-          metadata,
           scene: "avatar",
         },
       });
@@ -199,13 +194,9 @@ export const ProfileEditForm = ({ user, locale }: ProfileEditFormProps) => {
         type: exportType,
       });
 
-      // 计算裁剪后文件的 hash
-      const metadata = await buildUploadMetadata([croppedFile]);
-
       const { data } = await uploadControllerUploadFile({
         body: {
           file: croppedFile,
-          metadata,
           scene: "other",
         },
       });
@@ -343,7 +334,7 @@ export const ProfileEditForm = ({ user, locale }: ProfileEditFormProps) => {
         {/* 头像上传 */}
         <div className="mb-8 flex flex-col items-center">
           <div className="relative mt-4">
-            <Avatar url={avatarUrl} className="mb-4 size-28" />
+            <Avatar url={avatarUrl === getImageUrl(user.avatar, "original") ? user.avatar : avatarUrl} className="mb-4 size-28" />
 
             <input
               id="avatar-upload"
@@ -362,7 +353,7 @@ export const ProfileEditForm = ({ user, locale }: ProfileEditFormProps) => {
             </label>
             <button
               type="button"
-              onClick={() => openModal(MODAL_IDS.AVATAR_FRAME, { avatarFrameId: Number(user.equipped_decorations?.AVATAR_FRAME?.id ?? 0) })}
+              onClick={() => openModal(MODAL_IDS.AVATAR_FRAME, { avatarFrameId: user.equipped_decorations?.AVATAR_FRAME?.id })}
               className="text-sm bg-[#EDF1F7] hover:bg-[#8592A3] text-black/60 hover:text-white leading-7 rounded-full cursor-pointer px-4"
             >
               {t("changeAvatarFrame")}

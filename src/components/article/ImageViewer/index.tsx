@@ -5,6 +5,7 @@
 import ImageBlock from "@/assets/images/placeholder/image_blocked.webp";
 import { cn } from "@/lib";
 import { ArticleDetail, ArticleList } from "@/types";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -21,7 +22,7 @@ let viewerIdCounter = 0;
 type Article = ArticleList[number] | ArticleDetail;
 type ImageViewerProps = {
   article?: Article;
-  images: string[];
+  images: (string | ImageInfo)[];
   initialIndex?: number;
   initialPanelExpanded?: boolean;
   visible: boolean;
@@ -63,11 +64,54 @@ export function ImageViewer({
 
   // 处理被屏蔽的图片，替换为占位图
   const processedImages = useMemo(
-    () => images.map((src) => (src === "/images/blocked.webp" ? ImageBlock.src : src)),
+    () => images.map((image) => {
+      const src = getImageUrl(image, "large");
+      return src === "/images/blocked.webp" ? ImageBlock.src : src;
+    }),
+    [images],
+  );
+
+  const thumbnailImages = useMemo(
+    () => images.map((image) => {
+      const src = getImageUrl(image, "small");
+      return src === "/images/blocked.webp" ? ImageBlock.src : src;
+    }),
     [images],
   );
 
   const viewerRef = useRef<Viewer | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
+
+  const [originalStates, setOriginalStates] = useState<Record<number, "loading" | "loaded" | "error">>({});
+  const originalRequestsRef = useRef(new Map<number, HTMLImageElement>());
+
+  const loadOriginal = () => {
+    const viewer = viewerRef.current;
+    const index = currentIndex;
+    const source = containerRef.current?.querySelectorAll("img")[index];
+    const original = getImageUrl(images[index], "original");
+    if (!viewer || !source || !original || originalRequestsRef.current.has(index)) return;
+
+    const request = new window.Image();
+    originalRequestsRef.current.set(index, request);
+    setOriginalStates((states) => ({ ...states, [index]: "loading" }));
+    request.onload = () => {
+      if (originalRequestsRef.current.get(index) !== request || viewerRef.current !== viewer) return;
+      originalRequestsRef.current.delete(index);
+      const activeIndex = (viewer as Viewer & { index: number }).index;
+      source.src = original;
+      source.setAttribute("data-src", original);
+      viewer.update();
+      viewer.view(activeIndex);
+      setOriginalStates((states) => ({ ...states, [index]: "loaded" }));
+    };
+    request.onerror = () => {
+      if (originalRequestsRef.current.get(index) !== request) return;
+      originalRequestsRef.current.delete(index);
+      setOriginalStates((states) => ({ ...states, [index]: "error" }));
+    };
+    request.src = original;
+  };
   const isShownRef = useRef(false);
   const pendingIndexRef = useRef(initialIndex);
   const panelExpandedRef = useRef(false);
@@ -387,6 +431,11 @@ export function ImageViewer({
   }, []);
 
   const disposeViewerInstance = useCallback(() => {
+    originalRequestsRef.current.forEach((request) => {
+      request.onload = null;
+      request.onerror = null;
+    });
+    originalRequestsRef.current.clear();
     cleanupCustomUI();
 
     if (viewerRef.current) {
@@ -437,7 +486,7 @@ export function ImageViewer({
     setupViewerCustomUI({
       viewer: viewerRef.current,
       container: viewerContainerRef.current,
-      images: processedImages,
+      images: thumbnailImages,
       totalImages,
       alt,
       getCurrentIndex,
@@ -461,7 +510,7 @@ export function ImageViewer({
       },
     });
   }, [
-    processedImages,
+    thumbnailImages,
     totalImages,
     alt,
     getCurrentIndex,
@@ -518,6 +567,11 @@ export function ImageViewer({
     if (!containerRef.current || !viewerContainerRef.current) return;
 
     disposeViewerInstance();
+    setOriginalStates({});
+    containerRef.current.querySelectorAll("img").forEach((image, index) => {
+      image.src = processedImages[index];
+      image.setAttribute("data-src", processedImages[index]);
+    });
 
     viewerRef.current = new Viewer(containerRef.current, {
       inline: false,
@@ -610,6 +664,7 @@ export function ImageViewer({
       view(event) {
         const index = getSafeIndex(event.detail.index);
         pendingIndexRef.current = index;
+        setCurrentIndex(index);
         updateIndexDisplay(index);
         syncToolbarState();
         onChangeRef.current?.(index);
@@ -791,6 +846,19 @@ export function ImageViewer({
           className="relative flex-1 z-1"
           id="left-panel"
         />
+
+        {visible && originalStates[currentIndex] !== "loaded" && getImageUrl(images[currentIndex], "original") &&
+          getImageUrl(images[currentIndex], "original") !== processedImages[currentIndex] && (
+          <button
+            type="button"
+            onClick={loadOriginal}
+            disabled={originalStates[currentIndex] === "loading"}
+            aria-live="polite"
+            className="absolute left-1/2 bottom-24 z-10 -translate-x-1/2 rounded-full bg-black/60 px-4 py-2 text-sm text-white cursor-pointer"
+          >
+            {t(originalStates[currentIndex] === "loading" ? "loadingOriginal" : originalStates[currentIndex] === "error" ? "retryOriginal" : "loadOriginal")}
+          </button>
+        )}
 
         {enableSidePanel && article && (
           <div

@@ -139,7 +139,7 @@ export function MessageConversationList({
               const active = selectedItemId === item.id;
               const previewText = resolveMessagePreviewText(item, copy);
               const hasUnread =
-                !item.is_read || Number(item.unreadCount || 0) > 0;
+                !item.isRead || (item.unreadCount ?? 0) > 0;
 
               return (
                 <Button
@@ -178,7 +178,7 @@ export function MessageConversationList({
                       </div>
                       <span className="shrink-0 text-xs text-secondary">
                         {formatRelativeTime(
-                          item.created_at || "",
+                          item.createdAt || "",
                           tTime,
                           locale,
                         )}

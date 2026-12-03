@@ -75,7 +75,7 @@ export function AppErrorState({
   return (
     <div className="flex min-h-[calc(100vh-200px)] items-center justify-center px-4 py-8">
       <div className="w-full max-w-xl rounded-2xl border border-border/70 bg-background/95 p-6 shadow-sm sm:p-8">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-error-500/10 text-error-500">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-danger/10 text-danger">
           <AlertTriangle className="h-8 w-8" strokeWidth={1.75} />
         </div>
 
@@ -90,7 +90,7 @@ export function AppErrorState({
               {text.errorDetails}
             </summary>
             <div className="mt-3 max-h-44 overflow-auto rounded-lg bg-background p-3 text-xs font-mono">
-              <p className="break-words text-error-500">{error.message}</p>
+              <p className="break-words text-danger">{error.message}</p>
               {error.digest && <p className="mt-2 text-muted-foreground">Digest: {error.digest}</p>}
             </div>
           </details>

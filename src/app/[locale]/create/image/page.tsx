@@ -1,10 +1,11 @@
-﻿"use client";
+"use client";
 
 import {
   articleControllerCreate,
   articleControllerFindOne,
   articleControllerUpdate,
   categoryControllerFindAll,
+  categoryControllerFindOne,
   CreateArticleDto,
   type DtoCreateArticleRequest,
   type DtoUpdateArticleRequest,
@@ -24,10 +25,10 @@ import { useForm } from "@/hooks/useForm";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { useRouter } from "@/i18n/routing";
 import { cn, getErrorMessage, showToast } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { buildCategoryOptions } from "@/lib/category-options";
 import { useUserStore } from "@/stores/useUserStore";
 import type { CategoryList } from "@/types";
+import { getImageUrl, type ImageInfo, type ImageSize } from "@/types/image";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -37,7 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 type CreateImageFormData = {
   title: string;
   content: string;
-  categoryId: string;
+  category_id: string;
   tagIds: string[];
   tagNames: string[];
   images: string[];
@@ -58,8 +59,42 @@ type UploadImageItem = {
   fileName: string;
   previewUrl?: string;
   remoteUrl?: string;
+  displayUrl?: string;
   status: "uploading" | "ready";
   remoteLoaded: boolean;
+};
+
+const normalizeImageList = (value: unknown, size: ImageSize = "original"): string[] => {
+  if (Array.isArray(value) && value.length > 0) {
+    return value
+      .map((item) => {
+        if (typeof item === "string") {
+          return item.trim().replace(/^[\s"'[\]]+|[\s"'[\]]+$/g, "");
+        }
+        return item && typeof item === "object"
+          ? getImageUrl(item as ImageInfo, size)
+          : "";
+      })
+      .filter(Boolean);
+  }
+
+  if (typeof value !== "string" || !value.trim()) {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      return normalizeImageList(parsed, size);
+    }
+  } catch {
+    // fallback to comma-separated strings
+  }
+
+  return value
+    .split(",")
+    .map((item) => item.trim().replace(/^[\s"'[\]]+|[\s"'[\]]+$/g, ""))
+    .filter(Boolean);
 };
 
 const sanitizeImageUrl = (value: string) =>
@@ -71,15 +106,12 @@ async function uploadImagesBatch(
 ): Promise<string[]> {
   if (files.length === 0) return [];
 
-  const metadata = await buildUploadMetadata(files);
   const compressionResults = await compressImages(files);
-  const compressedFiles = compressionResults.map((r) => r.file);
+  const responses = await Promise.all(
+    compressionResults.map(({ file }) => uploadControllerUploadFile({ body: { file } })),
+  );
 
-  const { data } = await uploadControllerUploadFile({
-    body: { file: compressedFiles as any, metadata },
-  });
-
-  return (data?.data || [])
+  return responses.flatMap((response) => response.data?.data || [])
     .map((item) => sanitizeImageUrl(item.url || ""))
     .filter(Boolean);
 }
@@ -109,7 +141,7 @@ export default function CreateImagePage() {
   // 使用 SSR 获取的配置初始化 maxImages，避免默认值跳动
   const maxImages = useMemo(() => {
     if (uploadConfig?.limits?.max_file_count) {
-      return parseInt(String(uploadConfig.limits.max_file_count), 10);
+      return Number(uploadConfig.limits.max_file_count);
     }
     return 9; // 默认值
   }, [uploadConfig]);
@@ -165,7 +197,7 @@ export default function CreateImagePage() {
     initialValues: {
       title: "",
       content: "",
-      categoryId: "",
+      category_id: "",
       tagIds: [],
       tagNames: [],
       images: [],
@@ -189,7 +221,7 @@ export default function CreateImagePage() {
         required: tPost("form.contentRequired"),
         maxLength: { value: 3000, message: "3000 characters maximum" },
       },
-      categoryId: { required: tPost("form.categoryRequired") },
+      category_id: { required: tPost("form.categoryRequired") },
       images: {
         validate: (value) =>
           Array.isArray(value) && value.length > 0
@@ -200,7 +232,7 @@ export default function CreateImagePage() {
     async onSubmit(formValues) {
       const body = {
         title: formValues.title,
-        category_id: formValues.categoryId,
+        category_id: formValues.category_id,
         sort: 0,
         type: "image",
         tag_ids: formValues.tagIds,
@@ -212,8 +244,8 @@ export default function CreateImagePage() {
         require_payment: formValues.requirePayment,
         require_membership: formValues.requireMembership,
         list_require_login: formValues.listRequireLogin,
-        view_price: formValues.viewPrice,
         allow_reprint: formValues.allowReprint,
+        view_price: formValues.viewPrice,
         downloads: formValues.downloads?.map((download) => ({
           type: download.type === "telegram" ? "other" : download.type,
           url: download.url,
@@ -235,7 +267,7 @@ export default function CreateImagePage() {
           newArticleId = String(response.data?.data?.id ?? articleId);
         } else {
           response = await articleControllerCreate({ body });
-          newArticleId = (response as any)?.data?.data?.id;
+          newArticleId = response?.data?.data?.id;
         }
       } catch (error) {
         console.error("Failed to submit article:", error);
@@ -298,14 +330,13 @@ export default function CreateImagePage() {
         });
         const article = response.data?.data;
         if (article) {
-          const imageList = article.images?.flatMap((image) =>
-            image.origin ? [sanitizeImageUrl(image.origin)] : [],
-          ) || [];
+          const imageList = normalizeImageList(article.images);
+          const displayImageList = normalizeImageList(article.images, "large");
 
           setFieldValues({
             title: article.title || "",
             content: article.content || "",
-            categoryId: String(article.category?.id || ""),
+            category_id: String(article.category?.id || ""),
             tagIds: article.tags?.map((tag) => String(tag.id)) || [],
             tagNames: [],
             images: imageList,
@@ -314,8 +345,13 @@ export default function CreateImagePage() {
             requirePayment: article.require_payment || false,
             requireMembership: article.require_membership || false,
             listRequireLogin: article.list_require_login || false,
-            downloads:
-              (article.downloads as CreateImageFormData["downloads"]) || [],
+            downloads: article.downloads?.map((download) => ({
+              type: download.type,
+              url: download.url,
+              password: download.password,
+              extractionCode: download.extraction_code,
+              visibleWithoutPermission: download.visible_without_permission,
+            })) || [],
             viewPrice: Number(article.view_price) || 0,
             sort: article.sort || 0,
             type: "image",
@@ -326,33 +362,38 @@ export default function CreateImagePage() {
               id: `server-${index}-${url}`,
               fileName: `image-${index + 1}`,
               remoteUrl: url,
+              displayUrl: displayImageList[index],
               status: "ready" as const,
               remoteLoaded: true,
             })),
           );
 
           setInitialTagOptions(
-            (article.tags ?? []).map((tag) => ({
+            article.tags?.map((tag) => ({
               value: String(tag.id),
-              label: tag.name ?? "",
+              label: tag.name || "",
             })) || [],
           );
 
-          const category = article.category;
-          const parentIdNum = category?.parentId;
-          const categoryIdStr = String(category?.id);
+          const categoryId = article.category?.id;
+          if (!categoryId) return;
+          const category = (await categoryControllerFindOne({ path: { id: categoryId } })).data?.data;
+          if (!category) return;
+          const parentId = category.parent_id;
+          const parent = sharedCategories.find((item) => item.id === category.parent_id);
+          const categoryIdStr = String(category.id);
 
-          if (parentIdNum && parentIdNum !== 0) {
+          if (parentId) {
             const parentOption: CategoryOption = {
-              value: String(parentIdNum),
-              label: category?.parent?.name || "",
-              ...(category?.parent?.avatar
-                ? { avatar: category?.parent.avatar }
+              value: String(parentId),
+              label: parent?.name || "",
+              ...(parent?.avatar
+                ? { avatar: parent.avatar }
                 : {}),
             };
 
             setParentCategories((prev) => {
-              if (prev.some((p) => p.value === String(parentIdNum))) {
+              if (prev.some((p) => p.value === String(parentId))) {
                 return prev;
               }
               const updated = [...prev, parentOption];
@@ -362,27 +403,27 @@ export default function CreateImagePage() {
 
             const childOption: CategoryOption = {
               value: categoryIdStr,
-              label: (category?.name ?? ""),
-              ...(category?.avatar ? { avatar: category?.avatar } : {}),
+              label: category.name || "",
+              ...(category.avatar ? { avatar: category.avatar } : {}),
             };
 
             const existingChildren =
-              childrenMapRef.current.get(String(parentIdNum)) || [];
+              childrenMapRef.current.get(parentId) || [];
             if (!existingChildren.some((c) => c.value === categoryIdStr)) {
-              childrenMapRef.current.set(String(parentIdNum), [
+              childrenMapRef.current.set(parentId, [
                 ...existingChildren,
                 childOption,
               ]);
             }
 
-            setSelectedParentId(String(parentIdNum));
-            setChildCategories(childrenMapRef.current.get(String(parentIdNum)) || []);
+            setSelectedParentId(String(parentId));
+            setChildCategories(childrenMapRef.current.get(parentId) || []);
             setShowChildSelect(true);
           } else {
             const parentOption: CategoryOption = {
               value: categoryIdStr,
-              label: (category?.name ?? ""),
-              ...(category?.avatar ? { avatar: category?.avatar } : {}),
+              label: category.name || "",
+              ...(category.avatar ? { avatar: category.avatar } : {}),
             };
 
             setParentCategories((prev) => {
@@ -401,7 +442,7 @@ export default function CreateImagePage() {
     };
 
     fetchArticle();
-  }, [articleId, isEditMode, setFieldValues]);
+  }, [articleId, isEditMode, setFieldValues, sharedCategories]);
 
   useEffect(() => {
     // 分类树已由根布局 SSR 取过，缺失时（接口抖动）再兜底请求一次
@@ -471,13 +512,13 @@ export default function CreateImagePage() {
     const parentId = value;
     const children = childrenMapRef.current.get(parentId) || [];
     setChildCategories(children);
-    setFieldValues({ categoryId: "" });
+    setFieldValues({ category_id: "" });
     setShowChildSelect(children.length > 0);
     lastChildQueryRef.current = null;
   };
 
   const handleChildCategoryChange = (value: string) => {
-    setFieldValues({ categoryId: value });
+    setFieldValues({ category_id: value });
   };
 
   const handleTagChange = (value: string[]) => {
@@ -526,8 +567,8 @@ export default function CreateImagePage() {
             .filter((cat) => !cat.parent_id || cat.parent_id === "0")
             .map((cat) => ({
               value: String(cat.id),
-              label: cat.name ?? "",
-              ...(cat.avatar?.origin ? { avatar: cat.avatar.origin } : {}),
+              label: cat.name || "",
+              ...(cat.avatar ? { avatar: cat.avatar } : {}),
             }));
           setParentCategories(parents);
         }
@@ -559,7 +600,7 @@ export default function CreateImagePage() {
     if (!query.trim()) {
       const parentId = selectedParentId;
       const cached = childrenMapRef.current.get(parentId) || [];
-      const currentSelectedId = values.categoryId;
+      const currentSelectedId = values.category_id;
 
       if (
         currentSelectedId &&
@@ -587,10 +628,10 @@ export default function CreateImagePage() {
 
       try {
         const parentId = selectedParentId;
-        const currentSelectedId = values.categoryId;
+        const currentSelectedId = values.category_id;
 
         const response = await categoryControllerFindAll({
-          query: { name: query, parent_id: selectedParentId },
+          query: { name: query, parent_id: String(parentId) },
           signal: abortController.signal,
         });
 
@@ -602,12 +643,12 @@ export default function CreateImagePage() {
         }
 
         if (response.data?.data?.list) {
-          const results = response.data.data.list
+          const results: CategoryOption[] = response.data.data.list
             .filter((cat) => cat.parent_id === String(parentId))
             .map((cat) => ({
               value: String(cat.id),
-              label: cat.name ?? "",
-              ...(cat.avatar?.origin ? { avatar: cat.avatar.origin } : {}),
+              label: cat.name || "",
+              ...(cat.avatar ? { avatar: cat.avatar } : {}),
             }));
 
           if (
@@ -947,7 +988,7 @@ export default function CreateImagePage() {
                               />
                             ) : item.remoteUrl ? (
                               <ImageWithFallback
-                                src={item.remoteUrl}
+                                src={item.displayUrl || item.remoteUrl}
                                 alt={`${item.fileName} ${index + 1}`}
                                 fill
                                 sizes="(max-width: 768px) 50vw, 33vw"
@@ -1017,7 +1058,7 @@ export default function CreateImagePage() {
                       <>
                         <span className="relative w-3 h-full shrink-0 before:absolute mx-1 before:top-1/2 before:left-0 before:right-0 before:h-px before:bg-[#b2bdce]" />
                         <CategorySelect
-                          value={values.categoryId}
+                          value={values.category_id}
                           onChange={handleChildCategoryChange}
                           options={childCategories}
                           parentId={selectedParentId}
@@ -1066,7 +1107,7 @@ export default function CreateImagePage() {
                     <FormField name="requireLogin">
                       <div className="flex items-center justify-between">
                         <label className="text-black/65 dark:text-white text-sm">
-                          {tPost("settings.requireLogin")}
+                          {tPost("settings.require_login")}
                         </label>
                         <Switch
                           checked={values.requireLogin}
@@ -1080,7 +1121,7 @@ export default function CreateImagePage() {
                     <FormField name="requireFollow">
                       <div className="flex items-center justify-between">
                         <label className="text-black/65 dark:text-white text-sm">
-                          {tPost("settings.requireFollow")}
+                          {tPost("settings.require_follow")}
                         </label>
                         <Switch
                           checked={values.requireFollow}
@@ -1094,7 +1135,7 @@ export default function CreateImagePage() {
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between">
                           <label className="text-black/65 dark:text-white text-sm">
-                            {tPost("settings.allowReprint")}
+                            {tPost("settings.allow_reprint")}
                           </label>
                           <Switch
                             checked={values.allowReprint}
@@ -1107,16 +1148,16 @@ export default function CreateImagePage() {
                           <div className="space-y-1 text-xs text-secondary p-2 border border-border rounded-lg">
                             <p>
                               <span className="font-medium">
-                                {tPost("settings.allowReprintEnabledTitle")}
+                                {tPost("settings.allow_reprintEnabledTitle")}
                               </span>{" "}
-                              {tPost("settings.allowReprintEnabledDescription")}
+                              {tPost("settings.allow_reprintEnabledDescription")}
                             </p>
                             <p>
                               <span className="font-medium">
-                                {tPost("settings.allowReprintDisabledTitle")}
+                                {tPost("settings.allow_reprintDisabledTitle")}
                               </span>{" "}
                               {tPost(
-                                "settings.allowReprintDisabledDescription",
+                                "settings.allow_reprintDisabledDescription",
                               )}
                             </p>
                           </div>
@@ -1129,7 +1170,7 @@ export default function CreateImagePage() {
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center justify-between w-full">
                             <label className="text-black/65 dark:text-white text-sm">
-                              {tPost("settings.requirePayment")}
+                              {tPost("settings.require_payment")}
                             </label>
                             <Switch
                               checked={values.requirePayment}
@@ -1164,7 +1205,7 @@ export default function CreateImagePage() {
                     <FormField name="requireMembership">
                       <div className="flex items-center justify-between">
                         <label className="text-black/65 dark:text-white text-sm">
-                          {tPost("settings.requireMembership")}
+                          {tPost("settings.require_membership")}
                         </label>
                         <Switch
                           checked={values.requireMembership}

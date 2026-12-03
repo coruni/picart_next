@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { decorationControllerFindAllActivities } from "@/api/sdk.gen";
 import type { DecorationControllerFindAllActivitiesResponse } from "@/api/types.gen";
@@ -60,7 +60,7 @@ export const ActivityList = (props: ActivityListProps) => {
           setPage((p) => p + 1);
 
           const totalLoaded = activities.length + newActivities.length;
-          if (totalLoaded >= (meta?.total ?? 0)) {
+          if (meta?.total !== undefined && totalLoaded >= meta.total) {
             setHasMore(false);
           }
         }

@@ -27,14 +27,6 @@ import type { DashboardPointsActivityItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
 import { formatDashboardDate } from "./utils";
 
-const ACTIVITY_TYPE_OPTIONS = [
-  { value: "INSTANT", label: "INSTANT" },
-  { value: "DAILY", label: "DAILY" },
-  { value: "WEEKLY", label: "WEEKLY" },
-  { value: "MONTHLY", label: "MONTHLY" },
-  { value: "ONCE", label: "ONCE" },
-] as const;
-
 const ACTIVITY_CODE_OPTIONS = [
   { value: "PUBLISH_ARTICLE", copyKey: "PUBLISH_ARTICLE" },
   { value: "LIKE_ARTICLE", copyKey: "LIKE_ARTICLE" },
@@ -53,7 +45,7 @@ function sortActivities(items: DashboardPointsActivityItem[]) {
       return sortDiff;
     }
 
-    return Number(right.id ?? 0) - Number(left.id ?? 0);
+    return (right.id ?? "").localeCompare(left.id ?? "", undefined, { numeric: true });
   });
 }
 
@@ -166,23 +158,29 @@ export function DashboardPointsPage() {
       { name: "isActive", label: copy.columns.enabled, type: "switch" },
       { name: "sort", label: copy.columns.sort, type: "number", step: 1 },
     ],
-    [activityCodeOptions, copy, editingItem?.code],
+    [activityCodeOptions, copy, editingItem],
   );
 
-  const typeValueEnum: DashboardValueEnum = {
-    "": { text: copy.common.all },
-    INSTANT: { text: copy.options.activityType.INSTANT },
-    DAILY: { text: copy.options.activityType.DAILY },
-    WEEKLY: { text: copy.options.activityType.WEEKLY },
-    MONTHLY: { text: copy.options.activityType.MONTHLY },
-    ONCE: { text: copy.options.activityType.ONCE },
-  };
+  const typeValueEnum = useMemo<DashboardValueEnum>(
+    () => ({
+      "": { text: copy.common.all },
+      INSTANT: { text: copy.options.activityType.INSTANT },
+      DAILY: { text: copy.options.activityType.DAILY },
+      WEEKLY: { text: copy.options.activityType.WEEKLY },
+      MONTHLY: { text: copy.options.activityType.MONTHLY },
+      ONCE: { text: copy.options.activityType.ONCE },
+    }),
+    [copy],
+  );
 
-  const activeValueEnum: DashboardValueEnum = {
-    "": { text: copy.common.all },
-    true: { text: copy.status.active },
-    false: { text: copy.status.inactive },
-  };
+  const activeValueEnum = useMemo<DashboardValueEnum>(
+    () => ({
+      "": { text: copy.common.all },
+      true: { text: copy.status.active },
+      false: { text: copy.status.inactive },
+    }),
+    [copy],
+  );
 
   const columns = useMemo<DashboardTableColumn<DashboardPointsActivityItem>[]>(
     () => [
@@ -291,7 +289,7 @@ export function DashboardPointsPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -450,7 +448,7 @@ export function DashboardPointsPage() {
             totalPages: Math.max(1, Math.ceil(rows.length / pageSize)),
           };
         }}
-        getRowKey={(item) => Number(item.id ?? 0)}
+        getRowKey={(item) => item.id ?? item.code ?? ""}
         emptyText={copy.common.noData}
         className="h-full"
       />
@@ -468,7 +466,7 @@ export function DashboardPointsPage() {
           targetCount: 1,
           dailyLimit: 1,
           totalLimit: 0,
-          valid_days: 0,
+          validDays: 0,
           icon: "",
           link: "",
           isActive: true,
@@ -496,7 +494,7 @@ export function DashboardPointsPage() {
           targetCount: editingItem?.target_count,
           dailyLimit: editingItem?.daily_limit,
           totalLimit: editingItem?.total_limit,
-          valid_days: editingItem?.valid_days,
+          validDays: editingItem?.valid_days,
           icon: editingItem?.icon,
           link: editingItem?.link || "",
           isActive: editingItem?.is_active,

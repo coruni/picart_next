@@ -39,7 +39,7 @@ function SettingContentItem({
       confirmDialog: {
         enabled: true,
         title: t("confirmTitle"),
-        description: t("confirmDescription", { title: String(article.title ?? "") }),
+        description: t("confirmDescription", { title: article.title ?? "" }),
         confirmText: t("actions.confirm"),
         cancelText: t("actions.cancel"),
       },
@@ -54,7 +54,7 @@ function SettingContentItem({
           <Avatar
             url={article.author?.avatar}
             frameUrl={
-              article.author?.equipped_decorations?.AVATAR_FRAME?.image_url
+              article.author?.equipped_decorations?.avatar_frame?.image_url
             }
             className="size-10"
             alt={article.author?.nickname || article.author?.username}
@@ -123,7 +123,7 @@ export default function SettingContentPage() {
   const [page, setPage] = useState(2);
   const [articles, setArticles] = useState<DislikedArticleItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [removingId, setRemovingId] = useState<number | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const observerRef = useRef<HTMLDivElement>(null);
@@ -236,11 +236,11 @@ export default function SettingContentPage() {
   });
 
   const handleRemove = async (article: DislikedArticleItem) => {
-    if (String(removingId) === article.id) {
+    if (removingId === article.id) {
       return;
     }
 
-    setRemovingId(Number(article.id ?? 0));
+    setRemovingId(article.id ?? null);
 
     try {
       await articleControllerCancelDislikeArticle({

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
     categoryControllerCreate,
@@ -42,26 +42,7 @@ export function DashboardCategoriesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
-  const [allCategories, setAllCategories] = useState<DashboardCategoryItem[]>(
-    [],
-  );
-
-  // 获取父分类选项
-  const parentOptions = useMemo(() => {
-    const options = [{ value: "0", label: "顶级分类" }];
-    const addOptions = (cats: DashboardCategoryItem[]) => {
-      for (const cat of cats) {
-        options.push({ value: String(cat.id), label: cat.name ?? "" });
-        if (cat.children && cat.children.length > 0) {
-          addOptions(cat.children as unknown as DashboardCategoryItem[]);
-        }
-      }
-    };
-    addOptions(allCategories);
-    return options;
-  }, [allCategories]);
-
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const editFields = useMemo<DashboardEditField[]>(
     () => [
       { name: "name", label: copy.columns.name },
@@ -109,11 +90,11 @@ export function DashboardCategoriesPage() {
         ],
       },
     ],
-    [copy, parentOptions],
+    [copy],
   );
 
   // 切换展开/收起
-  const toggleExpand = (id: number) => {
+  const toggleExpand = (id: string) => {
     setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -136,7 +117,7 @@ export function DashboardCategoriesPage() {
           return (
             <div className="flex min-w-0 items-center gap-3">
               <Avatar
-                url={item.avatar?.origin || item.cover?.origin}
+                url={item.avatar || item.cover}
                 className="size-10 shrink-0 rounded-xl"
               />
               <div className="min-w-0">
@@ -218,7 +199,7 @@ export function DashboardCategoriesPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -274,7 +255,7 @@ export function DashboardCategoriesPage() {
           cover: (values.cover as string) || undefined,
           link: (values.link as string) || undefined,
           sort: (values.sort as number) || 0,
-          status: (values.status as "ENABLED" | "DISABLED") || "ENABLED",
+          status: values.status === "DISABLED" ? "DISABLED" : "ENABLED",
         },
       });
       void revalidateCacheTags([CACHE_TAGS.categories]);
@@ -302,7 +283,7 @@ export function DashboardCategoriesPage() {
           cover: (values.cover as string) || undefined,
           link: (values.link as string) || undefined,
           sort: values.sort as number | undefined,
-          status: values.status as "ENABLED" | "DISABLED" | undefined,
+          status: values.status === "ENABLED" || values.status === "DISABLED" ? values.status : undefined,
         },
       });
       void revalidateCacheTags([CACHE_TAGS.categories]);
@@ -351,14 +332,14 @@ export function DashboardCategoriesPage() {
             totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => (item.id ?? 0)}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.categories}
         className="h-full"
         expandable={{
           expandedRowKeys: Array.from(expandedIds),
           rowExpandable: (item) =>
             !!(item.children && item.children.length > 0),
-          onExpand: (expanded, item) => toggleExpand(Number(item.id ?? 0)),
+          onExpand: (expanded, item) => item.id && toggleExpand(item.id),
           expandedRowRender: (item) => {
             if (!item.children || item.children.length === 0) return null;
             return (
@@ -369,7 +350,7 @@ export function DashboardCategoriesPage() {
                     className="flex items-center gap-3 border-b border-border/30 py-3 last:border-b-0"
                   >
                     <Avatar
-                      url={child.avatar?.origin || child.cover?.origin}
+                      url={child.avatar || child.cover}
                       className="size-8 shrink-0 rounded-lg"
                     />
                     <div className="min-w-0 flex-1">
@@ -394,16 +375,16 @@ export function DashboardCategoriesPage() {
                           icon: <PencilLine size={16} />,
                           onClick: () =>
                             setEditingItem(
-                              child as unknown as DashboardCategoryItem,
+                              child,
                             ),
                         },
                         {
                           label: copy.common.delete,
                           icon: <Trash2 size={16} />,
-                          className: "text-red-500",
+                          className: "text-danger",
                           onClick: () =>
                             setDeletingItem(
-                              child as unknown as DashboardCategoryItem,
+                              child,
                             ),
                         },
                       ]}
@@ -459,9 +440,9 @@ export function DashboardCategoriesPage() {
           parentId: editingItem?.parent_id
             ? String(editingItem.parent_id)
             : undefined,
-          avatar: editingItem?.avatar?.origin,
-          background: editingItem?.background?.origin,
-          cover: editingItem?.cover?.origin,
+          avatar: editingItem?.avatar,
+          background: editingItem?.background,
+          cover: editingItem?.cover,
           link: editingItem?.link,
           sort: editingItem?.sort,
           status: editingItem?.status,

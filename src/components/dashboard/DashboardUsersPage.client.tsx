@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { userControllerFindAll, userControllerRemove, userControllerUpdate } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
@@ -108,8 +108,8 @@ export function DashboardUsersPage() {
             className="flex min-w-0 items-center gap-3"
           >
             <Avatar
-              url={item.avatar?.origin}
-              frameUrl={item.equipped_decorations?.AVATAR_FRAME?.image_url}
+              url={item.avatar}
+              frameUrl={item.equipped_decorations?.avatar_frame?.image_url}
               className="size-10 shrink-0"
               alt={item.nickname || item.username}
             />
@@ -174,7 +174,7 @@ export function DashboardUsersPage() {
         hideInSearch: true,
         render: (item) => (
           <span className="text-sm text-muted-foreground">
-            {formatDashboardDate(item.updatedAt)}
+            {formatDashboardDate(item.created_at)}
           </span>
         ),
       },
@@ -192,7 +192,7 @@ export function DashboardUsersPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -261,7 +261,7 @@ export function DashboardUsersPage() {
             totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => (item.id ?? 0)}
+        getRowKey={(item) => item.id ?? ""}
         emptyText={copy.empty.users}
         className="h-full"
       />
@@ -272,20 +272,20 @@ export function DashboardUsersPage() {
         initialValues={{
           username: editingItem?.username,
           nickname: editingItem?.nickname,
-          avatar: editingItem?.avatar?.origin,
-          background: editingItem?.background?.origin,
+          avatar: editingItem?.avatar,
+          background: editingItem?.background,
           description: editingItem?.description,
           status: editingItem?.status,
-          banReason: editingItem?.banReason,
+          banReason: "",
           address: editingItem?.address,
           gender: editingItem?.gender,
           birthDate: editingItem?.birth_date,
           wallet: editingItem?.wallet,
-          inviteCode: editingItem?.inviteCode,
+          inviteCode: editingItem?.my_invite_code,
           membershipLevel: editingItem?.membership_level,
-          membership_level_name: editingItem?.membership_level_name,
+          membershipLevelName: editingItem?.membership_level_name,
           membershipStatus: editingItem?.membership_status,
-          membershipStartDate: editingItem?.membershipStartDate,
+          membershipStartDate: "",
           membershipEndDate: editingItem?.membership_end_date,
         }}
         loading={submitting}

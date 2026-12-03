@@ -108,8 +108,8 @@ export const renderToolbar = ({
 
   const normalizeEmojiRecord = (item: unknown): EmojiRecord | null => {
     const raw = item as {
-      id?: string | number;
-      _id?: string | number;
+      id?: string;
+      _id?: string;
       name?: string;
       url?: string;
       imageUrl?: string;

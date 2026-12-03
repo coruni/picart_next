@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 
 interface ChannelNavProps {
   channels: CategoryList;
-  currentId: number;
+  currentId: string;
 }
 
 export function ChannelNav({ channels, currentId }: ChannelNavProps) {

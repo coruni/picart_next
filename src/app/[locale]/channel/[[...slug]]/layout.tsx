@@ -125,7 +125,7 @@ export default async function ChannelLayout({
         />
       </div>
 
-      <ChannelNav channels={categories} currentId={Number(pid)} />
+      <ChannelNav channels={categories} currentId={pid} />
 
       <div className="relative mt-60 w-full">
         <div className="page-container">

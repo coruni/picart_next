@@ -1,6 +1,5 @@
 "use client";
 
-import { toCertificationQueryType } from "@/lib/query-enums";
 import {
   userControllerAudit,
   userControllerFindApplications,
@@ -33,8 +32,8 @@ import { formatDashboardDate } from "./utils";
 
 /** 认证申请（来自 userControllerFindApplications） */
 type CertificationApplication = {
-  id?: number;
-  userId?: number;
+  id?: string;
+  userId?: string;
   type?: string;
   status?: string;
   realName?: string;
@@ -105,7 +104,7 @@ export function DashboardCertificationsPage() {
     setAuditSubmitting(true);
     try {
       await userControllerAudit({
-        path: { id: String(auditItem.id) },
+        path: { id: auditItem.id },
         body: {
           status,
           reason: status === "REJECTED" ? rejectReason.trim() : undefined,
@@ -138,8 +137,8 @@ export function DashboardCertificationsPage() {
     setRevokeLoading(true);
     try {
       await userControllerRevoke({
-        path: { id: String(revokeItem.id) },
         body: {},
+        path: { id: revokeItem.id },
       });
       setRevokeItem(null);
       setRefreshKey((current) => current + 1);
@@ -187,8 +186,8 @@ export function DashboardCertificationsPage() {
             <span
               className={cn(
                 "rounded px-2 py-0.5 text-xs font-medium",
-                type === "OFFICIAL" && "bg-blue-100 text-blue-700",
-                type === "CREATOR" && "bg-green-100 text-green-700",
+                type === "OFFICIAL" && "bg-info/10 text-info",
+                type === "CREATOR" && "bg-success/10 text-success",
               )}
             >
               {typeText(type)}
@@ -257,7 +256,7 @@ export function DashboardCertificationsPage() {
             menuItems.push({
               label: copy.pages.certifications.actions.revoke,
               icon: <Ban size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setRevokeItem(item),
             });
           }
@@ -370,14 +369,14 @@ export function DashboardCertificationsPage() {
               page: current,
               limit: pageSize,
               status: typeof status === "string" ? status : "",
-              type: toCertificationQueryType(type),
+              type: type === "personal" || type === "enterprise" ? type : undefined,
             },
           });
           const result = response?.data?.data;
           return {
-            data: (result?.list || []).map((item) => ({
-              id: item.id ? Number(item.id) : undefined,
-              userId: item.user_id ? Number(item.user_id) : undefined,
+            data: (result?.list || []).map((item): CertificationApplication => ({
+              id: item.id,
+              userId: item.user_id,
               type: item.type,
               status: item.status,
               realName: item.real_name,
@@ -389,7 +388,7 @@ export function DashboardCertificationsPage() {
               createdAt: item.created_at,
             })),
             total: result?.meta?.total || 0,
-            totalPages: Math.max(1, Math.ceil((result?.meta?.total || 0) / pageSize)),
+            totalPages: result?.meta?.total_pages || 1,
           };
         }}
         getRowKey={(item) =>
@@ -496,7 +495,7 @@ export function DashboardCertificationsPage() {
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder={copy.common.auditReasonPlaceholder}
                 rows={3}
-                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm transition-colors placeholder:text-gray-400 focus:outline-none focus:ring-primary focus:border-primary hover:border-primary"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus:outline-none focus:ring-primary focus:border-primary hover:border-primary"
               />
             </div>
           </div>

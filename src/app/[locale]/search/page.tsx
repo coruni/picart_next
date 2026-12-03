@@ -1,4 +1,4 @@
-﻿import { SearchArticleListClient } from "@/components/search/SearchArticleList.client";
+import { SearchArticleListClient } from "@/components/search/SearchArticleList.client";
 import { serverApi } from "@/lib/server-api";
 import { getTranslations } from "next-intl/server";
 
@@ -23,8 +23,7 @@ export default async function SearchPage(props: SearchPageProps) {
           keyword,
           page: 1,
           limit: 20,
-          // 分类 id 是 uuid，不能转 Number；参数名跟着 app 端用 category_id
-          ...(category ? { category_id: category } : {}),
+          ...(category && { category_id: category }),
           sort_by: "relevance",
         },
       })

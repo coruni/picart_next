@@ -39,7 +39,7 @@ export const ImageComment = memo(function ImageComment({
   // 使用 useMemo 缓存作者信息
   const authorInfo = useMemo(
     () => ({
-      nickname: article.author?.nickname || article.author?.username || "",
+      nickname: article.author?.nickname || article.author?.username,
       avatar: article.author?.avatar,
       frameUrl:
         article.author?.equipped_decorations?.AVATAR_FRAME?.image_url || "",
@@ -49,7 +49,7 @@ export const ImageComment = memo(function ImageComment({
 
   const [refreshKey, setRefreshKey] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [replyParentId, setReplyParentId] = useState<number | undefined>(
+  const [replyParentId, setReplyParentId] = useState<string | undefined>(
     undefined,
   );
 
@@ -64,7 +64,7 @@ export const ImageComment = memo(function ImageComment({
     setReplyParentId(undefined);
   }, [handleRefresh]);
 
-  const handleReplyClick = useCallback((commentId: number) => {
+  const handleReplyClick = useCallback((commentId: string) => {
     setReplyParentId(commentId);
     setDialogOpen(true);
   }, []);

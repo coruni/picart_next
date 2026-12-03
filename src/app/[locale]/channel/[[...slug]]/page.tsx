@@ -96,7 +96,7 @@ export default async function ChannelPage({
     query: {
       page: 1,
       limit: 20,
-      category_id: String(childId),
+      category_id: childId,
       type: sortType,
     },
   });

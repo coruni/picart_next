@@ -54,11 +54,11 @@ export const ActivityCard = memo(function ActivityCard({ activity, className }: 
           <ImageWithFallback
             fill
             src={
-              activity.article?.cover ||
+              getImageUrl(activity.article?.cover, "small") ||
               (activity.article?.images?.[0]
                 ? getImageUrl(activity.article.images[0], "small")
                 : undefined) ||
-              activity.decoration?.image_url ||
+              getImageUrl(activity.decoration?.image_url) ||
               ""
             }
             alt={activity.name || activity.article?.title || "Activity title"}

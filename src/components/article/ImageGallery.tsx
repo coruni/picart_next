@@ -1,10 +1,6 @@
-
-
-import type { DtoImageDto } from "@/api/types.gen";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { ArticleDetail } from "@/types";
-import { getImageUrl } from "@/components/shared/ImageWithFallback";
-import type { ImageInfo } from "@/types/image";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import { ChevronLeft, ChevronRight, Fullscreen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -16,7 +12,7 @@ import { ImageViewer } from "./ImageViewer";
 import "swiper/css";
 
 type ImageGalleryProps = {
-  images: (string | ImageInfo | DtoImageDto)[];
+  images: (string | ImageInfo)[];
   alt?: string;
   article?: ArticleDetail;
 };
@@ -44,10 +40,6 @@ export function ImageGallery({
   );
   const thumbnailUrls = images.map((img) =>
     typeof img === "string" ? img : getImageUrl(img, "thumb"),
-  );
-  // Original URLs for ImageViewer
-  const originalUrls = images.map((img) =>
-    typeof img === "string" ? img : getImageUrl(img, "original"),
   );
 
   const syncThumbNavState = (swiper: SwiperType) => {
@@ -119,7 +111,7 @@ export function ImageGallery({
     const imgUrl =
       typeof images[0] === "string"
         ? images[0]
-        : getImageUrl(images[0], "small");
+        : getImageUrl(images[0], "large");
 
     return (
       <>
@@ -146,7 +138,7 @@ export function ImageGallery({
         {viewerVisible && (
           <ImageViewer
             article={article}
-            images={originalUrls}
+            images={images}
             initialIndex={activeIndex}
             enableSidePanel={false}
             visible={viewerVisible}
@@ -305,7 +297,7 @@ export function ImageGallery({
       {viewerVisible && (
         <ImageViewer
           article={article}
-          images={originalUrls}
+          images={images}
           initialIndex={activeIndex}
           visible={viewerVisible}
           onClose={() => setViewerVisible(false)}

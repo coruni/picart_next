@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { articleControllerSearch } from "@/api";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
@@ -125,9 +125,9 @@ export function SearchArticleListClient({
           keyword: normalizedKeyword,
           page: pageToLoad,
           limit: pageSize,
-          ...(normalizedCategoryId
-            ? { category_id: normalizedCategoryId }
-            : {}),
+          ...(normalizedCategoryId && {
+            category_id: normalizedCategoryId,
+          }),
           sort_by: sort,
         },
       });

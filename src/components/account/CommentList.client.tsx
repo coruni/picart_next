@@ -92,7 +92,7 @@ export const CommentListClient = ({
     } finally {
       setLoading(false);
     }
-  }, [loading, hasMore, page, comments.length, initTotal, pageSize, t]);
+  }, [loading, hasMore, page, comments.length, id, initTotal, pageSize, t]);
 
   useInfiniteScrollObserver({
     targetRef: observerRef,

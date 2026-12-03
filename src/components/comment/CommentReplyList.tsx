@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { commentControllerFindOne } from "@/api";
 import {
@@ -25,6 +25,7 @@ import {
 import { MODAL_IDS, openLoginDialog, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import { CommentList } from "@/types";
+import type { ImageInfo } from "@/types/image";
 import {
   ChevronDown,
   ChevronRight,
@@ -48,28 +49,28 @@ function dedupeRepliesById(
 ) {
   const seen = new Set<string>();
   return replies.filter((reply) => {
-    if (seen.has((reply.id ?? ""))) {
+    if (!reply.id || seen.has(reply.id)) {
       return false;
     }
-    seen.add((reply.id ?? ""));
+    seen.add(reply.id);
     return true;
   });
 }
 
 type CommentReplyListProps = {
   articleId: string;
-  articleAuthorId?: string | number;
+  articleAuthorId?: string;
   data: CommentList[number];
   activeReplyParentId: string | null;
   onToggleReplyEditor: (parentId: string | undefined) => void;
   onToggleLike: (commentId: string | undefined) => void | Promise<void>;
   onReplySubmitted: () => void | Promise<void>;
   onOpenImageViewer: (
-    images: string[],
+    images: (string | ImageInfo)[],
     index?: number,
     zIndexClassName?: string,
   ) => void;
-  onReplyClick?: (commentId: number) => void;
+  onReplyClick?: (commentId: string) => void;
   commentAvatarClassName?: string;
   replyAvatarClassName?: string;
   compact?: boolean;
@@ -117,11 +118,11 @@ export function CommentReplyList({
   const [error, setError] = useState<string | null>(null);
   const [isSortChanging, setIsSortChanging] = useState(false);
   const visibleReplies = useMemo(
-    () => data.replies?.slice(0, 2),
+    () => (data.replies ?? []).slice(0, 2),
     [data.replies],
   );
   const contentHtml = prepareCommentHtmlForDisplay(data.content || "");
-  const totalReplies = data.reply_count || data.replies?.length;
+  const totalReplies = data.reply_count ?? data.replies?.length ?? 0;
   const {
     displayHtml: modalDisplayHtml,
     isTranslated: isModalTranslated,
@@ -137,7 +138,7 @@ export function CommentReplyList({
 
   const openReplyModal = useCallback((_reply?: CommentReply) => {
     setModalOpen(true);
-  }, []);
+  }, [setModalOpen]);
 
   const handleSortChange = useCallback(
     (nextSortKey: CommentSortKey) => {
@@ -207,32 +208,25 @@ export function CommentReplyList({
 
   const fetchReplies = useCallback(
     async (pageToLoad: number) => {
-      const sortByMap: Record<
-        CommentSortKey,
-        "hot" | "oldest" | "latest" | undefined
-      > = {
-        all: undefined,
-        hot: "hot",
-        oldest: "oldest",
-        latest: "latest",
-        rootOnly: undefined,
-      };
+      // 回复接口已移除排序参数，保留现有菜单但仅使用服务端默认顺序。
       const response = await commentControllerFindOne({
         path: { id: String(data.id) },
         query: {
           page: pageToLoad,
           limit: 10,
-          sort_by: sortByMap[sortKey],
-          ...(sortKey === "rootOnly" && { onlyAuthor: true }),
         },
       });
 
+      const comment = response.data?.data;
+      if (!comment) {
+        throw new Error(tComment("loadFailed"));
+      }
       return {
-        replies: response.data?.data?.replies || [],
-        total: response.data?.data?.reply_count || 0,
+        replies: comment.replies ?? [],
+        total: comment.reply_count ?? 0,
       };
     },
-    [data.id, sortKey],
+    [data.id, tComment],
   );
 
   const refreshReplies = useCallback(async () => {
@@ -243,7 +237,7 @@ export function CommentReplyList({
       const result = await fetchReplies(1);
       setModalReplies(
         dedupeRepliesById(
-          (result.replies ?? []) as unknown as NonNullable<CommentList[number]["replies"]>,
+          result.replies,
         ),
       );
       setTotal(result.total);
@@ -269,32 +263,24 @@ export function CommentReplyList({
     try {
       const result = await fetchReplies(page);
       const newReplies = result.replies;
-      const responseTotal = result.total || total;
-
-      if (newReplies.length === 0) {
-        setHasMore(false);
-      } else {
-        let mergedReplyCount = 0;
-        setModalReplies((prev) => {
-          const mergedReplies = dedupeRepliesById([
-            ...prev,
-            ...((newReplies ?? []) as unknown as NonNullable<CommentList[number]["replies"]>),
-          ]);
-          mergedReplyCount = mergedReplies.length;
-          return mergedReplies;
-        });
-        setPage((prev) => prev + 1);
-        if (mergedReplyCount >= responseTotal) {
-          setHasMore(false);
-        }
-      }
+      const mergedReplies = dedupeRepliesById([
+        ...modalReplies,
+        ...newReplies,
+      ]);
+      setModalReplies(mergedReplies);
+      setTotal(result.total);
+      setPage((prev) => prev + 1);
+      setHasMore(
+        mergedReplies.length > modalReplies.length &&
+          mergedReplies.length < result.total,
+      );
     } catch (loadError) {
       console.error("Failed to load more comment replies:", loadError);
       setError(tComment("loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [fetchReplies, hasMore, loading, page, tComment, total]);
+  }, [fetchReplies, hasMore, loading, modalReplies, page, tComment]);
 
   const handleReplySubmitted = useCallback(async () => {
     await onReplySubmitted();
@@ -325,7 +311,7 @@ export function CommentReplyList({
           const nextLiked = !previousLiked;
           const nextLikes = Math.max(0, previousLikes + (nextLiked ? 1 : -1));
 
-          return { ...reply, isLiked: nextLiked, likes: nextLikes };
+          return { ...reply, is_liked: nextLiked, likes: nextLikes };
         }),
       );
 
@@ -336,7 +322,7 @@ export function CommentReplyList({
           setModalReplies((current) =>
             current.map((reply) =>
               reply.id === commentId
-                ? { ...reply, isLiked: previousLiked, likes: previousLikes }
+                ? { ...reply, is_liked: previousLiked, likes: previousLikes }
                 : reply,
             ),
           );
@@ -374,12 +360,12 @@ export function CommentReplyList({
     <>
       <div className={cn("mt-3 ml-17 pr-4", !compact && "md:ml-19 md:pr-6")}>
         <div className="pl-3 border-l-3 border-muted text-sm space-y-6">
-          {visibleReplies?.map((reply) => (
+          {visibleReplies.map((reply) => (
             <CommentReplyItem
               key={reply.id}
               articleId={articleId}
               articleAuthorId={articleAuthorId}
-              rootCommentId={(data.id ?? "")}
+              rootCommentId={data.id}
               reply={reply}
               isReplyEditorOpen={activeReplyParentId === reply.id}
               onToggleReplyEditor={onToggleReplyEditor}
@@ -393,13 +379,13 @@ export function CommentReplyList({
             />
           ))}
         </div>
-        {(totalReplies ?? 0) > (visibleReplies?.length ?? 0) ? (
+        {totalReplies > visibleReplies.length ? (
           <button
             type="button"
             className="mt-4 inline-flex h-8 items-center rounded-full bg-muted px-4 text-sm text-secondary transition hover:text-primary"
             onClick={() => openReplyModal()}
           >
-            {tComment("totalReplies", { count: totalReplies ?? 0 })}
+            {tComment("totalReplies", { count: totalReplies })}
             <ChevronRight className="size-4" />
           </button>
         ) : null}
@@ -412,8 +398,8 @@ export function CommentReplyList({
           <DialogHeader className="px-6 py-4 mb-0!">
             <DialogTitle className="text-sm font-semibold text-left">
               {tComment.has("viewCommentTitle")
-                ? tComment("viewCommentTitle", { count: totalReplies ?? 0 })
-                : `${tComment("totalReplies", { count: totalReplies ?? 0 })}`}
+                ? tComment("viewCommentTitle", { count: totalReplies })
+                : `${tComment("totalReplies", { count: totalReplies })}`}
             </DialogTitle>
           </DialogHeader>
           <div ref={scrollRootRef} className="flex-1 min-h-0 overflow-y-auto">
@@ -478,7 +464,7 @@ export function CommentReplyList({
               <div className="py-2">
                 {data.author?.equipped_decorations?.COMMENT_BUBBLE ? (
                   <div className="relative mt-5 inline-block max-w-full">
-                    {data.author.equipped_decorations.COMMENT_BUBBLE
+                    {data.author?.equipped_decorations.COMMENT_BUBBLE
                       .image_url && (
                       <div className="absolute -top-5 right-0 w-40 h-10 overflow-hidden cursor-pointer">
                         <ImageWithFallback
@@ -492,11 +478,11 @@ export function CommentReplyList({
                             });
                           }}
                           src={
-                            data.author.equipped_decorations.COMMENT_BUBBLE
+                            data.author?.equipped_decorations.COMMENT_BUBBLE
                               .image_url
                           }
                           alt={
-                            data.author.equipped_decorations.COMMENT_BUBBLE
+                            data.author?.equipped_decorations.COMMENT_BUBBLE
                               .name ?? ""
                           }
                           fill
@@ -630,7 +616,7 @@ export function CommentReplyList({
                       key={`modal-${reply.id}`}
                       articleId={articleId}
                       articleAuthorId={articleAuthorId}
-                      rootCommentId={(data.id ?? "")}
+                      rootCommentId={data.id}
                       reply={reply}
                       isReplyEditorOpen={activeReplyParentId === reply.id}
                       onToggleReplyEditor={onToggleReplyEditor}

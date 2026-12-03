@@ -22,12 +22,12 @@ import type {
   CategoryControllerFindAllResponse,
   CategoryControllerFindOneResponse,
   CommentControllerFindAllResponse,
+  CommentControllerFindOneResponse,
   CommentControllerGetUserCommentsResponse,
   CollectionControllerFindOneResponse,
   ConfigControllerFindAllResponse,
   ConfigControllerFindByGroupResponse,
   ConfigControllerGetAdvertisementConfigResponse,
-  ConfigControllerGetPublicConfigsResponse,
   DecorationControllerFindAllResponse,
   DecorationControllerFindOneResponse,
   DecorationControllerGetCurrentDecorationsResponse,
@@ -57,11 +57,8 @@ import type {
 } from "@/api/types.gen";
 
 type FirstResponse<T> = T[keyof T];
-
-// 响应体的 data / list 在新 spec 里都是可选字段，索引前先收窄
-type PageList<T> = NonNullable<T> extends { list?: infer L }
-  ? NonNullable<L>
-  : never;
+type ResponseList<T extends { data?: unknown }> = NonNullable<T["data"]> extends { list?: infer L }
+  ? NonNullable<L> : NonNullable<T["data"]>;
 
 // ==================== 基于响应提取的数据类型 ====================
 
@@ -72,49 +69,50 @@ type ProfileResponseData = NonNullable<UserControllerGetProfileResponse["data"]>
 export type UserProfile = Omit<ProfileResponseData, "certification"> & {
   certification?: ProfileResponseData["certification"];
 };
-export type UserList = PageList<UserControllerFindAllResponse["data"]>;
+export type UserList = ResponseList<UserControllerFindAllResponse>;
 export type UserDetail = NonNullable<UserControllerFindOneResponse["data"]>;
 export type LoginResult = NonNullable<UserControllerLoginResponse["data"]>;
 export type RegisterResult = NonNullable<UserControllerRegisterUserResponse["data"]>;
 export type WalletBalance = NonNullable<UserControllerGetWalletBalanceResponse["data"]>;
-export type WalletTransactions = PageList<UserControllerGetWalletTransactionsResponse["data"]>;
+export type WalletTransactions = ResponseList<UserControllerGetWalletTransactionsResponse>;
 export type UserConfigData = NonNullable<UserControllerGetUserConfigResponse["data"]>;
 
 // 文章
-export type ArticleList = PageList<ArticleControllerFindAllResponse["data"]>;
-export type ArticleUserList = PageList<ArticleControllerFindByAuthorResponse["data"]>;
+export type ArticleList = ResponseList<ArticleControllerFindAllResponse>;
+export type ArticleUserList = ResponseList<ArticleControllerFindByAuthorResponse>;
 export type ArticleDetail = NonNullable<ArticleControllerFindOneResponse["data"]>;
-export type ArticleSearchResult = PageList<ArticleControllerSearchResponse["data"]>;
-export type ArticleRecommendations = NonNullable<ArticleControllerFindRecommendationsResponse["data"]>;
+export type ArticleSearchResult = ResponseList<ArticleControllerSearchResponse>;
+export type ArticleRecommendations = ResponseList<ArticleControllerFindRecommendationsResponse>;
 export type BrowseHistory = NonNullable<ArticleControllerGetBrowseHistoryResponse["data"]>;
 
 // 角色与权限
-export type RoleList = NonNullable<RoleControllerFindAllResponse["data"]>;
+export type RoleList = ResponseList<RoleControllerFindAllResponse>;
 export type RoleDetail = NonNullable<RoleControllerFindOneResponse["data"]>;
-export type RolePaginated = PageList<RoleControllerFindWithPaginationResponse["data"]>;
+export type RolePaginated = ResponseList<RoleControllerFindWithPaginationResponse>;
 export type PermissionList = PermissionControllerFindAllResponse;
 
 // 分类与标签
-export type CategoryList = PageList<CategoryControllerFindAllResponse["data"]>;
+export type CategoryList = ResponseList<CategoryControllerFindAllResponse>;
 export type CategoryDetail = NonNullable<CategoryControllerFindOneResponse["data"]>;
-export type TagList = PageList<TagControllerFindAllResponse["data"]>;
+export type TagList = ResponseList<TagControllerFindAllResponse>;
 export type TagDetail = NonNullable<TagControllerFindOneResponse["data"]>;
 
 // 装饰
-export type DecorationList = PageList<DecorationControllerFindAllResponse["data"]>;
+export type DecorationList = ResponseList<DecorationControllerFindAllResponse>;
 export type DecorationDetail = NonNullable<DecorationControllerFindOneResponse["data"]>;
-export type MyDecorations = PageList<DecorationControllerGetMyDecorationsResponse["data"]>;
+export type MyDecorations = ResponseList<DecorationControllerGetMyDecorationsResponse>;
 export type CurrentDecorations = NonNullable<DecorationControllerGetCurrentDecorationsResponse["data"]>;
 
 // 消息
-export type MessageList = PageList<MessageControllerFindAllResponse["data"]>;
+export type MessageList = ResponseList<MessageControllerFindAllResponse>;
 export type MessageDetail = NonNullable<MessageControllerFindOneResponse["data"]>;
 export type UnreadCount = NonNullable<MessageControllerGetUnreadCountResponse["data"]>;
 
 // 配置
-export type ConfigList = NonNullable<ConfigControllerFindAllResponse["data"]>;
-export type ConfigByGroup = NonNullable<ConfigControllerFindByGroupResponse["data"]>;
-export type PublicConfigs = NonNullable<ConfigControllerGetPublicConfigsResponse["data"]>;
+export type ConfigList = ResponseList<ConfigControllerFindAllResponse>;
+export type ConfigByGroup = ResponseList<ConfigControllerFindByGroupResponse>;
+// 公开配置是动态键值表；在消费前验证配置值，不沿用生成器的对象占位类型。
+export type PublicConfigs = Record<string, unknown>;
 export type AdvertisementConfig = NonNullable<ConfigControllerGetAdvertisementConfigResponse["data"]>;
 
 // 上传
@@ -122,7 +120,7 @@ export type UploadList = UploadControllerFindAllResponse;
 export type UploadResultData = UploadControllerUploadFileResponse;
 
 // Banner
-export type BannerList = PageList<BannerControllerFindAllResponse["data"]>;
+export type BannerList = ResponseList<BannerControllerFindAllResponse>;
 export type BannerDetail = NonNullable<BannerControllerFindOneResponse["data"]>;
 export type ActiveBanners = NonNullable<BannerControllerFindActiveResponse["data"]>;
 
@@ -132,10 +130,9 @@ export type ReportDetail = FirstResponse<ReportControllerFindOneResponses>;
 export type ReportStatistics = FirstResponse<ReportControllerGetStatisticsResponses>;
 
 // 评论
-export type AllComments = PageList<CommentControllerFindAllResponse["data"]>;
-// findOne 现在回单个评论，界面里各处 CommentList 都是数组语义
-export type CommentList = AllComments;
-export type UserCommentList = PageList<CommentControllerGetUserCommentsResponse["data"]>;
+export type AllComments = ResponseList<CommentControllerFindAllResponse>;
+export type CommentList = NonNullable<CommentControllerFindOneResponse["data"]>[];
+export type UserCommentList = ResponseList<CommentControllerGetUserCommentsResponse>;
 export type CollectionDetail = NonNullable<CollectionControllerFindOneResponse["data"]>;
 
 // ==================== 通用结构类型 ====================

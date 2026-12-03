@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useRouter } from "@/i18n/routing";
 import { getErrorMessage, showToast } from "@/lib";
-import { buildUploadMetadata } from "@/lib/file-hash";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -73,9 +72,8 @@ export const CertificationForm = ({
     for (const file of files) {
       setUploading(true);
       try {
-        const metadata = await buildUploadMetadata([file]);
         const { data } = await uploadControllerUploadFile({
-          body: { file, metadata, scene: "other" },
+          body: { file, scene: "other" },
         });
         const url = data?.data?.[0]?.url;
         if (url) {

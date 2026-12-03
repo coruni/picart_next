@@ -21,8 +21,8 @@ const privacyFieldMap: Record<
 };
 
 export function isAccountOwner(
-  userId: string | number | null | undefined,
-  viewerId: string | number | null | undefined,
+  userId: string | null | undefined,
+  viewerId: string | null | undefined,
 ) {
   if (userId == null || viewerId == null) {
     return false;
@@ -34,7 +34,7 @@ export function isAccountOwner(
 export function isAccountSectionHidden(
   user: Pick<UserDetail, "id" | "config">,
   section: AccountPrivacySection,
-  viewerId?: string | number | null,
+  viewerId?: string | null,
 ) {
   if (isAccountOwner(user.id, viewerId)) {
     return false;

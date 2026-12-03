@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { tagControllerCreate, tagControllerFindAll, tagControllerRemove, tagControllerUpdate } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
@@ -73,7 +73,7 @@ export function DashboardTagsPage() {
         searchPlaceholder: copy.filters.tagNamePlaceholder,
         render: (item) => (
           <Link href={`/topic/${item.id}`} className="flex min-w-0 items-center gap-3">
-            <Avatar url={item.avatar?.origin || item.cover?.origin} className="size-10 shrink-0 rounded-xl" />
+            <Avatar url={item.avatar || item.cover} className="size-10 shrink-0 rounded-xl" />
             <div className="min-w-0">
               <div className="truncate text-sm font-medium text-foreground">
                 {item.name}
@@ -135,7 +135,7 @@ export function DashboardTagsPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -215,7 +215,7 @@ export function DashboardTagsPage() {
             totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => (item.id ?? 0)}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.tags}
         className="h-full"
       />
@@ -226,9 +226,9 @@ export function DashboardTagsPage() {
         initialValues={{
           name: editingItem?.name,
           description: editingItem?.description,
-          avatar: editingItem?.avatar?.origin,
-          background: editingItem?.background?.origin,
-          cover: editingItem?.cover?.origin,
+          avatar: editingItem?.avatar,
+          background: editingItem?.background,
+          cover: editingItem?.cover,
           sort: editingItem?.sort,
         }}
         loading={submitting}

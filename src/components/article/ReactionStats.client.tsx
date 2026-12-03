@@ -110,7 +110,7 @@ export function ReactionStats({
       });
 
       // 从API响应更新状态
-      if (data?.data) {
+      if (data?.status_code === 0) {
         // 本地更新逻辑：每个用户只能有一个反应
         const newStats = { ...reactionStats };
 

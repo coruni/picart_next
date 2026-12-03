@@ -1,6 +1,5 @@
 "use client";
 
-import { toDecorationQueryType } from "@/lib/query-enums";
 import { decorationControllerGetMyDecorations } from "@/api/sdk.gen";
 import type { DecorationControllerGetMyDecorationsResponse } from "@/api/types.gen";
 import { MODAL_IDS } from "@/lib/modal-helpers";
@@ -54,12 +53,12 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
       try {
         const response = await decorationControllerGetMyDecorations({
           query: {
-            type: toDecorationQueryType(type),
+            type: type === "AVATAR_FRAME" ? "avatar_frame" : type === "COMMENT_BUBBLE" ? "comment_bubble" : undefined,
           },
         });
 
         if (response.data?.data) {
-          setDecorations(response.data.data.list as Decoration[]);
+          setDecorations(response.data.data.list ?? []);
         }
       } catch (error) {
         console.error("Failed to fetch decorations:", error);
@@ -120,8 +119,8 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
                 <div className="flex items-center justify-center aspect-square rounded-xl bg-background relative shrink-0 relative">
                   <ImageWithFallback
                     fill
-                    src={decoration.decoration?.image_url?.origin ?? ""}
-                    alt={(decoration.decoration?.name ?? "")}
+                    src={decoration.decoration?.image_url}
+                    alt={decoration.decoration?.name ?? ""}
                     className="object-cover p-4"
                   />
                   {decoration.is_using && (
@@ -184,8 +183,8 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
               <div className="relative size-20 shrink-0">
                 <ImageWithFallback
                   fill
-                  src={decoration.decoration?.image_url?.origin ?? ""}
-                  alt={(decoration.decoration?.name ?? "")}
+                  src={decoration.decoration?.image_url}
+                  alt={decoration.decoration?.name ?? ""}
                   className="w-full h-full object-contain"
                 />
               </div>

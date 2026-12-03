@@ -50,7 +50,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           type={type}
           className={cn(
             "flex h-10 rounded-lg border bg-card px-3 py-2 text-sm",
-            "placeholder:text-gray-400",
+            "placeholder:text-muted-foreground",
             "focus:ring-offset-0 outline-none focus:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50",
             "transition-colors duration-200",

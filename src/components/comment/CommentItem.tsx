@@ -26,13 +26,13 @@ import {
 import { MODAL_IDS, openLoginDialog, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import { CommentList } from "@/types";
+import { type ImageInfo } from "@/types/image";
 import {
   Clock,
   Crown,
   EllipsisVertical,
   Languages,
   LoaderCircle,
-  MessageCircleHeart,
   MessageCircleMore,
   PencilLine,
   Pin,
@@ -52,10 +52,10 @@ import { CommentReplyList } from "./CommentReplyList";
 
 type CommentItemProps = {
   articleId: string;
-  articleAuthorId?: string | number;
-  data: CommentList[number];
+  articleAuthorId?: string;
+  data: CommentList[number] & { images?: (string | ImageInfo)[] };
   onSubmitted?: () => void | Promise<void>;
-  onReplyClick?: (commentId: number) => void;
+  onReplyClick?: (commentId: string) => void;
   commentAvatarClassName?: string;
   replyAvatarClassName?: string;
   compact?: boolean;
@@ -96,13 +96,12 @@ export const CommentItem = memo(function CommentItem({
   const currentUserId = useUserStore((state) => state.user?.id);
   const [commentState, setCommentState] = useState(data);
   const [viewerVisible, setViewerVisible] = useState(false);
-  const [viewerImages, setViewerImages] = useState<string[]>([]);
+  const [viewerImages, setViewerImages] = useState<(string | ImageInfo)[]>([]);
   const [viewerIndex, setViewerIndex] = useState(0);
   const [viewerZIndexClassName, setViewerZIndexClassName] = useState("z-300!");
   const [isEditing, setIsEditing] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [reportSubmitting, setReportSubmitting] = useState(false);
-  const authorLikedComment = Boolean(commentState.isAuthorLiked);
 
   // 举报相关
   const reportReasons = createDefaultReportReasons(tArticleMenu);
@@ -183,7 +182,7 @@ export const CommentItem = memo(function CommentItem({
 
   const openImageViewer = useCallback(
     (
-      images: string[],
+      images: (string | ImageInfo)[],
       index: number = 0,
       zIndexClassName: string = "z-300!",
     ) => {
@@ -212,7 +211,7 @@ export const CommentItem = memo(function CommentItem({
 
       // 如果提供了外部 onReplyClick，优先使用它（用于在 Dialog 中打开回复）
       if (onReplyClick) {
-        onReplyClick(Number(parentId));
+        onReplyClick(parentId);
         return;
       }
 
@@ -248,7 +247,7 @@ export const CommentItem = memo(function CommentItem({
         path: { id: String(commentState.id) },
         body: { is_pinned: !commentState.is_pinned },
       });
-      setCommentState((prev) => ({ ...prev, isPinned: !prev.is_pinned }));
+      setCommentState((prev) => ({ ...prev, is_pinned: !prev.is_pinned }));
       await onSubmitted?.();
     } catch (error) {
       console.error("Failed to toggle pin:", error);
@@ -258,7 +257,7 @@ export const CommentItem = memo(function CommentItem({
 
   // 判断是否有菜单权限
   const isCommentAuthor = currentUserId === commentState.author?.id;
-  const isArticleAuthor = String(currentUserId) === articleAuthorId;
+  const isArticleAuthor = currentUserId === String(articleAuthorId);
   const canDelete = isCommentAuthor;
   const canEdit = isCommentAuthor;
   const canPin = isArticleAuthor && !commentState.parent_id; // 只有文章作者可以置顶主评论
@@ -340,12 +339,12 @@ export const CommentItem = memo(function CommentItem({
 
       setCommentState((current) =>
         current.id === commentId
-          ? { ...current, isLiked: nextLiked, likes: nextLikes }
+          ? { ...current, is_liked: nextLiked, likes: nextLikes }
           : {
               ...current,
-              replies: current.replies?.map((reply) =>
+              replies: (current.replies ?? []).map((reply) =>
                 reply.id === commentId
-                  ? { ...reply, isLiked: nextLiked, likes: nextLikes }
+                  ? { ...reply, is_liked: nextLiked, likes: nextLikes }
                   : reply,
               ),
             },
@@ -358,12 +357,12 @@ export const CommentItem = memo(function CommentItem({
       } catch (error) {
         setCommentState((current) =>
           current.id === commentId
-            ? { ...current, isLiked: previousLiked, likes: previousLikes }
+            ? { ...current, is_liked: previousLiked, likes: previousLikes }
             : {
                 ...current,
-                replies: current.replies?.map((reply) =>
+                replies: (current.replies ?? []).map((reply) =>
                   reply.id === commentId
-                    ? { ...reply, isLiked: previousLiked, likes: previousLikes }
+                    ? { ...reply, is_liked: previousLiked, likes: previousLikes }
                     : reply,
                 ),
               },
@@ -419,7 +418,7 @@ export const CommentItem = memo(function CommentItem({
             </span>
             {commentState.author?.certification && (
               <CertificationBadge
-                certification={commentState.author.certification}
+                certification={commentState.author?.certification}
               />
             )}
 
@@ -453,16 +452,16 @@ export const CommentItem = memo(function CommentItem({
               >
                 <ImageWithFallback
                   src={
-                    commentState.author.equipped_decorations.ACHIEVEMENT_BADGE
-                      .image_url ?? ""
+                    commentState.author?.equipped_decorations.ACHIEVEMENT_BADGE
+                      .image_url
                   }
                   alt={
-                    commentState.author.equipped_decorations.ACHIEVEMENT_BADGE
+                    commentState.author?.equipped_decorations.ACHIEVEMENT_BADGE
                       .name ?? ""
                   }
                   title={
-                    commentState.author.equipped_decorations.ACHIEVEMENT_BADGE
-                      .name ?? ""
+                    commentState.author?.equipped_decorations.ACHIEVEMENT_BADGE
+                      .name
                   }
                   width={16}
                   height={16}
@@ -471,7 +470,7 @@ export const CommentItem = memo(function CommentItem({
               </span>
             )}
             {articleAuthorId &&
-              String(commentState.author?.id) === String(articleAuthorId) && (
+              commentState.author?.id === String(articleAuthorId) && (
                 <span
                   className="truncate leading-3 inline-flex items-center gap-1 px-1 py-0.5 text-xs border border-[#12adb3] rounded-full text-[#12adb3]"
                   title={tComment("originalPoster")}
@@ -482,7 +481,7 @@ export const CommentItem = memo(function CommentItem({
               )}
           </Link>
           <span className="text-xs flex-1 text-muted-foreground">
-            {/* {formatRelativeTime(commentState.createdAt, tTime)} */}
+            {/* {formatRelativeTime(commentState.created_at, tTime)} */}
             {commentState.floor != null
               ? tComment("floor", { floor: commentState.floor })
               : tComment("unknownFloor")}
@@ -543,7 +542,7 @@ export const CommentItem = memo(function CommentItem({
         <div className={cn("pl-17 pr-4", !compact && "md:pl-19 md:pr-6")}>
           {commentState.author?.equipped_decorations?.COMMENT_BUBBLE ? (
             <div className="relative mt-5 inline-block max-w-full">
-              {commentState.author.equipped_decorations.COMMENT_BUBBLE
+              {commentState.author?.equipped_decorations.COMMENT_BUBBLE
                 .image_url && (
                 <div
                   className="absolute -top-5 right-0 w-40 h-10 overflow-hidden cursor-pointer"
@@ -552,7 +551,7 @@ export const CommentItem = memo(function CommentItem({
                     openModal(MODAL_IDS.COMMENT_BUBBLE, {
                       commentBubbleId:
                         commentState.author?.equipped_decorations?.COMMENT_BUBBLE
-                          .id,
+                          ?.id,
                     });
                   }}
                   onKeyDown={(e) => {
@@ -561,7 +560,7 @@ export const CommentItem = memo(function CommentItem({
                     openModal(MODAL_IDS.COMMENT_BUBBLE, {
                       commentBubbleId:
                         commentState.author?.equipped_decorations?.COMMENT_BUBBLE
-                          .id,
+                          ?.id,
                     });
                   }}
                   role="button"
@@ -569,11 +568,11 @@ export const CommentItem = memo(function CommentItem({
                 >
                   <ImageWithFallback
                     src={
-                      commentState.author.equipped_decorations.COMMENT_BUBBLE
-                        .image_url ?? ""
+                      commentState.author?.equipped_decorations.COMMENT_BUBBLE
+                        .image_url
                     }
                     alt={
-                      commentState.author.equipped_decorations.COMMENT_BUBBLE
+                      commentState.author?.equipped_decorations.COMMENT_BUBBLE
                         .name ?? ""
                     }
                     fill
@@ -663,17 +662,11 @@ export const CommentItem = memo(function CommentItem({
             </button>
           </div>
         </div>
-        {authorLikedComment ? (
-          <span className="inline-flex rounded-md bg-[#FF6B6B]/15 px-2 py-1 text-xs text-[#FF6B6B] items-center">
-            <MessageCircleHeart size={12} className="mr-1" />
-            {tComment("authorLiked")}
-          </span>
-        ) : null}
 
         {isEditing ? (
           <CommentEditor
             articleId={articleId}
-            commentId={Number(commentState.id ?? 0)}
+            commentId={commentState.id}
             initialContent={commentState.content}
             disableImageUpload
             className="px-0! md:px-0! pt-4"

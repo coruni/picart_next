@@ -344,7 +344,7 @@ export function MessageDropdown({
                     </div>
                     <span className="shrink-0 text-xs text-secondary">
                       {formatRelativeTime(
-                        message.created_at || "",
+                        message.createdAt || "",
                         tTime,
                         locale,
                       )}

@@ -10,6 +10,7 @@ import { InfiniteScrollStatus } from "@/components/shared";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
 import { cn, formatExpiryTime } from "@/lib";
 import { MODAL_IDS } from "@/lib/modal-helpers";
+import { getImageUrl } from "@/types/image";
 import { useModalStore } from "@/stores/useModalStore";
 import { DecorationControllerFindAllResponse } from "@/types";
 import { CheckCircle2Icon, Lock } from "lucide-react";
@@ -23,20 +24,12 @@ import { Dialog, DialogContent, DialogHeader } from "../ui/Dialog";
 type AvatarFrame = NonNullable<NonNullable<DecorationControllerFindAllResponse["data"]>["list"]>[number];
 
 // Type for non-owned decoration details from API
-type DecorationDetail = {
-  id: number;
-  name: string;
-  description: string;
-  imageUrl: string;
-  type: string;
-  isPermanent?: boolean;
-  expiresAt?: string;
-};
+type DecorationDetail = AvatarFrame;
 
 // Union type for selected item
  type SelectedFrame =
-  | ({ isOwned: true } & AvatarFrame)
-  | ({ isOwned: false; isUsing: false } & DecorationDetail);
+  | ({ is_owned: true } & AvatarFrame)
+  | ({ is_owned: false; is_using: false } & DecorationDetail);
 
 export function UserAvatarFarmeDialog() {
   const t = useTranslations("avatarFrameDialog");
@@ -100,7 +93,7 @@ export function UserAvatarFarmeDialog() {
   }, [isLoading, hasMore, page, avatarFrames.length]);
 
   // 获取非拥有的装饰品详情
-  const fetchDecorationDetail = async (decorationId: number) => {
+  const fetchDecorationDetail = async (decorationId: string | number) => {
     try {
       const response = await decorationControllerFindOne({
         path: { id: String(decorationId) },
@@ -108,9 +101,9 @@ export function UserAvatarFarmeDialog() {
       const decoration = response?.data?.data;
       if (decoration) {
         setSelectedFrame({
-          ...decoration as unknown as DecorationDetail,
-          isOwned: false,
-          isUsing: false,
+          ...decoration as DecorationDetail,
+          is_owned: false,
+          is_using: false,
         });
       }
     } catch (error) {
@@ -135,7 +128,7 @@ export function UserAvatarFarmeDialog() {
     // 在已拥有的列表中查找
     const targetFrame = avatarFrames.find((f) => f.id === String(initialFrameId));
     if (targetFrame) {
-      setSelectedFrame({ ...targetFrame, isOwned: true });
+      setSelectedFrame({ ...targetFrame, is_owned: true });
     } else if (avatarFrames.length > 0 || !dialogLoading) {
       // 如果列表已加载但未找到，通过API获取
       fetchDecorationDetail(initialFrameId);
@@ -164,7 +157,7 @@ export function UserAvatarFarmeDialog() {
   });
 
   const handleUseDecoration = async () => {
-    if (!selectedFrame || isSubmitting || !selectedFrame.isOwned) return;
+    if (!selectedFrame || isSubmitting || !selectedFrame.is_owned) return;
 
     setIsSubmitting(true);
     try {
@@ -186,7 +179,7 @@ export function UserAvatarFarmeDialog() {
         setAvatarFrames((prev) =>
           prev.map((frame) => ({
             ...frame,
-            isUsing: frame.id === selectedFrame.id,
+            is_using: frame.id === selectedFrame.id,
           })),
         );
       } else {
@@ -194,15 +187,15 @@ export function UserAvatarFarmeDialog() {
         setAvatarFrames((prev) =>
           prev.map((frame) => ({
             ...frame,
-            isUsing: frame.id === selectedFrame.id ? false : frame.is_using,
+            is_using: frame.id === selectedFrame.id ? false : frame.is_using,
           })),
         );
       }
 
       setSelectedFrame((prev) => {
         if (!prev) return null;
-        if (prev.isOwned) {
-          return { ...prev, isUsing: !prev.is_using };
+        if (prev.is_owned) {
+          return { ...prev, is_using: !prev.is_using };
         }
         return prev;
       });
@@ -215,31 +208,31 @@ export function UserAvatarFarmeDialog() {
 
   // Helper functions to safely access frame properties
   const getFrameId = (frame: SelectedFrame | AvatarFrame) => {
-    if ('isOwned' in frame && !frame.isOwned) {
-      return (frame as unknown as DecorationDetail).id;
+    if ('is_owned' in frame && !frame.is_owned) {
+      return (frame as DecorationDetail).id;
     }
     return (frame as AvatarFrame).id;
   };
 
   const getFrameName = (frame: SelectedFrame | null) => {
     if (!frame) return "";
-    if ('isOwned' in frame && !frame.isOwned) {
-      return (frame as unknown as DecorationDetail).name;
+    if ('is_owned' in frame && !frame.is_owned) {
+      return (frame as DecorationDetail).name;
     }
     return (frame as AvatarFrame).name;
   };
 
   const getFrameImageUrl = (frame: SelectedFrame | null) => {
     if (!frame) return "";
-    if ('isOwned' in frame && !frame.isOwned) {
-      return (frame as unknown as DecorationDetail).imageUrl;
+    if ('is_owned' in frame && !frame.is_owned) {
+      return (frame as DecorationDetail).image_url;
     }
     return (frame as AvatarFrame).image_url;
   };
 
   const getFrameIsUsing = (frame: SelectedFrame | null) => {
     if (!frame) return false;
-    if ('isOwned' in frame && !frame.isOwned) {
+    if ('is_owned' in frame && !frame.is_owned) {
       return false;
     }
     return (frame as AvatarFrame).is_using;
@@ -247,26 +240,26 @@ export function UserAvatarFarmeDialog() {
 
   const isFrameOwned = (frame: SelectedFrame | null) => {
     if (!frame) return false;
-    return !('isOwned' in frame) || frame.isOwned;
+    return !('is_owned' in frame) || frame.is_owned;
   };
 
   const canFrameEquip = (frame: SelectedFrame | null) => {
     if (!frame) return false;
-    if ('isOwned' in frame && !frame.isOwned) {
+    if ('is_owned' in frame && !frame.is_owned) {
       return false;
     }
     const f = frame as AvatarFrame;
-    return f.is_owned || f.canDirectEquip;
+    return Boolean(f.is_owned);
   };
 
   const getFrameExpiryInfo = (frame: SelectedFrame | null): { isPermanent?: boolean; userExpiresAt?: string } | null => {
     if (!frame) return null;
-    if ('isOwned' in frame && !frame.isOwned) {
-      const d = frame as unknown as DecorationDetail;
-      return { isPermanent: d.isPermanent, userExpiresAt: d.expiresAt };
+    if ('is_owned' in frame && !frame.is_owned) {
+      const d = frame as DecorationDetail;
+      return { isPermanent: d.is_permanent, userExpiresAt: undefined };
     }
     const f = frame as AvatarFrame;
-    return { isPermanent: f.is_permanent, userExpiresAt: f.userExpiresAt };
+    return { isPermanent: f.is_permanent, userExpiresAt: undefined };
   };
 
   return (
@@ -290,7 +283,7 @@ export function UserAvatarFarmeDialog() {
                     onClick={() =>
                       setSelectedFrame({
                         ...frame,
-                        isOwned: frame.is_owned,
+                        is_owned: frame.is_owned,
                       } as SelectedFrame)
                     }
                     className={cn(
@@ -346,7 +339,7 @@ export function UserAvatarFarmeDialog() {
               <>
                 <Avatar
                   className="size-20"
-                  frameUrl={getFrameImageUrl(selectedFrame)!}
+                  frameUrl={getImageUrl(getFrameImageUrl(selectedFrame))}
                 ></Avatar>
 
                 <p className="mt-4 text-center font-medium">

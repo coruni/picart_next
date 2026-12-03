@@ -1,7 +1,5 @@
 "use client";
 
-import { getImageUrl } from "@/components/shared/ImageWithFallback";
-
 import type { MessageCenterCopy, MessageCenterTabItem } from "@/components/message/MessageCenter.types";
 import { MessageConversationList } from "@/components/message/MessageConversationList";
 import { resolveMessagePreviewText } from "@/components/message/MessageCenter.utils";
@@ -11,6 +9,7 @@ import { buildMessageHrefFromItem, resolveMessageRouteType } from "@/lib/message
 import type { MessageDropdownItem, MessageTab } from "@/stores/useMessageNotificationStore";
 import { useMessageNotificationStore, useUserStore } from "@/stores";
 import { userControllerFindOne } from "@/api";
+import { getImageUrl } from "@/types/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { requestNotificationPermission, showNotification } from "@/lib/notifications";
@@ -55,7 +54,7 @@ export function MessageCenterLayoutClient({
   const routeType = resolveMessageRouteType(
     typeof params.type === "string" ? params.type : null,
   );
-  const routeId = Number(typeof params.id === "string" ? params.id : 0);
+  const routeId = typeof params.id === "string" ? params.id : null;
   const queryTab = searchParams.get("tab");
   const initialTab = resolveInitialTab(queryTab, routeType);
   const copy = useMemo<MessageCenterCopy>(
@@ -128,10 +127,10 @@ export function MessageCenterLayoutClient({
     number | null
   >(null);
   const [pendingPrivateTarget, setPendingPrivateTarget] = useState<{
-    id: number;
+    id: string;
     title: string;
     avatarUrl?: string;
-    counterpartId: number;
+    counterpartId: string;
   } | null>(null);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | null>(null);
   const [notificationEnabled, setNotificationEnabled] = useState<boolean>(false);
@@ -152,7 +151,7 @@ export function MessageCenterLayoutClient({
       messages.find(
         (item) =>
           item.type === "private" &&
-          Number(item.counterpartId || 0) === Number(routeId),
+          item.counterpartId === routeId,
       ) || null
     );
   }, [messages, routeId, routeType]);
@@ -163,15 +162,15 @@ export function MessageCenterLayoutClient({
     }
 
     return {
-      id: -pendingPrivateTarget.counterpartId,
+      id: `pending-${pendingPrivateTarget.counterpartId}`,
       type: "private",
       title: pendingPrivateTarget.title,
       content: "",
-      created_at: "",
-      is_read: true,
+      createdAt: "",
+      isRead: true,
       href: buildMessageHrefFromItem(
         {
-          id: -pendingPrivateTarget.counterpartId,
+          id: `pending-${pendingPrivateTarget.counterpartId}`,
           type: "private",
           counterpartId: pendingPrivateTarget.counterpartId,
         },
@@ -275,10 +274,10 @@ export function MessageCenterLayoutClient({
         }
 
         setPendingPrivateTarget({
-          id: -Number(targetUser.id),
+          id: `pending-${String(targetUser.id)}`,
           title: targetUser.nickname || targetUser.username || tMsg("untitled"),
-          avatarUrl: getImageUrl(targetUser.avatar) || undefined,
-          counterpartId: Number(targetUser.id),
+          avatarUrl: getImageUrl(targetUser.avatar, "large") || undefined,
+          counterpartId: String(targetUser.id),
         });
       } catch (error) {
         console.error("Failed to load private message target:", error);
@@ -364,14 +363,14 @@ export function MessageCenterLayoutClient({
         displayedMessages.find(
           (item) =>
             item.type === "private" &&
-            Number(item.counterpartId || 0) === Number(routeId),
+            item.counterpartId === routeId,
         )?.id ?? null
       );
     }
 
     return (
       displayedMessages.find(
-        (item) => item.type === routeType && Number(item.id) === Number(routeId),
+        (item) => item.type === routeType && item.id === routeId,
       )?.id ?? null
     );
   }, [displayedMessages, routeId, routeType]);
@@ -404,7 +403,7 @@ export function MessageCenterLayoutClient({
     }
   }, [fetchMessages, selectedTab, shouldFetchCurrentTab]);
 
-  const handleSelectItem = (_itemId: number, itemHref?: string) => {
+  const handleSelectItem = (_itemId: string, itemHref?: string) => {
     if (!itemHref) {
       return;
     }

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
     articleControllerFindAll,
@@ -184,7 +184,7 @@ export function DashboardArticlesPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               onClick: () => setDeletingItem(item),
             },
           ];
@@ -251,7 +251,7 @@ export function DashboardArticlesPage() {
             totalPages: response?.data?.data?.meta?.total_pages || 1,
           };
         }}
-        getRowKey={(item) => (item.id ?? 0)}
+        getRowKey={(item) => item.id ?? ""}
         emptyText={copy.empty.articles}
         className="h-full"
       />

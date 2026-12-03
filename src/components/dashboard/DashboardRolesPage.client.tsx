@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
     permissionControllerFindAll,
@@ -84,8 +84,8 @@ export function DashboardRolesPage() {
   const handleOpenPermissionsDialog = useCallback(async (item: DashboardRoleItem) => {
     setEditingPermissionsItem(item);
     // 设置已选中的权限
-    const currentIds = item.permissions?.map((p) => p.id) || [];
-    setSelectedPermissions(currentIds.map(String));
+    const currentIds = item.permissions?.flatMap((p) => p.id ? [p.id] : []) || [];
+    setSelectedPermissions(currentIds);
     await loadPermissions();
   }, [loadPermissions]);
 
@@ -196,7 +196,7 @@ export function DashboardRolesPage() {
             {
               label: copy.common.delete,
               icon: <Trash2 size={16} />,
-              className: "text-red-500",
+              className: "text-danger",
               disabled: item.is_system,
               onClick: () => {
                 if (item.is_system) return;
@@ -302,7 +302,7 @@ export function DashboardRolesPage() {
             totalPages: Number(response?.data?.data?.meta?.total_pages || 1),
           };
         }}
-        getRowKey={(item) => (item.id ?? 0)}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.roles}
         className="h-full"
       />
@@ -400,11 +400,11 @@ export function DashboardRolesPage() {
                   <div
                     key={permission.id}
                     className="flex items-start gap-3 p-3 rounded-lg border border-border/70 hover:border-primary/30 hover:bg-primary/5 transition-colors cursor-pointer"
-                    onClick={() => handleTogglePermission(String(permission.id ?? ""))}
+                    onClick={() => permission.id && handleTogglePermission(permission.id)}
                   >
                     <input
                       type="checkbox"
-                      checked={selectedPermissions.includes(String(permission.id ?? ""))}
+                      checked={Boolean(permission.id && selectedPermissions.includes(permission.id))}
                       onChange={() => {}}
                       className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
                     />

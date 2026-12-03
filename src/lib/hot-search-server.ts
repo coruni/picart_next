@@ -1,4 +1,4 @@
-﻿
+
 import { articleControllerGetHotSearches } from "@/api";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { unstable_cache } from "next/cache";

@@ -1,5 +1,3 @@
-import type { DtoImageDto } from "@/api/types.gen";
-
 /**
  * 图片缩略图信息
  */
@@ -14,12 +12,16 @@ export interface ImageThumbnails {
  * 图片信息对象
  */
 export interface ImageInfo {
-  url: string;
-  width: number;
-  height: number;
-  size: number;
-  original: string;
-  thumbnails: ImageThumbnails;
+  origin?: string;
+  large?: string;
+  medium?: string;
+  small?: string;
+  url?: string;
+  width?: number;
+  height?: number;
+  size?: number;
+  original?: string;
+  thumbnails?: Partial<ImageThumbnails>;
 }
 
 /**
@@ -38,7 +40,7 @@ export function selectImageSizeByWidth(width: number): ImageSize {
   if (width <= 480) return "small";
   if (width <= 768) return "medium";
   if (width <= 1200) return "large";
-  return "original";
+  return "large";
 }
 
 /**
@@ -50,7 +52,7 @@ export function selectImageSizeByWidth(width: number): ImageSize {
  */
 export function selectImageSizeForDisplay(
   width: number,
-  dpr: number = window?.devicePixelRatio || 1,
+  dpr: number = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1,
 ): ImageSize {
   const adjustedWidth = width * dpr;
 
@@ -58,7 +60,7 @@ export function selectImageSizeForDisplay(
   if (adjustedWidth <= 720) return "small";
   if (adjustedWidth <= 1152) return "medium";
   if (adjustedWidth <= 1800) return "large";
-  return "original";
+  return "large";
 }
 
 /**
@@ -68,8 +70,8 @@ export function selectImageSizeForDisplay(
  * @returns 图片URL
  */
 export function getImageUrl(
-  image: ImageInfo | DtoImageDto | string,
-  size: ImageSize = "original",
+  image: ImageInfo | string | null | undefined,
+  size: ImageSize = "large",
 ): string {
   // 不存在直接返回空
   if (!image) return "";
@@ -78,18 +80,18 @@ export function getImageUrl(
     return image;
   }
 
-  if (!("url" in image)) {
-    const requested = size === "original" ? image.origin : size === "thumb" ? image.small : image[size];
-    return requested || image.origin || image.large || image.medium || image.small || "";
+  const original = image.origin || image.original || image.url || "";
+  if (size === "original") {
+    return original || image.large || image.thumbnails?.large ||
+      image.medium || image.thumbnails?.medium || image.small ||
+      image.thumbnails?.small || image.thumbnails?.thumb || "";
   }
 
-  // 如果请求original或thumbnails不存在，返回原始URL
-  if (size === "original" || !image.thumbnails) {
-    return image.url;
-  }
-
-  // 返回对应尺寸的缩略图
-  return image.thumbnails[size] || image.url;
+  const variant = size === "thumb" ? "small" : size;
+  return image[variant] || image.thumbnails?.[size] ||
+    image.thumbnails?.[variant] || image.large || image.thumbnails?.large ||
+    image.medium || image.thumbnails?.medium || image.small ||
+    image.thumbnails?.small || image.thumbnails?.thumb || original;
 }
 
 /**
@@ -99,8 +101,8 @@ export function getImageUrl(
  * @returns URL字符串数组
  */
 export function getImageUrls(
-  images: (ImageInfo | DtoImageDto | string)[] | undefined,
-  size: ImageSize = "original",
+  images: (ImageInfo | string)[] | undefined,
+  size: ImageSize = "large",
 ): string[] {
   if (!images || !Array.isArray(images)) return [];
 
@@ -113,7 +115,7 @@ export function getImageUrls(
  * @returns 包含缩略图和原图URL的对象
  */
 export function getImageGalleryUrls(
-  images: (ImageInfo | DtoImageDto | string)[] | undefined,
+  images: (ImageInfo | string)[] | undefined,
 ): {
   thumbnails: string[];
   originals: string[];
@@ -124,7 +126,7 @@ export function getImageGalleryUrls(
 
   return {
     thumbnails: images.map((img) => getImageUrl(img, "small")),
-    originals: images.map((img) => getImageUrl(img, "original")),
+    originals: images.map((img) => getImageUrl(img, "large")),
   };
 }
 
@@ -134,7 +136,7 @@ export function getImageGalleryUrls(
  * @returns URL字符串数组
  */
 export function getCommentImageUrls(
-  images: (ImageInfo | DtoImageDto | string)[] | undefined,
+  images: (ImageInfo | string)[] | undefined,
 ): string[] {
   return getImageUrls(images, "small");
 }
@@ -145,7 +147,7 @@ export function getCommentImageUrls(
  * @returns URL字符串数组
  */
 export function getArticleCardImageUrls(
-  images: (ImageInfo | DtoImageDto | string)[] | undefined,
+  images: (ImageInfo | string)[] | undefined,
 ): string[] {
-  return getImageUrls(images, "medium");
+  return getImageUrls(images, "small");
 }

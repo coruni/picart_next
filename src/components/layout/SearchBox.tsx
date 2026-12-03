@@ -393,18 +393,14 @@ export function SearchBox({
             }}
             className="flex items-center h-full rounded-l-full transition-colors cursor-pointer"
           >
-            <div
-              className="size-7 rounded-full bg-cover bg-center flex items-center justify-center text-lg overflow-hidden"
-            >
-              {currentCategory.avatar && (
-                <ImageWithFallback
-                  src={currentCategory.avatar}
-                  width={28}
-                  height={28}
-                  alt={currentCategory.name ?? ""}
-                  className="rounded-full"
-                />
-              )}
+            <div className="size-7 rounded-full bg-cover bg-center flex items-center justify-center text-lg overflow-hidden">
+              <ImageWithFallback
+                src={currentCategory.avatar}
+                width={28}
+                height={28}
+                alt={currentCategory.name ?? ""}
+                className="rounded-full"
+              />
             </div>
             <div className="flex items-center justify-center size-5 ml-1">
               <ChevronDown
@@ -655,7 +651,7 @@ export function SearchBox({
                       <ImageWithFallback
                         src={category.avatar}
                         fill
-                        alt={(category.name ?? "")}
+                        alt={category.name ?? ""}
                         className="rounded-full object-cover"
                       />
                     )}

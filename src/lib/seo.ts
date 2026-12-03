@@ -1,9 +1,10 @@
-﻿import { configControllerGetPublicConfigs } from "@/api";
+import { configControllerGetPublicConfigs } from "@/api";
 import { categoryControllerFindAll } from "@/api";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { APP_NAME } from "@/constants";
 import { routing } from "@/i18n/routing";
 import { ArticleDetail, CollectionDetail, TagDetail, UserDetail } from "@/types";
+import { getImageUrl } from "@/types/image";
 import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 
@@ -46,7 +47,28 @@ function splitKeywords(values: Array<string | null | undefined>) {
 async function fetchPublicConfig() {
   try {
     const response = await configControllerGetPublicConfigs();
-    return (response.data?.data ?? null) as Record<string, string | undefined> | null;
+    const values: unknown = response.data?.data;
+    if (!values || typeof values !== "object") return null;
+    const config: Partial<Record<
+      | "site_name" | "site_subtitle" | "site_description" | "site_keywords"
+      | "site_logo" | "site_favicon" | "site_mail" | "seo_home_keywords"
+      | "seo_long_tail_keywords" | "seo_article_page_keywords" | "seo_author_page_keywords",
+      string
+    >> & { maintenance_mode?: boolean; [key: string]: unknown } = {};
+    const textKeys = new Set([
+      "site_name", "site_subtitle", "site_description", "site_keywords",
+      "site_logo", "site_favicon", "site_mail", "seo_home_keywords",
+      "seo_long_tail_keywords", "seo_article_page_keywords", "seo_author_page_keywords",
+    ]);
+    for (const [key, value] of Object.entries(values)) {
+      if (textKeys.has(key) && typeof value !== "string") continue;
+      if (key === "maintenance_mode") {
+        config.maintenance_mode = value === true || value === "true" || value === 1 || value === "1";
+      } else if (typeof value === "string" || typeof value === "boolean" || typeof value === "number") {
+        config[key] = value;
+      }
+    }
+    return config;
   } catch (error) {
     console.error("Failed to fetch public config:", error);
     return null;
@@ -262,10 +284,10 @@ export async function generateArticleMetadata(
       url: getLocalizedPath(locale, path),
       title: article.title,
       description,
-      images: article.cover?.origin
+      images: article.cover
         ? [
             {
-              url: article.cover?.origin,
+              url: getImageUrl(article.cover, "large"),
               width: 1200,
               height: 630,
               alt: article.title,
@@ -278,7 +300,7 @@ export async function generateArticleMetadata(
       card: "summary_large_image",
       title: article.title,
       description,
-      images: article.cover?.origin ? [article.cover?.origin] : undefined,
+      images: article.cover ? [getImageUrl(article.cover, "large")] : undefined,
     },
   };
 }
@@ -313,10 +335,10 @@ export async function generateAuthorMetadata(
       url: getLocalizedPath(locale, path),
       title,
       description,
-      images: author.avatar?.origin
+      images: author.avatar
         ? [
             {
-              url: author.avatar?.origin,
+              url: getImageUrl(author.avatar, "large"),
               width: 400,
               height: 400,
               alt: title,
@@ -328,7 +350,7 @@ export async function generateAuthorMetadata(
       card: "summary",
       title,
       description,
-      images: author.avatar?.origin ? [author.avatar?.origin] : undefined,
+      images: author.avatar ? [getImageUrl(author.avatar, "large")] : undefined,
     },
   };
 }
@@ -394,7 +416,6 @@ export async function generateTagMetadata(
   const title = `#${tag.name}`;
   const description =
     tag.description || `${tag.article_count || 0} articles · ${tag.follow_count || 0} followers`;
-  const coverImage = tag.cover?.origin || tag.avatar?.origin || undefined;
 
   return {
     title,
@@ -408,10 +429,10 @@ export async function generateTagMetadata(
       url: getLocalizedPath(locale, path),
       title,
       description,
-      images: coverImage
+      images: tag.cover || tag.avatar
         ? [
             {
-              url: coverImage,
+              url: getImageUrl(tag.cover, "large") || getImageUrl(tag.avatar, "large"),
               width: 1200,
               height: 630,
               alt: tag.name,
@@ -423,7 +444,7 @@ export async function generateTagMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: coverImage ? [coverImage] : undefined,
+      images: tag.cover || tag.avatar ? [getImageUrl(tag.cover, "large") || getImageUrl(tag.avatar, "large")] : undefined,
     },
   };
 }
@@ -448,26 +469,19 @@ export async function generateCollectionMetadata(
     collection.description ||
     `${collection.item_count || 0} ${
       locale === "zh" ? "篇内容" : "items"
-    } · ${collection.user?.nickname || collection.user?.username || siteName}`;
+    } · ${siteName}`;
   const keywords = splitKeywords([
     collection.name,
-    collection.user?.nickname,
-    collection.user?.username,
     config?.seo_long_tail_keywords,
   ]);
   const previewImage =
-    collection.cover?.origin ||
-    collection.avatar?.origin ||
-    collection.user?.background?.origin ||
-    collection.user?.avatar?.origin;
+    getImageUrl(collection.cover, "large") ||
+    getImageUrl(collection.avatar, "large");
 
   return {
     title,
     description,
     keywords: keywords.length > 0 ? keywords : undefined,
-    authors: collection.user
-      ? [{ name: collection.user.nickname || collection.user.username }]
-      : undefined,
     alternates: buildLocalizedAlternates(locale, path),
     openGraph: {
       type: "website",

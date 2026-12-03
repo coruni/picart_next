@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   collectionControllerCreate,
@@ -30,7 +30,7 @@ type CollectionListClientProps = {
   initCollections: AccountCollectionItem[];
   initPage: number;
   initTotal: number;
-  userId: number;
+  userId: string;
   emptyMessage?: string;
   pageSize?: number;
 };
@@ -58,7 +58,7 @@ export function CollectionListClient({
   const [createSubmitting, setCreateSubmitting] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const hasBootstrappedRef = useRef(false);
-  const isSelf = Number(localUserId || 0) === Number(userId);
+  const isSelf = localUserId === userId;
   const compactNumberLabels = {
     thousand: tAccountInfo("numberUnits.thousand"),
     tenThousand: tAccountInfo("numberUnits.tenThousand"),
@@ -72,7 +72,7 @@ export function CollectionListClient({
       query: {
         page: 1,
         limit: pageSize,
-        user_id: String(userId),
+        user_id: userId,
       },
     });
     const firstPageCollections =
@@ -98,7 +98,7 @@ export function CollectionListClient({
         query: {
           page,
           limit: pageSize,
-          user_id: String(userId),
+          user_id: userId,
         },
       });
 
@@ -160,7 +160,7 @@ export function CollectionListClient({
           query: {
             page: 1,
             limit: pageSize,
-            user_id: String(userId),
+            user_id: userId,
           },
         });
 
@@ -273,6 +273,7 @@ export function CollectionListClient({
                     <ImageWithFallback
                       fill
                       quality={95}
+                      imageSize="small"
                       src={collection.cover || collection.avatar || ""}
                       alt={collection.name || ""}
                       className="rounded-lg object-cover"
@@ -301,7 +302,7 @@ export function CollectionListClient({
                         labels: compactNumberLabels,
                       })}{" "}
                       {t("posts")} /{" "}
-                      {formatCompactNumber(collection.user?.follower_count || 0, {
+                      {formatCompactNumber(0, {
                         locale,
                         labels: compactNumberLabels,
                       })}{" "}

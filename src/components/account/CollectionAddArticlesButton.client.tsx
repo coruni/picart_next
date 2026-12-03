@@ -86,11 +86,11 @@ export function CollectionAddArticlesButton({
           nextArticles.map(async (article) => {
             const checkResponse =
               await collectionControllerCheckArticle({
-                path: { article_id: (article.id ?? "") },
+                path: { article_id: article.id || "" },
               });
             const collections = checkResponse.data?.data?.collections || [];
             const inCurrentCollection = collections.some(
-              (item) => String(item.id) === String(collectionId),
+              (item) => item.id === collectionId,
             );
 
             return inCurrentCollection ? article.id : null;
@@ -252,14 +252,14 @@ export function CollectionAddArticlesButton({
             ) : (
               <div className="space-y-3">
                 {articles.map((article) => {
-                  const checked = selectedIdSet.has(String(article.id));
-                  const alreadyAdded = existingIdSet.has(String(article.id));
+                  const checked = selectedIdSet.has(article.id || "");
+                  const alreadyAdded = existingIdSet.has(article.id || "");
 
                   return (
                     <button
                       key={article.id}
                       type="button"
-                      onClick={() => toggleSelected(String(article.id))}
+                      onClick={() => toggleSelected(article.id || "")}
                       className={cn(
                         "flex w-full items-start gap-4 rounded-xl border px-3 py-3 text-left transition-colors",
                         checked
@@ -270,8 +270,9 @@ export function CollectionAddArticlesButton({
                       <div className="relative mt-0.5 size-18 shrink-0 overflow-hidden rounded-lg bg-muted">
                         {article.cover ? (
                           <ImageWithFallback
+                            imageSize="small"
                             src={article.cover}
-                            alt={(article.title ?? "")}
+                            alt={article.title || ""}
                             fill
                             className="object-cover"
                           />

@@ -16,7 +16,7 @@ export default async function AccountTopicPage({
       query: {
         page: 1,
         limit: 10,
-        user_id: String(id),
+        user_id: id,
       },
     });
 
@@ -33,7 +33,7 @@ export default async function AccountTopicPage({
           initTags={tags}
           initPage={2}
           initTotal={total}
-          userId={Number(id)}
+          userId={id}
         />
       </div>
     </div>

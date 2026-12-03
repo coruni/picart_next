@@ -15,7 +15,7 @@ import {
 import { MODAL_IDS, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import type { ArticleDetail, ArticleList } from "@/types";
-import { getImageUrl, getImageUrls } from "@/components/shared/ImageWithFallback";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import {
   ChevronUp,
   Eye,
@@ -29,7 +29,7 @@ import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { memo, useCallback, useMemo, useState } from "react";
 import { ArticleMenu } from "./ArticleMenu";
-import { ReactionPanel, type ReactionStats } from "./ReactionPanel.client";
+import { ReactionPanel } from "./ReactionPanel.client";
 
 // ImageViewer 依赖 viewerjs，按需加载，避免进入信息流首包
 const ImageViewer = dynamic(
@@ -70,10 +70,10 @@ export const ArticleCard = memo(function ArticleCard({
       : "";
 
   // Handle new image format (ImageInfo[])
-  const rawImages = article.images || [];
+  const rawImages = (article.images || []) as (string | ImageInfo)[];
   const previewImages = rawImages.filter((img) => {
-    const url = getImageUrl(img);
-    const coverUrl = article.cover ? getImageUrl(article.cover) : "";
+    const url = getImageUrl(img, "original");
+    const coverUrl = getImageUrl(article.cover, "original");
     return url && url !== coverUrl;
   });
 
@@ -108,7 +108,7 @@ export const ArticleCard = memo(function ArticleCard({
 
   const renderMediaElement = () => {
     if (article.cover) {
-      const coverUrl = article.cover;
+      const coverUrl = getImageUrl(article.cover, "small");
       const isVideo = article.type === "video";
 
       return (
@@ -147,8 +147,10 @@ export const ArticleCard = memo(function ArticleCard({
 
     if (imageCount === 1) {
       const img = previewImages[0];
-      const imgUrl = typeof img === "string" ? img : getImageUrl(img, "medium");
-      const aspectRatio = 16 / 9;
+      const imgUrl = typeof img === "string" ? img : getImageUrl(img, "small");
+      const image = typeof img === "string" ? undefined : img;
+      const aspectRatio =
+        image?.width && image?.height ? image.width / image.height : 16 / 9;
 
       return (
         <div
@@ -284,7 +286,6 @@ export const ArticleCard = memo(function ArticleCard({
   };
 
   // Prepare viewer URLs (original size for full view)
-  const viewerUrls = getImageUrls(previewImages, "original");
 
   return (
     <article className="p-4 md:p-6 border-border border-b">
@@ -351,7 +352,7 @@ export const ArticleCard = memo(function ArticleCard({
                   <ImageWithFallback
                     src={
                       article.author?.equipped_decorations?.ACHIEVEMENT_BADGE
-                        ?.image_url ?? ""
+                        ?.image_url
                     }
                     alt={
                       article?.author?.equipped_decorations?.ACHIEVEMENT_BADGE
@@ -359,7 +360,7 @@ export const ArticleCard = memo(function ArticleCard({
                     }
                     title={
                       article?.author?.equipped_decorations?.ACHIEVEMENT_BADGE
-                        ?.name ?? ""
+                        ?.name
                     }
                     fill
                     className="object-cover"
@@ -403,7 +404,7 @@ export const ArticleCard = memo(function ArticleCard({
           >
             {showProfilePinLabel && Boolean(article?.is_pinned_on_profile) && (
               <span
-                aria-label="isPinnedOnProfile"
+                aria-label="is_pinned_on_profile"
                 className="mr-1 inline-flex items-center gap-0.5 rounded-md bg-[#5FD6C8] px-1 py-1 text-xs font-semibold leading-none text-white align-middle"
               >
                 <ChevronUp size={12} />
@@ -412,18 +413,10 @@ export const ArticleCard = memo(function ArticleCard({
             )}
             {article.is_featured && (
               <span
-                aria-label="isFeatured"
+                aria-label="is_featured"
                 className="mr-1 inline-flex rounded-md bg-primary px-1 py-1 text-xs font-semibold leading-none text-white align-middle"
               >
                 {tArticleCard("featured")}
-              </span>
-            )}
-            {article.isHot && (
-              <span
-                aria-label="isHot"
-                className="mr-1 inline-flex rounded-md bg-[#FF6B6B] px-1 py-1 text-xs font-semibold leading-none text-white align-middle"
-              >
-                {tArticleCard("hot")}
               </span>
             )}
 
@@ -483,8 +476,8 @@ export const ArticleCard = memo(function ArticleCard({
         <div className="ml-6 flex items-center justify-end">
           <ReactionPanel
             showReaction={true}
-            articleId={Number(article.id)!}
-            reactionStats={(article.reaction_stats ?? {}) as ReactionStats}
+            articleId={article.id!}
+            reactionStats={article.reaction_stats!}
             userReaction={
               "userReaction" in article
                 ? (article as { userReaction?: string }).userReaction
@@ -494,10 +487,10 @@ export const ArticleCard = memo(function ArticleCard({
         </div>
       </div>
 
-      {viewerVisible && viewerUrls.length > 0 && (
+      {viewerVisible && previewImages.length > 0 && (
         <ImageViewer
           article={article}
-          images={viewerUrls}
+          images={previewImages}
           initialIndex={viewerIndex}
           visible={viewerVisible}
           onClose={() => setViewerVisible(false)}

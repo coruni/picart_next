@@ -3,6 +3,7 @@
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { prepareRichTextHtmlForDisplay } from "@/lib";
 import { ArticleDetail, ArticleList } from "@/types";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import { useLocale } from "next-intl";
 import dynamic from "next/dynamic";
 import { parse } from "node-html-parser";
@@ -33,7 +34,7 @@ type ArticleRichContentProps = {
 
 interface ParseResult {
   content: ReactNode;
-  images: string[];
+  images: (string | ImageInfo)[];
 }
 
 function parseInlineStyleToReactObject(styleValue: string): CSSProperties {
@@ -61,9 +62,9 @@ function parseInlineStyleToReactObject(styleValue: string): CSSProperties {
 }
 
 // 将HTML字符串转换为React元素，将img.ql-image替换为ImageWithFallback
-function parseHtmlToReact(html: string): ParseResult {
+function parseHtmlToReact(html: string, metadata: (string | ImageInfo)[] = []): ParseResult {
   const root = parse(html);
-  const images: string[] = [];
+  const images: (string | ImageInfo)[] = [];
 
   function convertNode(node: any, depth = 0): ReactNode {
     if (node.nodeType === 3) {
@@ -122,11 +123,16 @@ function parseHtmlToReact(html: string): ParseResult {
       const index = images.length;
 
       // 记录图片信息用于viewer
-      images.push(src);
+      const image = metadata.find((item) => {
+        if (typeof item === "string") return item === src;
+        return [item.origin, item.original, item.url, item.large, item.medium, item.small,
+          ...Object.values(item.thumbnails || {})].includes(src);
+      }) || src;
+      images.push(image);
 
       return createElement(ImageWithFallback, {
         key: `img-${src}-${index}`,
-        src,
+        src: getImageUrl(image, "large"),
         alt,
         className,
         lazy: index > 0,
@@ -207,7 +213,7 @@ function parseHtmlToReact(html: string): ParseResult {
 export function ArticleRichContent({ html, article }: ArticleRichContentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewerVisible, setViewerVisible] = useState(false);
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<(string | ImageInfo)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const locale = useLocale();
 
@@ -217,8 +223,8 @@ export function ArticleRichContent({ html, article }: ArticleRichContentProps) {
 
   // 解析HTML并收集图片信息
   const { content: parsedContent, images: parsedImages } = useMemo(() => {
-    return parseHtmlToReact(safeHtml);
-  }, [safeHtml]);
+    return parseHtmlToReact(safeHtml, article?.images);
+  }, [safeHtml, article?.images]);
 
   // 同步图片列表到state（用于viewer）
   useEffect(() => {

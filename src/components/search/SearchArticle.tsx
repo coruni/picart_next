@@ -3,7 +3,7 @@
 import { Link } from "@/i18n/routing";
 import { cn, formatCompactNumber, prepareRichTextHtmlForSummary } from "@/lib";
 import { ArticleList } from "@/types";
-import { getImageUrl } from "@/components/shared/ImageWithFallback";
+import { getImageUrl } from "@/types/image";
 import { Eye } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
@@ -90,7 +90,7 @@ export function SearchArticle({
                   url={article.author?.avatar}
                   alt={article.author?.nickname || article.author?.username}
                   frameUrl={
-                    article.author?.equipped_decorations?.AVATAR_FRAME?.image_url
+                    article.author?.equipped_decorations?.avatar_frame?.image_url
                   }
                   className="size-6"
                 />
@@ -110,15 +110,15 @@ export function SearchArticle({
             </div>
           </div>
         </div>
-        {(article.cover || (article.images?.length ?? 0) > 0) && (
+        {(article.cover || (article?.images?.length ?? 0) > 0) && (
           <div className="w-full md:max-w-56 max-w-36  aspect-5/3 overflow-hidden relative rounded-lg shrink-0">
             <ImageWithFallback
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover rounded-lg"
               fill
               src={
-                article.cover ||
-                getImageUrl((article.images ?? "")?.[0], "small") ||
+                getImageUrl(article.cover, "small") ||
+                getImageUrl(article.images?.[0], "small") ||
                 ""
               }
               alt={article.title || "article cover"}

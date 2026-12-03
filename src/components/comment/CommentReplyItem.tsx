@@ -11,7 +11,7 @@ import {
 import { MODAL_IDS, openLoginDialog, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import { CommentList } from "@/types";
-import { getImageUrls } from "@/components/shared/ImageWithFallback";
+import { type ImageInfo } from "@/types/image";
 import {
   Crown,
   Image as ImageIcon,
@@ -32,20 +32,20 @@ export type CommentReply = NonNullable<CommentList[number]["replies"]>[number];
 
 type CommentReplyItemProps = {
   articleId: string;
-  articleAuthorId?: string | number;
-  rootCommentId: string;
-  reply: CommentReply;
+  articleAuthorId?: string;
+  rootCommentId: string | undefined;
+  reply: CommentReply & { images?: (string | ImageInfo)[] };
   isReplyEditorOpen: boolean;
   onToggleReplyEditor: (parentId: string | undefined) => void;
   onToggleLike: (commentId: string | undefined) => void | Promise<void>;
   onReplySubmitted: () => void | Promise<void>;
   onOpenImageViewer: (
-    images: string[],
+    images: (string | ImageInfo)[],
     index?: number,
     zIndexClassName?: string,
   ) => void;
   onOpenModal?: (reply: CommentReply) => void;
-  onReplyClick?: (commentId: number) => void;
+  onReplyClick?: (commentId: string) => void;
   imageDisplayMode?: "link" | "gallery";
   showTranslateButton?: boolean;
   avatarClassName?: string;
@@ -102,8 +102,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
   // 回复作者认证信息（生成的类型未声明该字段，运行时可能返回 certification）
   const replyAuthorCertification = useMemo(
     () =>
-      (reply.author as { certification?: { type?: string } | null })
-        .certification,
+      reply.author?.certification,
     [reply.author],
   );
 
@@ -147,8 +146,9 @@ export const CommentReplyItem = memo(function CommentReplyItem({
       }
 
       // 如果提供了外部 onReplyClick，优先使用它（用于在 Dialog 中打开回复）
+      if (!reply.id) return;
       if (onReplyClick) {
-        onReplyClick(Number(reply.id ?? 0));
+        onReplyClick(reply.id);
         return;
       }
       onToggleReplyEditor(reply.id);
@@ -173,7 +173,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
   const handleOpenImageViewer = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      const imageUrls = getImageUrls(reply.images || [], "original");
+      const imageUrls = reply.images || [];
       onOpenImageViewer(imageUrls, 0);
     },
     [onOpenImageViewer, reply.images],
@@ -210,14 +210,14 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                 <span className="relative size-4 inline-flex items-center justify-center">
                   <ImageWithFallback
                     src={
-                      reply.author.equipped_decorations.ACHIEVEMENT_BADGE
-                        .image_url ?? ""
+                      reply.author?.equipped_decorations.ACHIEVEMENT_BADGE
+                        .image_url
                     }
                     alt={
-                      reply.author.equipped_decorations.ACHIEVEMENT_BADGE.name ?? ""
+                      reply.author?.equipped_decorations.ACHIEVEMENT_BADGE.name ?? ""
                     }
                     title={
-                      reply.author.equipped_decorations.ACHIEVEMENT_BADGE.name ?? ""
+                      reply.author?.equipped_decorations.ACHIEVEMENT_BADGE.name
                     }
                     width={16}
                     height={16}
@@ -228,7 +228,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
               )}
 
               {articleAuthorId &&
-                String(reply.author?.id) === String(articleAuthorId) && (
+                reply.author?.id === String(articleAuthorId) && (
                   <span
                     className="truncate leading-3 inline-flex items-center gap-1 px-1 py-0.5 text-xs border border-[#12adb3] rounded-full text-[#12adb3]"
                     title={tComment("originalPoster")}
@@ -275,7 +275,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
               {showBubble &&
               reply.author?.equipped_decorations?.COMMENT_BUBBLE ? (
                 <div className="relative mt-5 inline-block max-w-full">
-                  {reply.author.equipped_decorations.COMMENT_BUBBLE.image_url && (
+                  {reply.author?.equipped_decorations.COMMENT_BUBBLE.image_url && (
                     <div className="absolute -top-5 right-0 w-40 h-10 overflow-hidden cursor-pointer">
                       <ImageWithFallback
                         onClick={(e) => {
@@ -288,11 +288,11 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                           });
                         }}
                         src={
-                          reply.author.equipped_decorations.COMMENT_BUBBLE
-                            .image_url ?? ""
+                          reply.author?.equipped_decorations.COMMENT_BUBBLE
+                            .image_url
                         }
                         alt={
-                          reply.author.equipped_decorations.COMMENT_BUBBLE.name ?? ""
+                          reply.author?.equipped_decorations.COMMENT_BUBBLE.name ?? ""
                         }
                         fill
                         className="object-contain object-right"
@@ -337,7 +337,7 @@ export const CommentReplyItem = memo(function CommentReplyItem({
               {showBubble &&
               reply.author?.equipped_decorations?.COMMENT_BUBBLE ? (
                 <div className="relative mt-5 inline-block max-w-full">
-                  {reply.author.equipped_decorations.COMMENT_BUBBLE.image_url && (
+                  {reply.author?.equipped_decorations.COMMENT_BUBBLE.image_url && (
                     <div className="absolute -top-5 right-0 w-40 h-10 overflow-hidden cursor-pointer">
                       <ImageWithFallback
                         onClick={(e) => {
@@ -350,11 +350,11 @@ export const CommentReplyItem = memo(function CommentReplyItem({
                           });
                         }}
                         src={
-                          reply.author.equipped_decorations.COMMENT_BUBBLE
-                            .image_url ?? ""
+                          reply.author?.equipped_decorations.COMMENT_BUBBLE
+                            .image_url
                         }
                         alt={
-                          reply.author.equipped_decorations.COMMENT_BUBBLE.name ?? ""
+                          reply.author?.equipped_decorations.COMMENT_BUBBLE.name ?? ""
                         }
                         fill
                         className="object-contain object-right"

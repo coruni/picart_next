@@ -1,18 +1,19 @@
-﻿"use client";
+"use client";
 
 import { categoryControllerFindAll } from "@/api";
 import { InfiniteScrollStatus } from "@/components/shared";
 import { useInfiniteScrollObserver } from "@/hooks/useInfiniteScrollObserver";
 import { cn } from "@/lib/utils";
+import type { ImageInfo } from "@/types/image";
 import { ChevronDown, Loader2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getImageUrl, ImageWithFallback } from "../shared/ImageWithFallback";
+import { ImageWithFallback } from "../shared/ImageWithFallback";
 
 export type CategoryOption = {
   value: string;
   label: string;
-  avatar?: string;
+  avatar?: string | ImageInfo;
 };
 
 type CategorySelectProps = {
@@ -95,13 +96,13 @@ export const CategorySelect = ({
       requestAbortControllerRef.current = abortController;
       setLoading(true);
       try {
-        const filterParentId = parentId || undefined;
+        const selectedParentId = parentId || undefined;
         const response = await categoryControllerFindAll({
           query: {
             page: pageToLoad,
             limit: PAGE_SIZE,
             ...(query.trim() ? { name: query.trim() } : {}),
-            ...(filterParentId ? { parent_id: filterParentId } : {}),
+            ...(selectedParentId ? { parent_id: selectedParentId } : {}),
           },
           signal: abortController.signal,
         });
@@ -114,14 +115,14 @@ export const CategorySelect = ({
         const categories = Array.isArray(rawCategories) ? rawCategories : [];
         const mappedOptions = categories
           .filter((category) =>
-            filterParentId
-              ? category.parent_id === filterParentId
+            selectedParentId
+              ? category.parent_id === selectedParentId
               : !category.parent_id || category.parent_id === "0",
           )
           .map((category) => ({
             value: String(category.id),
             label: category.name ?? "",
-            ...(category.avatar ? { avatar: getImageUrl(category.avatar) } : {}),
+            ...(category.avatar ? { avatar: category.avatar } : {}),
           }));
 
         const meta = response.data?.data?.meta;
@@ -263,7 +264,7 @@ export const CategorySelect = ({
           <span className="inline-flex h-7.5 max-w-full shrink items-center gap-2 overflow-hidden rounded-full bg-muted px-2 py-1">
             {selectedOption.avatar ? (
               <span className="relative block size-5 shrink-0">
-                <ImageWithFallback
+                <ImageWithFallback imageSize="large"
                   src={selectedOption.avatar}
                   alt={selectedOption.label}
                   fill
@@ -382,7 +383,7 @@ export const CategorySelect = ({
               >
                 {option.avatar ? (
                   <span className="relative block size-7.5 shrink-0">
-                    <ImageWithFallback
+                    <ImageWithFallback imageSize="large"
                       src={option.avatar}
                       alt={option.label}
                       fill

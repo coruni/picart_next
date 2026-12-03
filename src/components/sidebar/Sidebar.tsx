@@ -75,10 +75,10 @@ export async function Sidebar({
             total: 0,
             page: 0,
             limit: 0,
-            total_pages: 0,
+            totalPages: 0,
           },
         }
-      : { list: [], meta: { total: 0, page: 0, limit: 0, total_pages: 0 } };
+      : { list: [], meta: { total: 0, page: 0, limit: 0, totalPages: 0 } };
 
   const shouldShowBanner = showBanner;
 
@@ -107,9 +107,9 @@ export async function Sidebar({
           <AuthorInfoWidget author={author as ArticleDetail["author"]} />
         )}
 
-        {showCollectionList && collectionId && author && (
+        {showCollectionList && collectionId && author?.id && (
           <CollectionListWidget
-            userId={(author.id ?? "")}
+            userId={author.id}
             collectionId={collectionId}
             collectionName={collectionName}
             currentArticleId={currentArticleId}

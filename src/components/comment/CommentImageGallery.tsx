@@ -1,10 +1,8 @@
 "use client";
 
-import type { DtoImageDto } from "@/api/types.gen";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { cn } from "@/lib";
-import { getImageUrl } from "@/components/shared/ImageWithFallback";
-import type { ImageInfo } from "@/types/image";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -18,14 +16,14 @@ const COMMENT_IMAGE_MAX_WIDTH = 320;
 const COMMENT_IMAGE_MAX_HEIGHT = 180;
 
 type CommentImageGalleryProps = {
-  images: (string | ImageInfo | DtoImageDto)[];
+  images: (string | ImageInfo)[];
   imageAltPrefix: string;
   className?: string;
   singleImageClassName?: string;
   multiImageClassName?: string;
   prevButtonClassName?: string;
   onOpenImageViewer: (
-    images: string[],
+    images: (string | ImageInfo)[],
     index?: number,
     zIndexClassName?: string,
   ) => void;
@@ -51,8 +49,8 @@ export function CommentImageGallery({
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
 
-  const getDisplaySize = (image: string | ImageInfo | DtoImageDto) => {
-    if (typeof image === "string" || !("width" in image) || image.width <= 0 || image.height <= 0) {
+  const getDisplaySize = (image: string | ImageInfo) => {
+    if (typeof image === "string" || !image.width || !image.height || image.width <= 0 || image.height <= 0) {
       return {
         width: COMMENT_IMAGE_MAX_WIDTH,
         height: COMMENT_IMAGE_MAX_HEIGHT,
@@ -84,9 +82,6 @@ export function CommentImageGallery({
   const imageUrls = images.map((img) =>
     typeof img === "string" ? img : getImageUrl(img, "small"),
   );
-  const originalUrls = images.map((img) =>
-    typeof img === "string" ? img : getImageUrl(img, "original"),
-  );
 
   if (!imageUrls.length) {
     return null;
@@ -108,7 +103,7 @@ export function CommentImageGallery({
           className="inline-block max-w-full cursor-pointer overflow-hidden rounded-xl bg-muted"
           onClick={(e) => {
             e.stopPropagation();
-            onOpenImageViewer(originalUrls, 0);
+            onOpenImageViewer(images, 0);
           }}
         >
           <ImageWithFallback
@@ -174,7 +169,7 @@ export function CommentImageGallery({
                 className="block cursor-pointer overflow-hidden rounded-xl bg-muted"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onOpenImageViewer(originalUrls, index);
+                  onOpenImageViewer(images, index);
                 }}
               >
                 <ImageWithFallback

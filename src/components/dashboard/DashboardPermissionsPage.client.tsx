@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { permissionControllerFindAll } from "@/api";
 import { useLocale } from "next-intl";
@@ -76,7 +76,7 @@ export function DashboardPermissionsPage() {
             totalPages: Math.max(1, Math.ceil(filteredRows.length / pageSize)),
           };
         }}
-        getRowKey={(item) => (item.id ?? 0)}
+        getRowKey={(item) => item.id ?? item.name ?? ""}
         emptyText={copy.empty.permissions}
         className="h-full"
       />

@@ -12,7 +12,7 @@ type AccountTopicListClientProps = {
   initTags: TagList;
   initPage: number;
   initTotal: number;
-  userId: number;
+  userId: string;
   pageSize?: number;
 };
 
@@ -43,7 +43,7 @@ export function AccountTopicListClient({
         query: {
           page,
           limit: pageSize,
-          user_id: String(userId),
+          user_id: userId,
         },
       });
 

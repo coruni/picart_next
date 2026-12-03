@@ -1,17 +1,16 @@
-﻿"use client";
+"use client";
 
 import { CollectionControllerFindItemsResponse } from "@/api";
 import { collectionControllerFindItems } from "@/api/sdk.gen";
 import { Link } from "@/i18n/routing";
 import { formatCompactNumber } from "@/lib";
-import { getImageUrl } from "@/components/shared/ImageWithFallback";
+import { getImageUrl } from "@/types/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ImageWithFallback } from "../shared/ImageWithFallback";
 
-type CollectionArticleItem = NonNullable<
-  NonNullable<CollectionControllerFindItemsResponse["data"]>["list"]
->[number];
+type CollectionArticleItem =
+  NonNullable<NonNullable<CollectionControllerFindItemsResponse["data"]>["list"]>[number];
 
 interface CollectionListWidgetProps {
   collectionId: string;
@@ -37,7 +36,7 @@ export const CollectionListWidget = ({
     const fetchCollectionItems = async () => {
       try {
         const response = await collectionControllerFindItems({
-          path: { id: String(collectionId) },
+          path: { id: collectionId },
           query: {
             limit: 6,
             page: 1,
@@ -48,7 +47,7 @@ export const CollectionListWidget = ({
           const items = response.data.data.list;
           // Filter out current article
           const filtered = currentArticleId
-            ? items.filter((item) => String(item.article_id) !== String(currentArticleId))
+            ? items.filter((item) => item.article_id !== currentArticleId)
             : items;
           setArticles(filtered);
           setTotal(response.data.data.meta?.total || 0);
@@ -135,10 +134,8 @@ export const CollectionListWidget = ({
               <div className="relative w-24 h-14 rounded-md overflow-hidden bg-muted shrink-0">
                 <ImageWithFallback
                   src={
-                    item.article?.cover ||
-                    (item.article?.images?.length
-                      ? getImageUrl(item.article.images[0], "small")
-                      : "")
+                    getImageUrl(item.article?.cover, "small") ||
+                    getImageUrl(item.article?.images?.[0], "small")
                   }
                   alt={item.article?.title || ""}
                   fill

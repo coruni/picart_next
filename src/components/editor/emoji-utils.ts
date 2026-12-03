@@ -73,8 +73,8 @@ export function normalizeEmojiGroups(response: unknown): EmojiGroup[] {
 
     const items = raw.items.reduce<EmojiRecord[]>((emojiAcc, item) => {
       const record = item as {
-        id?: string | number;
-        _id?: string | number;
+        id?: string;
+        _id?: string;
         name?: string;
         url?: string;
         imageUrl?: string;

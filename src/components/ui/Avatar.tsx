@@ -1,8 +1,8 @@
 "use client";
 
-import type { DtoImageDto } from "@/api/types.gen";
 import avatarPlaceholder from "@/assets/images/placeholder/avatar_placeholder.webp";
 import { cn } from "@/lib";
+import { getImageUrl, type ImageInfo } from "@/types/image";
 import Image, { StaticImageData } from "next/image";
 
 /**
@@ -17,8 +17,8 @@ import Image, { StaticImageData } from "next/image";
  * @property {boolean} [bordered] - 是否显示边框
  */
 type AvatarProps = {
-  url?: string | StaticImageData | DtoImageDto;
-  frameUrl?: string | StaticImageData | DtoImageDto;
+  url?: string | ImageInfo | StaticImageData;
+  frameUrl?: string;
 
   /** 外层：决定头像本体大小 */
   className?: string;
@@ -70,13 +70,9 @@ export function Avatar({
   alt = "avatar",
 }: AvatarProps) {
   // 如果图片被屏蔽，使用占位图
-  const avatarSource = !url || typeof url === "string" || "src" in url
-    ? url
-    : url.small || url.medium || url.large || url.origin;
-  const frameSource = !frameUrl || typeof frameUrl === "string" || "src" in frameUrl
-    ? frameUrl
-    : frameUrl.origin || frameUrl.large || frameUrl.medium || frameUrl.small;
-  const imageUrl = avatarSource === "/images/blocked.webp" ? avatarPlaceholder : avatarSource || avatarPlaceholder;
+  const resolvedUrl = url && typeof url === "object" && "src" in url
+    ? url : getImageUrl(url, "large");
+  const imageUrl = resolvedUrl === "/images/blocked.webp" ? avatarPlaceholder : resolvedUrl || avatarPlaceholder;
 
   return (
     <div
@@ -86,7 +82,7 @@ export function Avatar({
       )}
     >
       {/* Avatar frame - OUTSIDE and larger */}
-      {frameSource && (
+      {frameUrl && (
         <div
           className={cn(
             "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-3",
@@ -98,7 +94,7 @@ export function Avatar({
           }}
         >
           <Image
-            src={frameSource}
+            src={frameUrl}
             alt="avatar frame"
             fill
             loading="eager"

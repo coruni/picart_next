@@ -47,8 +47,9 @@ export const TopicCard = memo(function TopicCard({
               <ImageWithFallback
                 fill
                 quality={95}
+                imageSize="small"
                 src={tag.avatar || noTag}
-                alt={(tag.name ?? "")}
+                alt={tag.name ?? ""}
                 loading={loading}
                 className="object-cover rounded-lg"
               />
