@@ -23,7 +23,7 @@ import {
 } from "@/lib";
 import { generateArticleMetadata } from "@/lib/seo";
 import { serverApi } from "@/lib/server-api";
-import { getImageUrl } from "@/types/image";
+import { getImageUrl, hasImage } from "@/types/image";
 import {
   Ban,
   ChevronLeft,
@@ -270,7 +270,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
                 title={article.title}
               />
             </div>
-          ) : article?.cover ? (
+          ) : hasImage(article?.cover) ? (
             <div
               className={cn(
                 "relative w-full h-full min-h-80",

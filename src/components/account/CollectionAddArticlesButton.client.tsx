@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/Input";
 import { useRouter } from "@/i18n/routing";
 import { cn, formatShortDate } from "@/lib";
 import type { ArticleUserList } from "@/types";
+import { hasImage } from "@/types/image";
 import { Check, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -268,7 +269,7 @@ export function CollectionAddArticlesButton({
                       )}
                     >
                       <div className="relative mt-0.5 size-18 shrink-0 overflow-hidden rounded-lg bg-muted">
-                        {article.cover ? (
+                        {hasImage(article.cover) ? (
                           <ImageWithFallback
                             imageSize="small"
                             src={article.cover}

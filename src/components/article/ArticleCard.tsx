@@ -15,7 +15,7 @@ import {
 import { MODAL_IDS, openModal } from "@/lib/modal-helpers";
 import { useUserStore } from "@/stores";
 import type { ArticleDetail, ArticleList } from "@/types";
-import { getImageUrl, type ImageInfo } from "@/types/image";
+import { getImageUrl, hasImage, type ImageInfo } from "@/types/image";
 import {
   ChevronUp,
   Eye,
@@ -69,12 +69,13 @@ export const ArticleCard = memo(function ArticleCard({
       ? prepareRichTextHtmlForSummary(article.summary)
       : "";
 
-  // Handle new image format (ImageInfo[])
+  // Handle new image format (ImageInfo[])。去重按 large 比：origin 缺失的旧图
+  // 用 original 会解析成空串，整张图被过滤掉。
   const rawImages = (article.images || []) as (string | ImageInfo)[];
+  const coverCompareUrl = getImageUrl(article.cover, "large");
   const previewImages = rawImages.filter((img) => {
-    const url = getImageUrl(img, "original");
-    const coverUrl = getImageUrl(article.cover, "original");
-    return url && url !== coverUrl;
+    if (!hasImage(img)) return false;
+    return getImageUrl(img, "large") !== coverCompareUrl;
   });
 
   const compactNumberLabels = useMemo(
@@ -107,7 +108,8 @@ export const ArticleCard = memo(function ArticleCard({
   );
 
   const renderMediaElement = () => {
-    if (article.cover) {
+    // 封面字段恒是对象（没图也下发全空串），必须看解析结果
+    if (hasImage(article.cover)) {
       const coverUrl = getImageUrl(article.cover, "small");
       const isVideo = article.type === "video";
 

@@ -3,7 +3,7 @@
 import type { DecorationControllerFindAllActivitiesResponse } from "@/api/types.gen";
 import { Link } from "@/i18n/routing";
 import { cn, formatDateYMD, prepareRichTextHtmlForSummary, toDate } from "@/lib";
-import { getImageUrl } from "@/types/image";
+import { getCoverUrl, getImageUrl } from "@/types/image";
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { memo } from "react";
@@ -54,10 +54,11 @@ export const ActivityCard = memo(function ActivityCard({ activity, className }: 
           <ImageWithFallback
             fill
             src={
-              getImageUrl(activity.article?.cover, "small") ||
-              (activity.article?.images?.[0]
-                ? getImageUrl(activity.article.images[0], "small")
-                : undefined) ||
+              getCoverUrl(
+                activity.article?.cover,
+                activity.article?.images,
+                "small",
+              ) ||
               getImageUrl(activity.decoration?.image_url) ||
               ""
             }

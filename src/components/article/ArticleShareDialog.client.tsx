@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { Download } from "lucide-react";
-import { getImageUrl, type ImageInfo } from "@/types/image";
+import { getImageUrl, hasImage, type ImageInfo } from "@/types/image";
 
 interface ArticleShareDialogProps {
   open: boolean;
@@ -258,7 +258,7 @@ export function ArticleShareDialog({
         {/* 海报 */}
         <div className="relative flex-1 overflow-hidden">
           {/* 背景层 */}
-          {cover ? (
+          {hasImage(cover) ? (
             <ImageWithFallback
               fill
               src={getImageUrl(cover, "large")}

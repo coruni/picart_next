@@ -7,6 +7,16 @@ const SOCKET_REQUEST_TIMEOUT = 10000;
 const RECONNECT_DELAY = 2000;
 // 401 后最多换两次 token：再不行就是 token 本身有问题，继续重试只会刷屏
 const MAX_AUTH_RETRIES = 2;
+// 业务心跳：服务端 presence 的 Redis TTL 是 300s，60s 一次留足余量
+const PRESENCE_HEARTBEAT_INTERVAL = 60000;
+// presence 的 Redis TTL 是 300s，最后一次 ping 可能发生在切走前 60s，
+// 所以离开满 240s 就认为那条 key 大概率已经没了
+const PRESENCE_RESET_THRESHOLD = 240000;
+// 探活等 ack 的上限：超时就当链路已死
+const ALIVE_PROBE_TIMEOUT = 5000;
+// 探活连续超时这么多次才重建：engine.io 自己是 45s pingTimeout，
+// 单次抖动就掐连接会让弱网下疯狂重连
+const MAX_ALIVE_PROBE_FAILURES = 2;
 
 /** 后端载荷一律 snake_case，这里照抄线上字段名，别在传输层做驼峰转换 */
 export interface MessageSocketUser {
@@ -162,6 +172,15 @@ class MessageSocketClient {
 
   private authRetryCount = 0;
 
+  /** 连续探活失败次数，成功一次就清零 */
+  private aliveProbeFailures = 0;
+
+  /** presence 心跳定时器（业务层 ping，不是 engine.io 的传输心跳） */
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+
+  /** 切走的时刻，切回来用来判断 presence 是否已经过期 */
+  private hiddenAt: number | null = null;
+
   private visibilityHandler: (() => void) | null = null;
 
   private onlineHandler: (() => void) | null = null;
@@ -183,6 +202,11 @@ class MessageSocketClient {
     this.isManualDisconnect = false;
     this.authRetryCount = 0;
     this.authRetryInFlight = false;
+    this.aliveProbeFailures = 0;
+    this.hiddenAt =
+      typeof document !== "undefined" && document.visibilityState === "hidden"
+        ? Date.now()
+        : null;
 
     this.socket = io(resolveMessageSocketUrl(), {
       path: "/socket.io/",
@@ -209,6 +233,9 @@ class MessageSocketClient {
     if (!this.socket) return;
 
     this.socket.on("disconnect", (reason) => {
+      // 断开后定时器空转没意义，重连成功时 connect 会再起
+      this.stopHeartbeat();
+
       // 手动断开（登出）不重连
       if (this.isManualDisconnect) {
         return;
@@ -225,10 +252,13 @@ class MessageSocketClient {
 
     this.socket.on("connect", () => {
       this.authRetryCount = 0;
+      this.aliveProbeFailures = 0;
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);
         this.reconnectTimer = null;
       }
+      // 每次连上（含重连）都重新起心跳，并让服务端 presence 重新计时
+      this.startHeartbeat();
     });
 
     this.socket.on("connect_error", (error: Error & { data?: unknown }) => {
@@ -270,19 +300,120 @@ class MessageSocketClient {
     }
 
     this.visibilityHandler = () => {
-      if (document.visibilityState === "visible") {
-        if (
-          this.socket &&
-          !this.socket.connected &&
-          this.token &&
-          !this.isManualDisconnect
-        ) {
-          this.socket.connect();
-        }
+      if (document.visibilityState !== "visible") {
+        // 切走就停心跳：后台标签页定时器会被浏览器节流，留着只会在切回来时堆一批超时
+        if (this.hiddenAt === null) this.hiddenAt = Date.now();
+        this.stopHeartbeat();
+        return;
       }
+
+      const awayMs =
+        this.hiddenAt === null ? 0 : Date.now() - this.hiddenAt;
+      this.hiddenAt = null;
+
+      if (!this.socket || !this.token || this.isManualDisconnect) return;
+
+      if (!this.socket.connected) {
+        this.socket.connect();
+        return;
+      }
+
+      if (awayMs >= PRESENCE_RESET_THRESHOLD) {
+        // 切走够久，服务端那条 presence 已经过期。Touch 只在 key 还在时续期，
+        // 不会重建 —— 必须先断开重连，让 Connected 重新登记在线。
+        this.forceReconnect();
+        return;
+      }
+
+      // 切走时间不长：连接可能已被系统掐断但 js 层还是 connected，
+      // startHeartbeat 会立刻发一次 ping 探活，ack 不回就重建连接。
+      this.startHeartbeat();
     };
 
     document.addEventListener("visibilitychange", this.visibilityHandler);
+  }
+
+  /** 业务心跳：服务端靠它续 presence TTL；同时当链路探针，ack 不回就重建连接 */
+  private sendPresencePing() {
+    const socket = this.socket;
+    if (!socket || !socket.connected) return;
+
+    void this.request("ping", {}, ALIVE_PROBE_TIMEOUT).then(
+      () => {
+        this.aliveProbeFailures = 0;
+      },
+      (error: Error) => {
+        if (this.isManualDisconnect || this.socket !== socket) return;
+
+        // 只有「等不到 ack」才算链路死。服务端明确回了错误帧、或这一发因为
+        // 刚好正在断开而没发出去，都不该往重连上计票。
+        if (!/timed out/i.test(error?.message ?? "")) {
+          console.warn("MessageSocket: ping 被拒", error?.message);
+          return;
+        }
+
+        this.aliveProbeFailures += 1;
+        console.warn(
+          "MessageSocket: ping 超时",
+          `${this.aliveProbeFailures}/${MAX_ALIVE_PROBE_FAILURES}`,
+        );
+
+        if (this.aliveProbeFailures < MAX_ALIVE_PROBE_FAILURES) return;
+        this.aliveProbeFailures = 0;
+        this.forceReconnect();
+      },
+    );
+  }
+
+  private startHeartbeat() {
+    this.stopHeartbeat();
+
+    // 页签在后台不起定时器：浏览器会把 interval 节流到分钟级
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+      return;
+    }
+
+    // 连上就先发一次：服务端 Connected 已写过 TTL，这一发是为了尽早确认链路可用
+    this.sendPresencePing();
+    this.heartbeatTimer = setInterval(() => {
+      this.sendPresencePing();
+    }, PRESENCE_HEARTBEAT_INTERVAL);
+  }
+
+  private stopHeartbeat() {
+    if (this.heartbeatTimer) {
+      clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
+    }
+  }
+
+  /**
+   * 掐掉底层 engine 强制重连。不走 namespace 的 disconnect()：
+   * 那条路会带上「手动断开」语义，把自动重连一起关掉。
+   * engine.close() → manager.onclose → 按 reconnection 配置自己重连。
+   */
+  private forceReconnect() {
+    if (this.isManualDisconnect) return;
+    const socket = this.socket;
+    if (!socket) return;
+
+    this.stopHeartbeat();
+
+    const manager = socket.io;
+    const engine = manager?.engine as
+      | { readyState?: string; close?: () => void }
+      | undefined;
+
+    // engine 只在 open / opening 时 close() 才有效，其它状态是空操作 ——
+    // 那种情况 onclose 不会来，交给 connect()（它自己判断要不要 open，避开重连竞态）
+    if (engine && (engine.readyState === "open" || engine.readyState === "opening")) {
+      engine.close?.();
+      return;
+    }
+
+    if (!socket.connected) {
+      socket.connect();
+    }
   }
 
   private setupNetworkHandlers() {
@@ -296,18 +427,22 @@ class MessageSocketClient {
     }
 
     this.onlineHandler = () => {
-      if (
-        this.socket &&
-        !this.socket.connected &&
-        this.token &&
-        !this.isManualDisconnect
-      ) {
+      if (!this.socket || !this.token || this.isManualDisconnect) return;
+
+      if (!this.socket.connected) {
         this.socket.connect();
+        return;
       }
+
+      // 断网期间 engine 可能已经是死的但 js 层还报 connected，
+      // 起一次心跳探活，连不通就靠 forceReconnect 重建
+      this.startHeartbeat();
     };
 
     this.offlineHandler = () => {
       console.warn("MessageSocket: network offline");
+      // 断网后 ping 必然超时，停掉定时器避免白白累计失败次数
+      this.stopHeartbeat();
     };
 
     window.addEventListener("online", this.onlineHandler);
@@ -363,6 +498,10 @@ class MessageSocketClient {
 
   disconnect() {
     this.isManualDisconnect = true;
+
+    this.stopHeartbeat();
+    this.hiddenAt = null;
+    this.aliveProbeFailures = 0;
 
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);

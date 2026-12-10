@@ -10,7 +10,7 @@ import { cn, formatCompactNumber } from "@/lib";
 import { getCurrentUserId } from "@/lib/current-user";
 import { generateCollectionMetadata } from "@/lib/seo";
 import { serverApi } from "@/lib/server-api";
-import { getImageUrl } from "@/types/image";
+import { getImageUrl, hasImage } from "@/types/image";
 import { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -98,7 +98,7 @@ export default async function CollectionDetailPage({
         </div>
       </div>
       <section className="overflow-hidden bg-card mb-2">
-        {collection.cover && (
+        {hasImage(collection.cover) && (
           <div className="relative h-42 w-full bg-muted">
             <ImageWithFallback
               fill
@@ -115,17 +115,17 @@ export default async function CollectionDetailPage({
         <div
           className={cn(
             "relative px-4 pb-5 border-b border-border",
-            !collection.cover && "pt-5",
+            !hasImage(collection.cover) && "pt-5",
           )}
         >
           <div
             className={cn(
               " flex items-start gap-4",
-              collection.cover && "-mt-9",
+              hasImage(collection.cover) && "-mt-9",
             )}
           >
             <div className="relative size-18 shrink-0 overflow-hidden rounded-2xl border-4 border-card bg-card shadow-sm">
-              {collection.avatar || collection.cover ? (
+              {hasImage(collection.avatar) || hasImage(collection.cover) ? (
                 <ImageWithFallback
                   fill
                   quality={95}

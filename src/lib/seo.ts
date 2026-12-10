@@ -4,7 +4,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import { APP_NAME } from "@/constants";
 import { routing } from "@/i18n/routing";
 import { ArticleDetail, CollectionDetail, TagDetail, UserDetail } from "@/types";
-import { getImageUrl } from "@/types/image";
+import { getImageUrl, hasImage } from "@/types/image";
 import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 
@@ -284,7 +284,7 @@ export async function generateArticleMetadata(
       url: getLocalizedPath(locale, path),
       title: article.title,
       description,
-      images: article.cover
+      images: hasImage(article.cover)
         ? [
             {
               url: getImageUrl(article.cover, "large"),
@@ -300,7 +300,9 @@ export async function generateArticleMetadata(
       card: "summary_large_image",
       title: article.title,
       description,
-      images: article.cover ? [getImageUrl(article.cover, "large")] : undefined,
+      images: hasImage(article.cover)
+        ? [getImageUrl(article.cover, "large")]
+        : undefined,
     },
   };
 }

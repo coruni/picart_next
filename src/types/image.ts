@@ -64,6 +64,26 @@ export function selectImageSizeForDisplay(
 }
 
 /**
+ * 每档的兜底顺序：先按自己要的档位，缺失时找邻近尺寸，最后才用原图 origin。
+ * 只要任意一档有地址就有图，不会因为 small 缺失就显示成空图。
+ * thumb 是旧字段，新接口已不返回，留在这里兼容老内容。
+ */
+const SIZE_FALLBACKS: Record<ImageSize, readonly ImageSize[]> = {
+  thumb: ["small", "thumb", "medium", "large"],
+  small: ["small", "thumb", "medium", "large"],
+  medium: ["medium", "small", "thumb", "large"],
+  large: ["large", "medium", "small", "thumb"],
+  original: [],
+};
+
+/** 取某一档的地址：新接口是平铺字段，旧内容和本地上传结果仍可能只带 thumbnails */
+function readSize(image: ImageInfo, key: ImageSize): string | undefined {
+  if (key === "original") return image.origin || image.original || image.url;
+  if (key === "thumb") return image.thumbnails?.thumb;
+  return image[key] || image.thumbnails?.[key];
+}
+
+/**
  * 获取图片URL，支持选择尺寸
  * @param image - 图片信息对象
  * @param size - 需要的图片尺寸
@@ -81,17 +101,42 @@ export function getImageUrl(
   }
 
   const original = image.origin || image.original || image.url || "";
-  if (size === "original") {
-    return original || image.large || image.thumbnails?.large ||
-      image.medium || image.thumbnails?.medium || image.small ||
-      image.thumbnails?.small || image.thumbnails?.thumb || "";
+
+  // 原图只认 origin（旧字段 original / url 兜底）。不能回退到 large/small ——
+  // 编辑页回填会把压缩图当成原图重新提交，每编辑一次更糊一层。
+  if (size === "original") return original;
+
+  // 每档的兜底顺序：先按自己要的档位，缺失时找邻近尺寸，最后才用原图。
+  // 只要任意一档有地址就有图，不会因为 small 缺失就显示成空图。
+  for (const key of SIZE_FALLBACKS[size]) {
+    const url = readSize(image, key);
+    if (url) return url;
   }
 
-  const variant = size === "thumb" ? "small" : size;
-  return image[variant] || image.thumbnails?.[size] ||
-    image.thumbnails?.[variant] || image.large || image.thumbnails?.large ||
-    image.medium || image.thumbnails?.medium || image.small ||
-    image.thumbnails?.small || image.thumbnails?.thumb || original;
+  return original;
+}
+
+/**
+ * 是否真的有图。后端没有图时照旧下发对象（`{ origin: "", large: "", ... }`），
+ * 对象恒为真值 —— 只判 `if (cover)` 会一路通过，最后拿空地址渲染成一块空白。
+ * 判断有没有图只能看解析结果。
+ */
+export function hasImage(image: ImageInfo | string | null | undefined): boolean {
+  return getImageUrl(image, "small") !== "";
+}
+
+/**
+ * 卡片封面：优先文章的 cover，没有（含全空串的图片对象）就用 images[0]。
+ * @param cover - 封面
+ * @param images - 图集
+ * @param size - 需要的图片尺寸
+ */
+export function getCoverUrl(
+  cover: ImageInfo | string | null | undefined,
+  images?: readonly (ImageInfo | string)[] | null,
+  size: ImageSize = "small",
+): string {
+  return getImageUrl(cover, size) || getImageUrl(images?.[0], size);
 }
 
 /**

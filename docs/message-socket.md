@@ -14,7 +14,7 @@
 | 协议 | socket.io v4（`EIO=4`），v2/v3 客户端被拒 400 |
 | 传输方式 | **只用 `websocket`**。这台后端的 polling 握手会静默挂起（不报错也不连上），放进 `transports` 只会让开局卡到超时 |
 | 鉴权 | `auth: { token }`，token 是登录接口返回的 JWT；没有/过期 → `connect_error`（`Please log in first` / `Invalid token`，`data.status_code = 401`） |
-| 心跳 | Engine.IO 自动（25s / 20s） |
+| 心跳 | Engine.IO 自动（25s / 20s）；另有客户端每 60s 的业务 `ping`（见第七节） |
 
 `io("https://host")` 连的是根 namespace `/`，**收不到任何业务事件**。
 
@@ -102,3 +102,49 @@ messageSocketClient.isConnected
 | 发送失败但连接正常 | 载荷字段写成 camelCase，或 `to_user_id` 不是字符串 |
 | 连不上也不报错、十几秒才超时 | `transports` 里放了 `polling` |
 | 跨实例后字段变 `ID` / `SenderID` | 服务端 adapter 用回 msgpack parser（必须 JSON） |
+| 对方在线状态过几分钟变离线、但没收到下线推送 | presence TTL(300s) 过期；业务 `ping` 没在发（第七节） |
+| 切回页签后发不出消息、也没重连 | 假在线：连接被掐但 js 层仍 `connected`，靠切回时的 ping 探活纠正（第七节） |
+
+## 七、心跳与回前台探活（2026-12-10）
+
+### 两层心跳，别混
+
+| 层 | 谁发 | 周期 | 作用 | 要不要写 |
+|---|---|---|---|---|
+| 传输层 Engine.IO | **服务端发 ping**，客户端自动回 pong | 25s / 20s 超时 | 判活连接，45s 无包就 `ping timeout` 断线重连 | 不写，`engine.io-client` 内置 |
+| 业务层 `ping` 事件 | 客户端 | 60s | `Presence.Touch()` 续 presence 的 Redis TTL | `src/lib/message-socket.ts` |
+
+业务心跳**不是**给传输层判活用的。它只解决一件事：服务端 `PresenceTTL = 300s`，
+连接建立时写一次 TTL，之后没有任何续期 —— 用户挂机 5 分钟后 `IsOnline()` 返回 false，
+但**不会有下线广播**，在线状态会悄悄变灰（聊天页订阅了 `userStatus`，所以是可见的 UI 问题）。
+
+### 实现要点
+
+| 项 | 值 / 做法 |
+|---|---|
+| 周期 | `PRESENCE_HEARTBEAT_INTERVAL = 60000`（TTL 的 1/5，留抖动余量） |
+| 触发点 | `connect` 事件里立刻发一次 + `setInterval`；`disconnect` / `offline` / 页签切走时清掉 |
+| 接口 | `request("ping", {}, 5000)` 等 ack（正常 ack 内容无 `code`，不会被判成错误帧） |
+| 页签切走 | 立即 `stopHeartbeat()`；浏览器会把后台 interval 节流到分钟级，留着只会在切回时堆一批超时 |
+| 失败处理 | 只有 **ack 超时**才算链路死，且**连续 2 次**才重建。服务端明确回错误帧说明链路通着，不计票 |
+| 重建方式 | 掐 `socket.io.engine.close()`，让 manager 按 `reconnection` 自己重连。**不能**用 namespace 的 `disconnect()`（带「手动断开」语义会把自动重连关掉） |
+
+### 切回页签三种分支
+
+`visibilitychange` 回到 `visible` 时按离开时长分流（`PRESENCE_RESET_THRESHOLD = 240000`）：
+
+| 状态 | 动作 |
+|---|---|
+| 未连接 | `socket.connect()` |
+| 离开 ≥ 240s | `forceReconnect()`：presence key 大概率已过期，必须重连让 `HandleConnected` 重新登记在线（`Touch` 只在 key 还在时续期，**不会重建**） |
+| 离开 < 240s | `startHeartbeat()`：立刻发一次 ping 探活，兜住「连接被掐但 js 层仍 `connected`」的假在线 |
+
+阈值取 240s 而不是 300s：最后一次 ping 可能发生在切走前 60s，实际剩余寿命最短只有 240s。
+
+`online`（网络恢复）同样走探活分支；`offline` 直接停心跳，避免断网期间白攒失败次数。
+
+### 已知边界
+
+`userStatusChanged` 只在下线时推，**没有「重新上线」的补偿推送**给之前订阅过的人。
+聊天页目前靠切回时重连触发服务端重发，如果将来发现状态长期不刷新，
+需要在重连后主动 `getUserStatus` 拉一次。
