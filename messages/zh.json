@@ -667,9 +667,6 @@
   },
   "imageViewer": {
     "panelTitle": "图片详情",
-    "loadOriginal": "查看原图",
-    "loadingOriginal": "原图加载中…",
-    "retryOriginal": "加载失败，点击重试",
     "collapsePanel": "收起面板",
     "expandPanel": "展开面板",
     "currentImage": "当前图片",

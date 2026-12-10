@@ -490,17 +490,17 @@ export const useMessageNotificationStore = create<MessageNotificationState>()(
       set({ isUnreadLoading: true });
 
       try {
-        const socket = messageSocketClient.instance;
-        const unreadSummary = socket?.connected
-          ? await messageSocketClient.request<UnreadCount>("getUnreadCount")
-          : (await messageControllerGetUnreadCount()).data?.data ?? null;
+        // 未读数只有 HTTP 接口可查：socket 的 getUnreadCount 走 emit，没有 ack 时
+        // request() 会一直等到超时，这就是之前那条 "Failed to fetch unread count: {}" 的来源
+        const { data } = await messageControllerGetUnreadCount();
+        const unreadSummary = data?.data ?? null;
 
         set({
           unreadSummary,
           unreadCount: unreadSummary?.total ?? 0,
         });
-      } catch (error) {
-        console.error("Failed to fetch unread count:", error);
+      } catch {
+        // 未读数拿不到不该影响消息列表，静默降级
       } finally {
         set({ isUnreadLoading: false });
       }
