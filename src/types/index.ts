@@ -53,6 +53,7 @@ import type {
   UserControllerGetWalletBalanceResponse,
   UserControllerGetWalletTransactionsResponse,
   UserControllerLoginResponse,
+  UserControllerRecommendRandomResponse,
   UserControllerRegisterUserResponse,
 } from "@/api/types.gen";
 
@@ -70,6 +71,8 @@ export type UserProfile = Omit<ProfileResponseData, "certification"> & {
   certification?: ProfileResponseData["certification"];
 };
 export type UserList = ResponseList<UserControllerFindAllResponse>;
+/** 随机推荐用户（/user/recommend/random）：返回 { list, total, limit }，不含 email/phone/wallet */
+export type RecommendUserList = ResponseList<UserControllerRecommendRandomResponse>;
 export type UserDetail = NonNullable<UserControllerFindOneResponse["data"]>;
 export type LoginResult = NonNullable<UserControllerLoginResponse["data"]>;
 export type RegisterResult = NonNullable<UserControllerRegisterUserResponse["data"]>;

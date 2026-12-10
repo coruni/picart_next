@@ -8,7 +8,6 @@ import {
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
-import { Button } from "@/components/ui/Button";
 import { MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useMemo, useState } from "react";
@@ -25,7 +24,8 @@ import type { DashboardTableColumn, DashboardValueEnum } from "./DashboardTable"
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardPointsActivityItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardDate } from "./utils";
+import { formatDashboardDate, unwrapList } from "./utils";
+import { Button } from "./ui";
 
 const ACTIVITY_CODE_OPTIONS = [
   { value: "PUBLISH_ARTICLE", copyKey: "PUBLISH_ARTICLE" },
@@ -191,7 +191,7 @@ export function DashboardPointsPage() {
         searchPlaceholder: copy.filters.pointsPlaceholder,
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-card">
+            <div className="relative size-12 shrink-0 overflow-hidden bg-card">
               {item.icon ? (
                 <ImageWithFallback
                   src={item.icon}
@@ -301,7 +301,7 @@ export function DashboardPointsPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -413,7 +413,7 @@ export function DashboardPointsPage() {
         action={
           <Button
             variant="primary"
-            className="h-7 rounded-full px-2"
+            className="h-7 px-2"
             onClick={() => setCreating(true)}
           >
             <Plus className="mr-2 size-4" />
@@ -429,7 +429,7 @@ export function DashboardPointsPage() {
             },
           });
 
-          const rows = sortActivities(response?.data?.data || []).filter((item) => {
+          const rows = sortActivities(unwrapList(response)).filter((item) => {
             if (isActive === "true") {
               return item.is_active;
             }

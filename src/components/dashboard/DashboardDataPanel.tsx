@@ -17,18 +17,17 @@ export function DashboardDataPanel({
   return (
     <DashboardPanel
       headerExtra={
-        <>
+        <div className="sticky top-0 z-20">
           {toolbar}
           {query ? (
             <DashboardTableSearch>{query}</DashboardTableSearch>
           ) : null}
-        </>
+        </div>
       }
       className="flex min-h-0 flex-1 flex-col"
-      headerClassName="sticky top-0 z-20"
       contentClassName="flex min-h-0 flex-1 flex-col px-0 py-0"
     >
-      <div className="min-h-0 flex-1 ">{children}</div>
+      <div className="min-h-0 flex-1">{children}</div>
     </DashboardPanel>
   );
 }

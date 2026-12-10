@@ -18,10 +18,7 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardTagItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import {
-  formatDashboardCount,
-  formatDashboardDate,
-} from "./utils";
+import { formatDashboardCount, formatDashboardDate, unwrapList, unwrapPageMeta } from "./utils";
 
 export function DashboardTagsPage() {
   const locale = useLocale();
@@ -73,7 +70,7 @@ export function DashboardTagsPage() {
         searchPlaceholder: copy.filters.tagNamePlaceholder,
         render: (item) => (
           <Link href={`/topic/${item.id}`} className="flex min-w-0 items-center gap-3">
-            <Avatar url={item.avatar || item.cover} className="size-10 shrink-0 rounded-xl" />
+            <Avatar url={item.avatar || item.cover} className="size-10 shrink-0" />
             <div className="min-w-0">
               <div className="truncate text-sm font-medium text-foreground">
                 {item.name}
@@ -147,7 +144,7 @@ export function DashboardTagsPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -190,7 +187,7 @@ export function DashboardTagsPage() {
         action={
           <button
             type="button"
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-white transition-colors hover:opacity-90"
+            className="inline-flex h-8 items-center justify-center gap-1.5 bg-primary px-4 text-sm font-medium text-white transition-colors hover:opacity-90"
             onClick={() => setIsCreating(true)}
           >
             <Plus size={16} />
@@ -210,9 +207,9 @@ export function DashboardTagsPage() {
           });
 
           return {
-            data: response?.data?.data?.list || [],
-            total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.total_pages || 1,
+            data: unwrapList<typeof response, DashboardTagItem>(response),
+            total: unwrapPageMeta(response).total || 0,
+            totalPages: unwrapPageMeta(response).totalPages,
           };
         }}
         getRowKey={(item) => item.id ?? item.name ?? ""}

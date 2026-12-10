@@ -5,10 +5,8 @@ import {
   configControllerUpdateAll,
   uploadControllerUploadFile,
 } from "@/api";
+import type { DtoConfigDto } from "@/api/types.gen";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { cn } from "@/lib";
@@ -31,6 +29,8 @@ import {
 } from "./DashboardFeedback";
 import { DashboardPageFrame } from "./DashboardPageFrame";
 import { useDashboardGuard } from "./useDashboardGuard";
+import { unwrapList } from "./utils";
+import { Button, Input, Select } from "./ui";
 
 type DashboardCopy = ReturnType<typeof getDashboardCopy>;
 type ConfigText = DashboardCopy["pages"]["configs"];
@@ -59,7 +59,7 @@ const GROUP_ORDER = [
 const GROUP_RANK = new Map(GROUP_ORDER.map((group, index) => [group, index]));
 
 const TEXTAREA_CLASS =
-  "w-full resize-y rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-primary focus:border-primary";
+  "w-full resize-y bg-muted/60 px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-muted focus:bg-muted";
 
 // ==================== 字段编辑器 ====================
 
@@ -227,13 +227,13 @@ function JsonField({ schema, value, text, onChange }: EditorProps) {
           className={cn(
             TEXTAREA_CLASS,
             "min-h-28 font-mono text-xs",
-            !isValid && "border-danger hover:border-danger focus:border-danger",
+            !isValid && "",
           )}
         />
         <button
           type="button"
           onClick={handleFormat}
-          className="absolute right-2 top-2 rounded-md border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+          className="absolute top-2 right-2 bg-background px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:text-primary"
         >
           {text.formatJson}
         </button>
@@ -282,10 +282,10 @@ function MultiSelectField({ schema, value, onChange }: EditorProps) {
             onClick={() => toggle(option.value)}
             disabled={option.disabled}
             className={cn(
-              "rounded-full border px-2.5 py-1 text-xs transition-colors disabled:opacity-50",
+              "px-2.5 py-1 text-xs transition-colors disabled:opacity-50",
               isSelected
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary",
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground hover:text-primary",
             )}
           >
             {option.label}
@@ -305,7 +305,7 @@ function ColorField({ schema, value, onChange }: EditorProps) {
         aria-label={schema.label}
         value={pickerValue}
         onChange={(event) => onChange(event.target.value)}
-        className="size-9 shrink-0 cursor-pointer rounded-lg border border-border bg-card p-0.5"
+        className="size-9 shrink-0 cursor-pointer bg-muted p-0.5"
       />
       <Input
         aria-label={`${schema.label} HEX`}
@@ -316,7 +316,7 @@ function ColorField({ schema, value, onChange }: EditorProps) {
       />
       <span
         aria-hidden="true"
-        className="size-9 shrink-0 rounded-lg border border-border"
+        className="size-9 shrink-0"
         style={{ backgroundColor: pickerValue }}
       />
     </div>
@@ -350,7 +350,7 @@ function ImageField({
         }}
       />
 
-      <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+      <div className="relative size-16 shrink-0 overflow-hidden bg-muted">
         {value ? (
           <ImageWithFallback
             src={value}
@@ -371,8 +371,8 @@ function ImageField({
           <label
             htmlFor={inputId}
             className={cn(
-              "inline-flex h-8 cursor-pointer items-center rounded-lg border border-border px-3 text-xs font-medium text-foreground transition-colors",
-              "hover:border-primary hover:text-primary",
+              "inline-flex h-8 cursor-pointer items-center px-3 text-xs font-medium text-foreground transition-colors",
+              "hover:text-primary",
               uploading && "pointer-events-none opacity-60",
             )}
           >
@@ -386,7 +386,7 @@ function ImageField({
             <button
               type="button"
               onClick={() => onChange("")}
-              className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:text-danger"
+              className="inline-flex h-8 items-center gap-1 px-2 text-xs text-muted-foreground transition-colors hover:text-danger"
             >
               <X className="size-3.5" aria-hidden="true" />
               {text.removeImage}
@@ -470,7 +470,7 @@ function ConfigRow({
   return (
     <div
       className={cn(
-        "grid gap-x-5 gap-y-2 px-2 py-3 transition-colors hover:bg-muted/20",
+        "grid gap-x-5 gap-y-2 px-2 py-3 transition-colors hover:bg-muted/40",
         "md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] md:items-start",
         modified && "bg-primary/5",
       )}
@@ -481,12 +481,12 @@ function ConfigRow({
             {schema.label}
           </span>
           {modified ? (
-            <span className="rounded-full border border-warning/25 bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
+            <span className="bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
               {text.modifiedBadge}
             </span>
           ) : null}
           {schema.public ? (
-            <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+            <span className="bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
               {text.publicBadge}
             </span>
           ) : null}
@@ -543,7 +543,10 @@ export function DashboardConfigsPageV2() {
   const loadConfigs = useCallback(async () => {
     try {
       const response = await configControllerFindAll();
-      const items: ConfigItem[] = (response?.data?.data || []).flatMap((item) => item.id && item.key ? [{
+      const items: ConfigItem[] = unwrapList<
+        typeof response,
+        DtoConfigDto
+      >(response).flatMap((item) => item.id && item.key ? [{
         id: item.id,
         key: item.key,
         value: item.value || "",
@@ -766,7 +769,7 @@ export function DashboardConfigsPageV2() {
   return (
     <DashboardPageFrame className="flex h-full min-h-0 flex-col">
       {/* 工具栏 */}
-      <div className="rounded-xl border border-border bg-card shadow-sm">
+      <div className="bg-card">
         <div className="flex flex-wrap items-center gap-2.5 px-2 py-2.5">
           <div className="min-w-0">
             <h1 className="text-base font-semibold text-foreground">
@@ -804,7 +807,7 @@ export function DashboardConfigsPageV2() {
             </div>
             <Button
               variant="outline"
-              className="h-9 rounded-lg px-3"
+              className="h-9 px-3"
               aria-label={copy.common.refresh}
               title={copy.common.refresh}
               onClick={() => void loadConfigs()}
@@ -813,7 +816,7 @@ export function DashboardConfigsPageV2() {
             </Button>
             <Button
               variant="primary"
-              className="h-9 rounded-lg px-4"
+              className="h-9 px-4"
               onClick={() => void handleBatchSave()}
               loading={isSaving}
               disabled={!hasUnsavedChanges}
@@ -825,7 +828,7 @@ export function DashboardConfigsPageV2() {
         </div>
 
         {/* 分组筛选 */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-t border-border px-2 py-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto px-2 py-1.5">
           {groupFilter.map((item) => {
             const active = activeGroup === item.value;
             return (
@@ -835,10 +838,10 @@ export function DashboardConfigsPageV2() {
                 onClick={() => setActiveGroup(item.value)}
                 aria-pressed={active}
                 className={cn(
-                  "shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                  "shrink-0 px-2.5 py-1 text-xs font-medium transition-colors",
                   active
-                    ? "border-primary/30 bg-primary/10 text-primary"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground",
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -851,18 +854,18 @@ export function DashboardConfigsPageV2() {
         </div>
 
         {saveError ? (
-          <p className="border-t border-border px-2 py-1.5 text-xs text-danger">
+          <p className="px-2 py-1.5 text-xs text-danger">
             {text.saveFailed}
           </p>
         ) : null}
       </div>
 
       {/* 配置列表 */}
-      <div className="mt-2.5 min-h-0 flex-1 overflow-y-auto rounded-xl border border-border bg-card shadow-sm">
+      <div className="min-h-0 flex-1 overflow-y-auto bg-card">
         {sections.length > 0 ? (
           sections.map(({ group, items }) => (
             <section key={group}>
-              <header className="sticky top-0 z-10 flex items-baseline justify-between gap-2.5 border-b border-border bg-muted px-2 py-2">
+              <header className="sticky top-0 z-10 flex items-baseline justify-between gap-2.5 bg-muted px-2 py-2">
                 <div className="min-w-0">
                   <h2 className="text-sm font-semibold text-foreground">
                     {groupLabels[group] ?? group}
@@ -878,7 +881,7 @@ export function DashboardConfigsPageV2() {
                 </span>
               </header>
 
-              <div className="divide-y divide-border">
+              <div>
                 {items.map((schema) => (
                   <ConfigRow
                     key={schema.key}

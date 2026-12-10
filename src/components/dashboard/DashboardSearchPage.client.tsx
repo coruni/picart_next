@@ -10,10 +10,8 @@ import type {
   ArticleControllerGetHotSearchesResponse,
   SearchControllerGetStatusResponse,
 } from "@/api/types.gen";
-import { Button } from "@/components/ui/Button";
 import {
   Dialog,
-  DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -36,6 +34,7 @@ import { DashboardStatCards } from "./DashboardStatCards";
 import { DashboardStatusBadge } from "./DashboardStatusBadge";
 import { useDashboardGuard } from "./useDashboardGuard";
 import { formatDashboardCount } from "./utils";
+import { Button, DialogContent } from "./ui";
 
 type SearchStatus = NonNullable<
   SearchControllerGetStatusResponse["data"]
@@ -113,7 +112,6 @@ export function DashboardSearchPage() {
         key: "enabled",
         label: copy.pages.search.indexStatus,
         icon: Database,
-        accent: "from-sky-500/18 via-sky-500/8 to-transparent",
         valueNode: status ? (
           <DashboardStatusBadge value={status.enabled ? "active" : "inactive"} />
         ) : (
@@ -125,13 +123,11 @@ export function DashboardSearchPage() {
         label: copy.pages.search.documentCount,
         value: status?.documents || 0,
         icon: Search,
-        accent: "from-violet-500/18 via-violet-500/8 to-transparent",
       },
       {
         key: "size",
         label: copy.pages.search.indexSize,
         icon: Database,
-        accent: "from-emerald-500/18 via-emerald-500/8 to-transparent",
         valueNode: (
           <span className="text-base">{status?.index || "-"}</span>
         ),
@@ -140,7 +136,6 @@ export function DashboardSearchPage() {
         key: "lastSync",
         label: copy.pages.search.lastSyncTime,
         icon: RefreshCw,
-        accent: "from-amber-500/18 via-amber-500/8 to-transparent",
         valueNode: <span className="text-base">-</span>,
       },
     ],
@@ -169,7 +164,6 @@ export function DashboardSearchPage() {
           <Button
             onClick={handleSync}
             loading={syncing}
-            className="rounded-full"
           >
             <RefreshCw className="mr-2 h-4 w-4" />
             {copy.pages.search.syncArticles}
@@ -177,7 +171,6 @@ export function DashboardSearchPage() {
           <Button
             variant="danger"
             onClick={() => setShowClearDialog(true)}
-            className="rounded-full"
           >
             <Trash2 className="mr-2 h-4 w-4" />
             {copy.pages.search.clearArticles}
@@ -199,10 +192,10 @@ export function DashboardSearchPage() {
             {hotSearches.map((item, index) => (
               <div
                 key={item.keyword}
-                className="flex items-center gap-4 rounded-xl border border-border bg-card p-4"
+                className="flex items-center gap-4 bg-muted/50 p-4 transition-colors hover:bg-muted"
               >
                 <div
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center text-sm font-bold tabular-nums ${
                     index < 3
                       ? "bg-primary text-white"
                       : "bg-muted text-muted-foreground"
@@ -245,7 +238,6 @@ export function DashboardSearchPage() {
           <DialogFooter className="px-4 pb-4 gap-4!">
             <Button
               variant="outline"
-              className="rounded-full"
               onClick={() => setShowClearDialog(false)}
               disabled={clearing}
             >
@@ -254,7 +246,6 @@ export function DashboardSearchPage() {
             <Button
               variant="danger"
               onClick={handleClear}
-              className="rounded-full"
               loading={clearing}
             >
               {copy.common.delete}

@@ -17,7 +17,7 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardCommentItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardCount, formatDashboardDate } from "./utils";
+import { formatDashboardCount, formatDashboardDate, unwrapList, unwrapPageMeta } from "./utils";
 
 export function DashboardCommentsPage() {
   const locale = useLocale();
@@ -49,7 +49,7 @@ export function DashboardCommentsPage() {
           return (
             <div className="min-w-0">
               <div
-                className="article-summary-html line-clamp-3 overflow-hidden text-sm text-foreground [&_p]:m-0 [&_span]:align-middle [&_img]:inline-block [&_img]:align-middle"
+                className="article-summary-html dashboard-inline-emoji line-clamp-3 overflow-hidden text-sm text-foreground [&_p]:m-0 [&_span]:align-middle [&_img]:align-middle"
                 dangerouslySetInnerHTML={{ __html: contentHtml }}
               />
               <div className="mt-1 text-xs text-muted-foreground">
@@ -133,7 +133,7 @@ export function DashboardCommentsPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -184,9 +184,9 @@ export function DashboardCommentsPage() {
           });
 
           return {
-            data: response?.data?.data?.list || [],
-            total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.total_pages || 1,
+            data: unwrapList<typeof response, DashboardCommentItem>(response),
+            total: unwrapPageMeta(response).total || 0,
+            totalPages: unwrapPageMeta(response).totalPages,
           };
         }}
         getRowKey={(item) => item.id ?? ""}

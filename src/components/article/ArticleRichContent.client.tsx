@@ -79,9 +79,12 @@ function parseHtmlToReact(html: string, metadata: (string | ImageInfo)[] = []): 
     const tagName = node.tagName?.toLowerCase();
     if (!tagName) return null;
 
-    // 获取属性
+    // key 必须是 SSR / CSR 两次渲染都一致的稳定值。
+    // 之前用 Math.random() 会让服务端与客户端算出不同的 key，
+    // 导致 React 判定整棵 HTML 树水合失败并回退为客户端重渲染。
+    // range[0] 是节点在源码中的偏移量，同一份 HTML 解析结果恒定。
     const props: Record<string, unknown> = {
-      key: `${tagName}-${depth}-${Math.random()}`,
+      key: `${tagName}-${depth}-${node.range?.[0] ?? 0}`,
     };
     const attributes = node.attributes || {};
 

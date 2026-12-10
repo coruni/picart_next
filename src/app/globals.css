@@ -568,7 +568,28 @@ img.ql-emoji-embed__img {
   -webkit-user-drag: none;
 }
 
+/* 后台：摘要/评论内的表情图需行内排列，否则 block 布局逐行堆叠会撑高卡片与表格行 */
+.dashboard-inline-emoji img.ql-emoji-embed__img {
+  display: inline-block;
+  vertical-align: middle;
+}
+
 /* Remove Quill snow-theme border on the inline composer */
 .comment-editor-shell .ql-container.ql-snow {
   border: none !important;
+}
+
+/* 后台表格：无描边，仅用极浅的行分隔线保证可读性 */
+.dashboard-table tbody td {
+  box-shadow: inset 0 -1px 0
+    color-mix(in oklab, var(--color-foreground) 7%, transparent);
+}
+
+.dashboard-table tbody tr:last-child td {
+  box-shadow: none;
+}
+
+.dark .dashboard-table tbody td {
+  box-shadow: inset 0 -1px 0
+    color-mix(in oklab, var(--color-foreground) 10%, transparent);
 }

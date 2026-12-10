@@ -17,11 +17,7 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardUserItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import {
-  formatDashboardCount,
-  formatDashboardDate,
-  getRoleLabels,
-} from "./utils";
+import { formatDashboardCount, formatDashboardDate, getRoleLabels, unwrapList, unwrapPageMeta } from "./utils";
 
 export function DashboardUsersPage() {
   const locale = useLocale();
@@ -134,7 +130,7 @@ export function DashboardUsersPage() {
               getRoleLabels(item.roles).map((role) => (
                 <span
                   key={role}
-                  className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                  className="bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
                 >
                   {role}
                 </span>
@@ -204,7 +200,7 @@ export function DashboardUsersPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -256,9 +252,9 @@ export function DashboardUsersPage() {
           });
 
           return {
-            data: response?.data?.data?.list || [],
-            total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.total_pages || 1,
+            data: unwrapList<typeof response, DashboardUserItem>(response),
+            total: unwrapPageMeta(response).total || 0,
+            totalPages: unwrapPageMeta(response).totalPages,
           };
         }}
         getRowKey={(item) => item.id ?? ""}

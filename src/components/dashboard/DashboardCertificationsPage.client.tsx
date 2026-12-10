@@ -7,10 +7,8 @@ import {
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
-import { Button } from "@/components/ui/Button";
 import {
   Dialog,
-  DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -29,6 +27,7 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import { useDashboardGuard } from "./useDashboardGuard";
 import { formatDashboardDate } from "./utils";
+import { Button, DialogContent } from "./ui";
 
 /** 认证申请（来自 userControllerFindApplications） */
 type CertificationApplication = {
@@ -185,7 +184,7 @@ export function DashboardCertificationsPage() {
           return (
             <span
               className={cn(
-                "rounded px-2 py-0.5 text-xs font-medium",
+                "px-2 py-0.5 text-xs font-medium",
                 type === "OFFICIAL" && "bg-info/10 text-info",
                 type === "CREATOR" && "bg-success/10 text-success",
               )}
@@ -272,7 +271,7 @@ export function DashboardCertificationsPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -353,7 +352,7 @@ export function DashboardCertificationsPage() {
                         src={url}
                         width={48}
                         height={48}
-                        className="size-12 rounded-md border border-border object-cover"
+                        className="size-12 object-cover"
                         alt="material"
                       />
                     ))}
@@ -372,23 +371,37 @@ export function DashboardCertificationsPage() {
               type: type === "personal" || type === "enterprise" ? type : undefined,
             },
           });
-          const result = response?.data?.data;
+          // SDK 返回 { data, response }，真实响应体在 response.data
+          const result = (response as { data?: { data?: unknown } })?.data
+            ?.data as
+            | {
+                items?: Array<Record<string, unknown>>;
+                total?: number;
+                page?: number;
+                limit?: number;
+              }
+            | undefined;
+
+          const rawItems = result?.items || [];
+          const total = result?.total || 0;
+          const limit = result?.limit || pageSize || 10;
+
           return {
-            data: (result?.list || []).map((item): CertificationApplication => ({
-              id: item.id,
-              userId: item.user_id,
-              type: item.type,
-              status: item.status,
-              realName: item.real_name,
-              organizationName: item.organization_name,
-              description: item.description,
-              slogan: item.slogan,
-              reviewReason: item.review_reason,
-              reviewedAt: item.reviewed_at,
-              createdAt: item.created_at,
+            data: rawItems.map((item): CertificationApplication => ({
+              id: String(item.id ?? ""),
+              userId: item.userId as string | undefined,
+              type: item.type as CertificationApplication["type"],
+              status: item.status as CertificationApplication["status"],
+              realName: item.realName as string | undefined,
+              organizationName: item.organizationName as string | undefined,
+              description: item.description as string | undefined,
+              slogan: item.slogan as string | undefined,
+              reviewReason: item.reviewReason as string | undefined,
+              reviewedAt: item.reviewedAt as string | undefined,
+              createdAt: item.createdAt as string | undefined,
             })),
-            total: result?.meta?.total || 0,
-            totalPages: result?.meta?.total_pages || 1,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
           };
         }}
         getRowKey={(item) =>
@@ -409,7 +422,7 @@ export function DashboardCertificationsPage() {
         }}
       >
         <DialogContent className="max-w-xl p-0! overflow-hidden">
-          <DialogHeader className="px-6 py-4 mb-0! border-b border-border">
+          <DialogHeader className="mb-0! bg-muted/40 px-6 py-4">
             <DialogTitle className="flex items-center gap-2 text-base">
               <ShieldCheck className="size-5 text-primary" />
               {copy.pages.certifications.title} · #{auditItem?.id ?? "-"}
@@ -461,7 +474,7 @@ export function DashboardCertificationsPage() {
                   <div className="text-muted-foreground">
                     {copy.pages.certifications.fields.description}
                   </div>
-                  <p className="mt-1 whitespace-pre-wrap rounded-lg bg-muted/60 p-3 text-muted-foreground">
+                  <p className="mt-1 whitespace-pre-wrap bg-muted/60 p-3 text-muted-foreground">
                     {auditItem.description}
                   </p>
                 </div>
@@ -478,7 +491,7 @@ export function DashboardCertificationsPage() {
                         src={url}
                         width={64}
                         height={64}
-                        className="size-16 rounded-lg border border-border object-cover"
+                        className="size-16 object-cover"
                         alt="material"
                       />
                     ))}
@@ -495,14 +508,14 @@ export function DashboardCertificationsPage() {
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder={copy.common.auditReasonPlaceholder}
                 rows={3}
-                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus:outline-none focus:ring-primary focus:border-primary hover:border-primary"
+                className="w-full bg-card px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus:outline-none focus:ring-primary"
               />
             </div>
           </div>
-          <DialogFooter className="gap-3 pb-4 px-6 border-t border-border pt-4">
+          <DialogFooter className="gap-3 pb-4 px-6 pt-4">
             <Button
               variant="outline"
-              className="h-7 rounded-full px-2"
+              className="h-7 px-2"
               disabled={auditSubmitting}
               onClick={() => setAuditItem(null)}
             >
@@ -510,7 +523,7 @@ export function DashboardCertificationsPage() {
             </Button>
             <Button
               variant="danger"
-              className="h-7 rounded-full px-2"
+              className="h-7 px-2"
               loading={auditSubmitting}
               onClick={() => handleAudit("REJECTED")}
             >
@@ -518,7 +531,7 @@ export function DashboardCertificationsPage() {
             </Button>
             <Button
               variant="primary"
-              className="h-7 rounded-full px-2"
+              className="h-7 px-2"
               loading={auditSubmitting}
               onClick={() => handleAudit("APPROVED")}
             >

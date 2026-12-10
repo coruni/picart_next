@@ -1,3 +1,5 @@
+"use client";
+
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { ArticleDetail } from "@/types";
 import { getImageUrl, type ImageInfo } from "@/types/image";

@@ -6,10 +6,8 @@ import {
     articleControllerUpdate,
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
-import { Button } from "@/components/ui/Button";
 import {
     Dialog,
-    DialogContent,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -36,7 +34,8 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardArticleItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardCount, formatDashboardDate } from "./utils";
+import { formatDashboardCount, formatDashboardDate, unwrapList, unwrapPageMeta } from "./utils";
+import { Button, DialogContent } from "./ui";
 
 export function DashboardArticlesPage() {
   const router = useRouter();
@@ -196,7 +195,7 @@ export function DashboardArticlesPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -246,9 +245,9 @@ export function DashboardArticlesPage() {
           });
 
           return {
-            data: response?.data?.data?.list || [],
-            total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.total_pages || 1,
+            data: unwrapList<typeof response, DashboardArticleItem>(response),
+            total: unwrapPageMeta(response).total || 0,
+            totalPages: unwrapPageMeta(response).totalPages,
           };
         }}
         getRowKey={(item) => item.id ?? ""}
@@ -270,7 +269,7 @@ export function DashboardArticlesPage() {
         }
       >
         <DialogContent className="max-w-lg p-0!">
-          <DialogHeader className="px-6 py-4 mb-0! border-b border-border">
+          <DialogHeader className="mb-0! bg-muted/40 px-6 py-4">
             <DialogTitle className="flex items-center gap-2 text-sm">
               <FileCheck className="size-4 text-primary" />
               {copy.common.audit}
@@ -278,7 +277,7 @@ export function DashboardArticlesPage() {
           </DialogHeader>
           <div className="py-2 px-4">
             {auditingItem && (
-              <div className="mb-4 rounded-lg border border-border/70 bg-muted/30 px-4 py-3">
+              <div className="mb-4 bg-muted/50 px-4 py-3">
                 <div className="text-sm font-medium text-foreground">
                   {auditingItem.title}
                 </div>
@@ -302,7 +301,7 @@ export function DashboardArticlesPage() {
                 className="min-h-25"
               />
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-lg border border-border/70 bg-muted/30 px-4 py-3">
+            <div className="mt-4 flex items-center justify-between bg-muted/50 px-4 py-3">
               <div className="pr-4">
                 <div className="text-sm font-medium text-foreground">
                   {copy.common.featured}
@@ -321,7 +320,7 @@ export function DashboardArticlesPage() {
           <DialogFooter className="gap-3 pb-4 px-6">
             <Button
               variant="outline"
-              className="h-7 rounded-full px-2"
+              className="h-7 px-2"
               onClick={() => setAuditingItem(null)}
               disabled={auditSubmitting}
             >
@@ -330,7 +329,7 @@ export function DashboardArticlesPage() {
             </Button>
             <Button
               variant="primary"
-              className="h-7 rounded-full px-2"
+              className="h-7 px-2"
               loading={auditSubmitting}
               onClick={() => handleAudit("APPROVED")}
             >

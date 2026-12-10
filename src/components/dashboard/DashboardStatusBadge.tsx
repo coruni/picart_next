@@ -23,7 +23,7 @@ export function DashboardStatusBadge({ value, size = "md" }: DashboardStatusBadg
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center rounded-full border font-medium",
+        "inline-flex items-center justify-center font-medium",
         sizeClasses[size],
         getStatusClassName(value),
       )}

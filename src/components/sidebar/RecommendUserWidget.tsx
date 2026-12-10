@@ -4,7 +4,7 @@ import sloganThumb from "@/assets/images/sidebar/recommend/slogan_thumb.webp";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib";
 import { serverApi } from "@/lib/server-api";
-import { UserList } from "@/types";
+import { RecommendUserList } from "@/types";
 import { Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -15,7 +15,7 @@ import { FollowButtonWithStatus } from "../ui/FollowButtonWithStatus";
 
 // 根据用户数据生成标语
 const getUserSlogan = (
-  user: UserList[number],
+  user: RecommendUserList[number],
   t: (key: string) => string,
 ): string => {
   const articleCount = user.article_count || 0;
@@ -48,11 +48,10 @@ const getUserSlogan = (
 export const RecommendUserWidget = async () => {
   const t = await getTranslations("sidebar");
 
-  let users: UserList = [];
+  let users: RecommendUserList = [];
   try {
-    const { data } = await serverApi.userControllerFindAll({
+    const { data } = await serverApi.userControllerRecommendRandom({
       query: {
-        page: 1,
         limit: 3,
       },
     });
@@ -71,7 +70,7 @@ export const RecommendUserWidget = async () => {
     );
   }
 
-  const userCard = (user: UserList[number]) => {
+  const userCard = (user: RecommendUserList[number]) => {
     const isFollowed = Boolean(user.is_followed);
 
     return (

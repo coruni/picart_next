@@ -10,6 +10,7 @@ import { DashboardProTable } from "./DashboardProTable.client";
 import type { DashboardTableColumn } from "./DashboardTable";
 import type { DashboardPermissionItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
+import { unwrapList } from "./utils";
 
 export function DashboardPermissionsPage() {
   const locale = useLocale();
@@ -55,7 +56,9 @@ export function DashboardPermissionsPage() {
         columns={columns}
         request={async ({ current, pageSize, keyword }) => {
           const response = await permissionControllerFindAll();
-          const rows = response?.data?.data || [];
+          const rows = unwrapList<typeof response, DashboardPermissionItem>(
+            response,
+          );
           const normalizedKeyword =
             typeof keyword === "string" ? keyword.trim().toLowerCase() : "";
           const filteredRows = rows.filter((item) => {

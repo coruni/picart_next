@@ -5,7 +5,7 @@ import { cn } from "@/lib";
 import { MODAL_IDS } from "@/lib/modal-helpers";
 import { useModalStore } from "@/stores";
 import { useUserStore } from "@/stores/useUserStore";
-import { ArticleDetail, ArticleList, UserList } from "@/types";
+import { ArticleDetail, ArticleList, RecommendUserList, UserList } from "@/types";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +14,8 @@ import { Button } from "./Button";
 type Author =
   | ArticleList[number]["author"]
   | ArticleDetail["author"]
-  | UserList[number];
+  | UserList[number]
+  | RecommendUserList[number];
 
 type FollowButtonWithStatusProps = {
   author: Author;

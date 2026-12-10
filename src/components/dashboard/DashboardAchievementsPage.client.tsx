@@ -9,7 +9,6 @@ import {
 } from "@/api";
 import { DropdownMenu } from "@/components/shared";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
-import { Button } from "@/components/ui/Button";
 import { MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useMemo, useState } from "react";
@@ -24,9 +23,13 @@ import { DashboardProTable } from "./DashboardProTable.client";
 import { DashboardStatusBadge } from "./DashboardStatusBadge";
 import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
-import type { DashboardAchievementItem } from "./types";
+import type {
+  DashboardAchievementItem,
+  DashboardDecorationItem,
+} from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardDate } from "./utils";
+import { formatDashboardDate, unwrapList } from "./utils";
+import { Button } from "./ui";
 
 const ACHIEVEMENT_CODE_OPTIONS = [
   { value: "FIRST_ARTICLE", label: "FIRST_ARTICLE" },
@@ -199,7 +202,7 @@ export function DashboardAchievementsPage() {
             },
           });
 
-          const rows = response?.data?.data?.list || [];
+          const rows = unwrapList<typeof response, DashboardDecorationItem>(response);
 
           return [
             { value: "", label: "-" },
@@ -228,7 +231,7 @@ export function DashboardAchievementsPage() {
         searchPlaceholder: copy.filters.achievementPlaceholder,
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
+            <div className="relative size-12 shrink-0 overflow-hidden">
               {item.icon ? (
                 <ImageWithFallback
                   src={item.icon}
@@ -326,7 +329,7 @@ export function DashboardAchievementsPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -458,7 +461,7 @@ export function DashboardAchievementsPage() {
         action={
           <Button
             variant="primary"
-            className="h-7 rounded-full px-2"
+            className="h-7 px-2"
             onClick={() => setCreating(true)}
           >
             <Plus className="mr-2 size-4" />
@@ -476,7 +479,7 @@ export function DashboardAchievementsPage() {
             },
           });
 
-          const rows = response?.data?.data?.list || [];
+          const rows = unwrapList<typeof response, DashboardAchievementItem>(response);
           const start = (current - 1) * pageSize;
 
           return {

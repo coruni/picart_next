@@ -8,7 +8,6 @@ import {
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
-import { Button } from "@/components/ui/Button";
 import { MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useMemo, useState } from "react";
@@ -25,7 +24,8 @@ import type { DashboardTableColumn, DashboardValueEnum } from "./DashboardTable"
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardDecorationItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardDate } from "./utils";
+import { formatDashboardDate, unwrapList, unwrapPageMeta } from "./utils";
+import { Button } from "./ui";
 
 export function DashboardDecorationsPage() {
   const locale = useLocale();
@@ -145,7 +145,7 @@ export function DashboardDecorationsPage() {
         searchPlaceholder: copy.filters.decorationPlaceholder,
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
+            <div className="relative size-12 shrink-0 overflow-hidden">
               {item.image_url ? (
                 <ImageWithFallback
                   src={item.image_url}
@@ -237,7 +237,7 @@ export function DashboardDecorationsPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -371,7 +371,7 @@ export function DashboardDecorationsPage() {
         action={
           <Button
             variant="primary"
-            className="h-7 rounded-full px-2"
+            className="h-7 px-2"
             onClick={() => setCreating(true)}
           >
             <Plus className="mr-2 size-4" />
@@ -392,9 +392,9 @@ export function DashboardDecorationsPage() {
           });
 
           return {
-            data: response?.data?.data?.list || [],
-            total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.total_pages || 1,
+            data: unwrapList<typeof response, DashboardDecorationItem>(response),
+            total: unwrapPageMeta(response).total || 0,
+            totalPages: unwrapPageMeta(response).totalPages,
           };
         }}
         getRowKey={(item) => item.id ?? item.name ?? ""}

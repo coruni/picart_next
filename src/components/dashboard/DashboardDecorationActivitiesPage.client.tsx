@@ -10,7 +10,6 @@ import {
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
-import { Button } from "@/components/ui/Button";
 import { getErrorMessage, showToast } from "@/lib";
 import { MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useLocale } from "next-intl";
@@ -26,9 +25,13 @@ import { DashboardProTable } from "./DashboardProTable.client";
 import { DashboardStatusBadge } from "./DashboardStatusBadge";
 import type { DashboardTableColumn, DashboardValueEnum } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
-import type { DashboardDecorationActivityItem } from "./types";
+import type {
+  DashboardDecorationActivityItem,
+  DashboardDecorationItem,
+} from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardDate } from "./utils";
+import { formatDashboardDate, unwrapList, unwrapPageMeta } from "./utils";
+import { Button } from "./ui";
 
 const ACTIVITY_TYPE_OPTIONS = [
   { value: "LIKE", label: "LIKE" },
@@ -130,7 +133,7 @@ export function DashboardDecorationActivitiesPage() {
             },
           });
 
-          const rows = response?.data?.data?.list || [];
+          const rows = unwrapList<typeof response, DashboardDecorationItem>(response);
 
           return [
             { value: "", label: "-" },
@@ -243,7 +246,7 @@ export function DashboardDecorationActivitiesPage() {
         searchPlaceholder: copy.filters.decorationActivityPlaceholder,
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-card">
+            <div className="relative size-12 shrink-0 overflow-hidden bg-card">
               {item.decoration?.image_url ? (
                 <ImageWithFallback
                   src={item.decoration.image_url}
@@ -375,7 +378,7 @@ export function DashboardDecorationActivitiesPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -505,7 +508,7 @@ export function DashboardDecorationActivitiesPage() {
         action={
           <Button
             variant="primary"
-            className="h-7 rounded-full px-2"
+            className="h-7 px-2"
             onClick={() => setCreating(true)}
             disabled={detailLoading}
           >
@@ -524,13 +527,15 @@ export function DashboardDecorationActivitiesPage() {
             },
           });
 
-          const payload = response?.data?.data;
-          const rows = sortActivities(payload?.list || []);
+          const rows = sortActivities(
+            unwrapList<typeof response, DashboardDecorationActivityItem>(response),
+          );
+          const meta = unwrapPageMeta(response);
 
           return {
             data: rows,
-            total: payload?.meta?.total || rows.length,
-            totalPages: payload?.meta?.total_pages || 1,
+            total: meta.total || rows.length,
+            totalPages: meta.totalPages,
           };
         }}
         getRowKey={(item) => item.id || `${item.name}-${item.start_time}`}

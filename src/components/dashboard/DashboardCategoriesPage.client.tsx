@@ -8,7 +8,6 @@ import {
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
 import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/routing";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { revalidateCacheTags } from "@/lib/revalidate-cache";
@@ -27,7 +26,8 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardCategoryItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardCount, formatDashboardDate } from "./utils";
+import { formatDashboardCount, formatDashboardDate, unwrapList, unwrapPageMeta } from "./utils";
+import { Button } from "./ui";
 
 export function DashboardCategoriesPage() {
   const locale = useLocale();
@@ -118,7 +118,7 @@ export function DashboardCategoriesPage() {
             <div className="flex min-w-0 items-center gap-3">
               <Avatar
                 url={item.avatar || item.cover}
-                className="size-10 shrink-0 rounded-xl"
+                className="size-10 shrink-0"
               />
               <div className="min-w-0">
                 <Link
@@ -211,7 +211,7 @@ export function DashboardCategoriesPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -306,7 +306,7 @@ export function DashboardCategoriesPage() {
         action={
           <Button
             variant="primary"
-            className="h-7 rounded-full px-2"
+            className="h-7 px-2"
             onClick={() => setCreating(true)}
           >
             <Plus className="mr-2 size-4" />
@@ -327,9 +327,9 @@ export function DashboardCategoriesPage() {
           });
 
           return {
-            data: response?.data?.data?.list || [],
-            total: response?.data?.data?.meta?.total || 0,
-            totalPages: response?.data?.data?.meta?.total_pages || 1,
+            data: unwrapList<typeof response, DashboardCategoryItem>(response),
+            total: unwrapPageMeta(response).total || 0,
+            totalPages: unwrapPageMeta(response).totalPages,
           };
         }}
         getRowKey={(item) => item.id ?? item.name ?? ""}
@@ -347,11 +347,11 @@ export function DashboardCategoriesPage() {
                 {item.children.map((child) => (
                   <div
                     key={child.id}
-                    className="flex items-center gap-3 border-b border-border/30 py-3 last:border-b-0"
+                    className="flex items-center gap-3 border-b border-border/60 py-3 last:border-b-0"
                   >
                     <Avatar
                       url={child.avatar || child.cover}
-                      className="size-8 shrink-0 rounded-lg"
+                      className="size-8 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
                       <Link
@@ -391,7 +391,7 @@ export function DashboardCategoriesPage() {
                       trigger={
                         <button
                           type="button"
-                          className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                          className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                         >
                           <MoreHorizontal size={14} />
                         </button>

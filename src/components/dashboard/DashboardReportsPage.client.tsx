@@ -191,7 +191,7 @@ export function DashboardReportsPage() {
             <div className="min-w-0 max-w-[280px]">
               <div className="flex items-center gap-1.5">
                 <span className={cn(
-                  "rounded px-1.5 py-0.5 text-xs font-medium",
+                  "px-1.5 py-0.5 text-xs font-medium",
                   type === "USER" && "bg-blue-100 text-blue-700",
                   type === "ARTICLE" && "bg-green-100 text-green-700",
                   type === "COMMENT" && "bg-purple-100 text-purple-700",
@@ -233,7 +233,7 @@ export function DashboardReportsPage() {
           };
           return (
             <span className={cn(
-              "rounded px-2 py-0.5 text-xs font-medium",
+              "px-2 py-0.5 text-xs font-medium",
               categoryColors[category || ""] || "bg-muted text-muted-foreground"
             )}>
               {category || "-"}
@@ -287,7 +287,7 @@ export function DashboardReportsPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>

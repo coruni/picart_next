@@ -183,6 +183,10 @@ export function ImageWithFallback({
   const isLoaded = status === "loaded";
   const fallbackUrl = status === "error" ? errorUrl : placeholderUrl;
 
+  // 空 src 不渲染 <Image>：Next.js 会把 "" 当作「重新拉取当前页面」，
+  // 既浪费带宽又会在控制台告警。此时仅保留占位层即可。
+  const hasSrc = srcString.trim().length > 0;
+
   const widthNum = typeof width === "number" ? width : Number(width) || 0;
   const heightNum = typeof height === "number" ? height : Number(height) || 0;
   const hasDimensions = widthNum > 0 && heightNum > 0;
@@ -219,7 +223,7 @@ export function ImageWithFallback({
         )}
       >
         {FallbackLayer}
-        {inView && (
+        {inView && hasSrc && (
           <Image
             {...rest}
             src={srcString}
@@ -251,7 +255,7 @@ export function ImageWithFallback({
         style={{ width: widthNum, height: heightNum }}
       >
         {FallbackLayer}
-        {inView && (
+        {inView && hasSrc && (
           <Image
             {...rest}
             src={srcString}
@@ -305,7 +309,7 @@ export function ImageWithFallback({
         />
       )}
 
-      {inView && (
+      {inView && hasSrc && (
         <Image
           {...rest}
           src={srcString}

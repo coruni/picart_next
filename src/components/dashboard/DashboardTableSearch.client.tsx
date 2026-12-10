@@ -1,7 +1,5 @@
 "use client";
 
-import { cn } from "@/lib";
-
 type DashboardTableSearchProps = {
   children: React.ReactNode;
 };
@@ -9,7 +7,5 @@ type DashboardTableSearchProps = {
 export function DashboardTableSearch({
   children,
 }: DashboardTableSearchProps) {
-  return (
-    <div className={cn("border-b border-border px-3 py-3")}>{children}</div>
-  );
+  return <div className="bg-muted/40 px-3 py-3">{children}</div>;
 }

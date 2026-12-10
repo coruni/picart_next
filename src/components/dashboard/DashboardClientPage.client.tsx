@@ -35,7 +35,14 @@ import { DashboardPanel } from "./DashboardPanel";
 import { DashboardStatCards } from "./DashboardStatCards";
 import { DashboardStatusBadge } from "./DashboardStatusBadge";
 import { DashboardTable } from "./DashboardTable";
-import type { DashboardOverviewData } from "./types";
+import type {
+  DashboardArticleItem,
+  DashboardCommentItem,
+  DashboardConfigItem,
+  DashboardOrderItem,
+  DashboardOverviewData,
+  DashboardUserItem,
+} from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
 import {
   compactText,
@@ -43,7 +50,9 @@ import {
   formatDashboardDate,
   getApiErrorStatus,
   getRoleLabels,
-  looksLikeAdminRole
+  looksLikeAdminRole,
+  unwrapList,
+  unwrapPageMeta,
 } from "./utils";
 
 export function DashboardClientPage() {
@@ -149,20 +158,20 @@ export function DashboardClientPage() {
           usersTotal: overviewData?.users?.total || 0,
           articlesTotal: overviewData?.content?.articles || 0,
           commentsTotal: overviewData?.content?.comments || 0,
-          ordersTotal: ordersResponse?.data?.data?.meta?.total || 0,
-          pendingOrdersTotal: pendingOrdersResponse?.data?.data?.length || 0,
-          configsTotal: configsResponse?.data?.data?.length || 0,
+          ordersTotal: unwrapPageMeta(ordersResponse).total,
+          pendingOrdersTotal: unwrapList<typeof pendingOrdersResponse, DashboardOrderItem>(pendingOrdersResponse).length,
+          configsTotal: unwrapList<typeof configsResponse, DashboardConfigItem>(configsResponse).length,
         },
-        users: usersResponse?.data?.data?.list || [],
-        articles: articlesResponse?.data?.data?.list || [],
-        comments: commentsResponse?.data?.data?.list || [],
-        orders: ordersResponse?.data?.data?.list || [],
-        configs: (configsResponse?.data?.data || []).slice(0, 6),
+        users: unwrapList<typeof usersResponse, DashboardUserItem>(usersResponse),
+        articles: unwrapList<typeof articlesResponse, DashboardArticleItem>(articlesResponse),
+        comments: unwrapList<typeof commentsResponse, DashboardCommentItem>(commentsResponse),
+        orders: unwrapList<typeof ordersResponse, DashboardOrderItem>(ordersResponse),
+        configs: unwrapList<typeof configsResponse, DashboardConfigItem>(configsResponse).slice(0, 6),
         publicConfig: publicConfigResponse?.data?.data || null,
         advertisementConfig: advertisementConfigResponse?.data?.data || null,
-        pendingOrderNos: (pendingOrdersResponse?.data?.data || []).map((item: unknown) =>
-          typeof item === "string" ? item : (item as { orderNo?: string }).orderNo || ""
-        ).filter(Boolean),
+        pendingOrderNos: unwrapList<typeof pendingOrdersResponse, DashboardOrderItem>(pendingOrdersResponse)
+          .map((item) => item.order_no || "")
+          .filter(Boolean),
       });
 
       setLoading(false);
@@ -186,42 +195,36 @@ export function DashboardClientPage() {
         label: copy.summary.users,
         value: data.summary.usersTotal,
         icon: ShieldUser,
-        accent: "from-info/18 via-info/8 to-transparent",
       },
       {
         key: "articles",
         label: copy.summary.articles,
         value: data.summary.articlesTotal,
         icon: FileText,
-        accent: "from-member/18 via-member/8 to-transparent",
       },
       {
         key: "comments",
         label: copy.summary.comments,
         value: data.summary.commentsTotal,
         icon: MessageSquareText,
-        accent: "from-success/18 via-success/8 to-transparent",
       },
       {
         key: "orders",
         label: copy.summary.orders,
         value: data.summary.ordersTotal,
         icon: ReceiptText,
-        accent: "from-warning/18 via-warning/8 to-transparent",
       },
       {
         key: "pendingOrders",
         label: copy.summary.pendingOrders,
         value: data.summary.pendingOrdersTotal,
         icon: UserRoundCog,
-        accent: "from-danger/18 via-danger/8 to-transparent",
       },
       {
         key: "configs",
         label: copy.summary.configs,
         value: data.summary.configsTotal,
         icon: FileCog,
-        accent: "from-primary/18 via-primary/8 to-transparent",
       },
     ];
   }, [copy.summary, data]);
@@ -253,16 +256,16 @@ export function DashboardClientPage() {
       description={copy.pages.overview.description}
     >
       {permissionWarning ? (
-        <div className="rounded-lg border border-warning/25 bg-warning/10 px-4 py-3 text-sm text-warning">
+        <div className="bg-warning/10 px-4 py-3 text-sm text-warning">
           {permissionWarning}
         </div>
       ) : null}
 
       <DashboardStatCards items={summaryItems} locale={locale} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         {/* 左侧主要内容区 */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="space-y-4 lg:col-span-2">
           {/* 快捷入口 */}
           <DashboardPanel
             title={copy.sections.moduleShortcuts}
@@ -287,10 +290,10 @@ export function DashboardClientPage() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 transition-all hover:border-primary/30 hover:bg-primary/5 hover:shadow-sm"
+                    className="group flex flex-col gap-2 bg-muted/50 p-4 transition-colors hover:bg-primary/10"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
+                      <div className="flex size-8 items-center justify-center bg-primary/10 text-primary">
                         <Icon className="size-4" />
                       </div>
                       <span className="font-medium text-foreground">{item.label}</span>
@@ -421,7 +424,7 @@ export function DashboardClientPage() {
         </div>
 
         {/* 右侧边栏 */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* 最新评论 */}
           <DashboardPanel
             title={copy.sections.latestComments}
@@ -439,7 +442,7 @@ export function DashboardClientPage() {
                 data.comments.slice(0, 5).map((item) => (
                   <article
                     key={item.id}
-                    className="rounded-lg border border-border bg-background p-3 transition-colors hover:bg-muted/30"
+                    className="bg-muted/50 p-3 transition-colors hover:bg-muted"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-medium text-foreground">
@@ -450,7 +453,7 @@ export function DashboardClientPage() {
                       </span>
                     </div>
                     <div
-                      className="article-summary-html mt-1 line-clamp-2 text-sm text-muted-foreground"
+                      className="article-summary-html dashboard-inline-emoji mt-1 line-clamp-2 overflow-hidden text-sm text-muted-foreground [&_img]:max-h-8 [&_img]:w-auto [&_img]:align-middle [&_p]:m-0"
                       dangerouslySetInnerHTML={{
                         __html: prepareCommentHtmlForDisplay(
                           String(item.content || ""),
@@ -463,7 +466,7 @@ export function DashboardClientPage() {
                   </article>
                 ))
               ) : (
-                <div className="rounded-lg border border-dashed border-border bg-muted/30 py-8 text-center text-sm text-muted-foreground">
+                <div className="bg-muted/40 py-8 text-center text-sm text-muted-foreground">
                   {copy.empty.comments}
                 </div>
               )}
@@ -487,7 +490,7 @@ export function DashboardClientPage() {
                 data.orders.slice(0, 5).map((item) => (
                   <article
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3 transition-colors hover:bg-muted/30"
+                    className="flex items-center justify-between gap-3 bg-muted/50 p-3 transition-colors hover:bg-muted"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium text-foreground">
@@ -506,7 +509,7 @@ export function DashboardClientPage() {
                   </article>
                 ))
               ) : (
-                <div className="rounded-lg border border-dashed border-border bg-muted/30 py-8 text-center text-sm text-muted-foreground">
+                <div className="bg-muted/40 py-8 text-center text-sm text-muted-foreground">
                   {copy.empty.orders}
                 </div>
               )}
@@ -521,7 +524,7 @@ export function DashboardClientPage() {
           >
             <div className="space-y-3">
               {data.publicConfig ? (
-                <article className="rounded-lg border border-border bg-background p-3">
+                <article className="bg-muted/50 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium text-foreground">
                       {overviewText.publicConfig}
@@ -545,7 +548,7 @@ export function DashboardClientPage() {
               ) : null}
 
               {data.advertisementConfig ? (
-                <article className="rounded-lg border border-border bg-background p-3">
+                <article className="bg-muted/50 p-3">
                   <div className="text-sm font-medium text-foreground">
                     {overviewText.advertisement}
                   </div>
@@ -572,7 +575,7 @@ export function DashboardClientPage() {
               ) : null}
 
               {data.pendingOrderNos.length > 0 && (
-                <article className="rounded-lg border border-border bg-background p-3">
+                <article className="bg-muted/50 p-3">
                   <div className="text-sm font-medium text-foreground">
                     {overviewText.pendingQueue}
                   </div>
@@ -580,7 +583,7 @@ export function DashboardClientPage() {
                     {data.pendingOrderNos.slice(0, 3).map((orderNo) => (
                       <div
                         key={orderNo}
-                        className="truncate rounded bg-muted/50 px-2 py-1 text-xs text-muted-foreground font-mono"
+                        className="truncate bg-muted/50 px-2 py-1 text-xs text-muted-foreground font-mono"
                       >
                         {orderNo}
                       </div>
@@ -597,7 +600,7 @@ export function DashboardClientPage() {
               {data.configs.slice(0, 3).map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-lg border border-border bg-background p-3"
+                  className="bg-muted/50 p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium text-foreground">

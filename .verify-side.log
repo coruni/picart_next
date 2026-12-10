@@ -1,0 +1,77 @@
+▲ Next.js 16.2.1 (Turbopack)
+- Local:         http://localhost:3461
+- Network:       http://198.18.0.1:3461
+- Environments: .env
+✓ Ready in 638ms
+- Experiments (use with caution):
+  · optimizePackageImports
+  · serverActions
+
+ GET /en 200 in 4.1s (next.js: 2.6s, proxy.ts: 240ms, generate-params: 711ms, application-code: 1304ms)
+ GET /manifest.webmanifest 200 in 135ms (next.js: 123ms, application-code: 12ms)
+ GET /en 200 in 681ms (next.js: 27ms, proxy.ts: 8ms, generate-params: 18ms, application-code: 646ms)
+[browser] Image with src "http://localhost:3461/_next/static/media/login_widget_right.0uk.wq9r8q0.k.png" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: "auto"' or 'height: "auto"' to maintain the aspect ratio.
+ GET /manifest.webmanifest 200 in 15ms (next.js: 10ms, application-code: 5ms)
+ GET /en/article/c5cfb98f-93c4-47e8-b0f0-49e7c41fc849 200 in 1601ms (next.js: 694ms, proxy.ts: 6ms, application-code: 901ms)
+ GET /manifest.webmanifest 200 in 9ms (next.js: 4ms, application-code: 5ms)
+[browser] Uncaught Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <LoadingBoundary name="c5cfb98f-9..." loading={null}>
+      <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>
+        <RedirectBoundary>
+          <RedirectErrorBoundary router={{...}}>
+            <InnerLayoutRouter url="/en/articl..." tree={[...]} params={{locale:"en", ...}} cacheNode={{rsc:{...}, ...}} ...>
+              <SegmentViewNode type="page" pagePath="[locale]/a...">
+                <SegmentTrieNode>
+                <ArticleDetailPage>
+                  <div className="page-conta...">
+                    <div className="left-conta..." data-auto-translate-article-detail={true}>
+                      <div>
+                      <section className="relative">
+                        <div>
+                        <div>
+                        <div>
+                        <div className="mt-4 px-4 ...">
+                          <div data-auto-translate-content={true}>
+                            <ArticleRichContent html={"<html>\n..."} article={{id:"c5cfb9...", ...}}>
+                              <div ref={{current:null}} className={"ql-edito..."}>
+                                <div
++                                 className="ql-image-wrapper"
+-                                 className={null}
+                                >
+                                  <ImageWithFallback src="https://te..." alt="" className="ql-image" lazy={false} ...>
++                                   <span
++                                     ref={{current:null}}
++                                     className="relative block w-full overflow-hidden ql-image-wrapper-inner"
++                                   >
+-                                   {"\n"}
+                                ...
+                      ...
+                    ...
+              ...
+            ...
+
+    at <unknown> (https://react.dev/link/hydration-mismatch)
+    at span (<anonymous>)
+    at ImageWithFallback (src/components/shared/ImageWithFallback.tsx:284:5)
+    at ArticleDetailPage (src\app\[locale]\article\[id]\page.tsx:339:19)
+  282 |   // Fallback uses a 16:9 aspect ratio as a reasonable placeholder height.
+  283 |   return (
+> 284 |     <span
+      |     ^
+  285 |       ref={wrapperRef}
+  286 |       className={cn("relative block w-full overflow-hidden", wrapperClassName)}
+  287 |     >
+[browser] Image with src "https://testend.cerylab.com/uploads/2026/12/09/ec/e0/ece0136606b6b9d41b8090659daa8e3334734ec77ed3ea6741675aabdc6c14cc-large.jpg" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading

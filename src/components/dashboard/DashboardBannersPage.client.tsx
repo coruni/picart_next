@@ -24,7 +24,7 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardBannerItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardDate } from "./utils";
+import { formatDashboardDate, unwrapList, unwrapPageMeta } from "./utils";
 
 export function DashboardBannersPage() {
   const locale = useLocale();
@@ -92,7 +92,7 @@ export function DashboardBannersPage() {
         searchPlaceholder: copy.filters.bannerTitlePlaceholder,
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/70">
+            <div className="relative size-12 shrink-0 overflow-hidden">
               {item.image_url ? (
                 <ImageWithFallback
                   src={item.image_url}
@@ -171,7 +171,7 @@ export function DashboardBannersPage() {
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                    className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <MoreHorizontal size={16} />
                   </button>
@@ -215,7 +215,7 @@ export function DashboardBannersPage() {
         action={
           <button
             type="button"
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-white transition-colors hover:opacity-90"
+            className="inline-flex h-8 items-center justify-center gap-1.5 bg-primary px-4 text-sm font-medium text-white transition-colors hover:opacity-90"
             onClick={() => setIsCreating(true)}
           >
             <Plus size={16} />
@@ -234,7 +234,7 @@ export function DashboardBannersPage() {
             },
           });
 
-          const rows = response?.data?.data?.list || [];
+          const rows = unwrapList<typeof response, DashboardBannerItem>(response);
           const normalizedKeyword =
             typeof keyword === "string" ? keyword.trim().toLowerCase() : "";
           const filteredRows = rows.filter((item) => {
@@ -254,8 +254,8 @@ export function DashboardBannersPage() {
 
           return {
             data: filteredRows,
-            total: response?.data?.data?.meta?.total || filteredRows.length,
-            totalPages: Number(response?.data?.data?.meta?.total_pages || 1),
+            total: unwrapPageMeta(response).total || filteredRows.length,
+            totalPages: unwrapPageMeta(response).totalPages,
           };
         }}
         getRowKey={(item) =>

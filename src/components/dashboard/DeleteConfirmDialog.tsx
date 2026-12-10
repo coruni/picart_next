@@ -1,14 +1,13 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
 import {
   Dialog,
-  DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/Dialog";
 import { AlertTriangle } from "lucide-react";
+import { Button, DialogContent } from "./ui";
 
 interface DeleteConfirmDialogProps {
   open: boolean;
@@ -34,19 +33,18 @@ export function DeleteConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg p-0!">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-red-400">
-            <AlertTriangle className="h-5 w-5" />
+        <DialogHeader className="mb-0! bg-muted/40 px-6 py-4">
+          <DialogTitle className="flex items-center gap-2 text-danger">
+            <AlertTriangle className="size-4" />
             {title}
           </DialogTitle>
         </DialogHeader>
-        <div className="py-4 px-6">
+        <div className="px-6 py-5">
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
-        <DialogFooter className="px-4 pb-4 gap-4!">
+        <DialogFooter className="gap-2 px-6 pb-5">
           <Button
             variant="outline"
-            className="rounded-full"
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
@@ -55,7 +53,6 @@ export function DeleteConfirmDialog({
           <Button
             variant="danger"
             onClick={onConfirm}
-            className="rounded-full"
             loading={loading}
           >
             {confirmText}

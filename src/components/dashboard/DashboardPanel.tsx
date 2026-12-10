@@ -34,33 +34,19 @@ export function DashboardPanel({
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
 
   return (
-    <section
-      className={cn(
-        "overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm",
-        "transition-all duration-200",
-        "hover:border-border hover:shadow-md",
-        className,
-      )}
-    >
+    <section className={cn("overflow-hidden bg-card", className)}>
       {headerExtra ? (
-        <div
-          className={cn(
-            "border-b border-border/70 bg-card",
-            headerClassName,
-          )}
-        >
-          {headerExtra}
-        </div>
+        <div className={cn("bg-card", headerClassName)}>{headerExtra}</div>
       ) : (
         <div
           className={cn(
-            "flex items-center justify-between gap-4 border-b border-border/70 bg-card px-4 py-3.5",
-            collapsible && "cursor-pointer hover:bg-muted/30",
+            "flex items-center justify-between gap-4 bg-card px-4 py-3.5",
+            collapsible && "cursor-pointer hover:bg-muted/40",
             headerClassName,
           )}
           onClick={collapsible ? () => setIsCollapsed(!isCollapsed) : undefined}
         >
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               {title ? (
                 <h2 className="text-sm font-semibold tracking-tight text-foreground">
@@ -87,16 +73,16 @@ export function DashboardPanel({
       )}
       <div
         className={cn(
-          "transition-all duration-200 flex min-h-0 flex-col",
+          "flex min-h-0 flex-col transition-all duration-200",
           isCollapsed ? "max-h-0 overflow-hidden opacity-0" : "flex-1 opacity-100",
         )}
       >
         <div className={cn("px-4 py-4", contentClassName)}>
           {loading ? (
             <div className="space-y-3">
-              <div className="h-4 w-1/3 bg-muted rounded animate-pulse" />
-              <div className="h-4 w-1/2 bg-muted rounded animate-pulse" />
-              <div className="h-4 w-2/3 bg-muted rounded animate-pulse" />
+              <div className="h-4 w-1/3 animate-pulse bg-muted" />
+              <div className="h-4 w-1/2 animate-pulse bg-muted" />
+              <div className="h-4 w-2/3 animate-pulse bg-muted" />
             </div>
           ) : (
             children

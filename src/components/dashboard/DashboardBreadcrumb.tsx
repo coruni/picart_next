@@ -43,7 +43,7 @@ export function DashboardBreadcrumb({ pathname }: DashboardBreadcrumbProps) {
       {isOverview ? null : (
         <>
           <ChevronRight
-            className="size-3.5 shrink-0 text-border"
+            className="size-3.5 shrink-0 text-muted-foreground/40"
             aria-hidden="true"
           />
           <span className="truncate font-medium text-foreground">{label}</span>

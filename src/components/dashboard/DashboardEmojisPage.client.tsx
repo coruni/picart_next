@@ -8,15 +8,12 @@ import {
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
-import { Button } from "@/components/ui/Button";
 import {
   Dialog,
-  DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/Dialog";
-import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
 import { MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -29,6 +26,7 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import { useDashboardGuard } from "./useDashboardGuard";
 import { formatDashboardDate } from "./utils";
+import { Button, Input, DialogContent } from "./ui";
 
 type EmojiItem = {
   id: string;
@@ -43,6 +41,21 @@ type EmojiItem = {
   height?: number;
   fileSize?: number;
   mimeType?: string;
+  useCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+/** 线上 /emoji 返回的分组项结构（字段已是 camelCase） */
+type EmojiGroupItem = {
+  id?: string | number;
+  name?: string;
+  url?: string;
+  code?: string;
+  type?: string;
+  category?: string;
+  tags?: string;
+  isPublic?: boolean;
   useCount?: number;
   createdAt?: string;
   updatedAt?: string;
@@ -70,7 +83,7 @@ export function DashboardEmojisPage() {
         searchPlaceholder: copy.filters.emojiPlaceholder,
         render: (item) => (
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-muted">
+            <div className="relative size-10 shrink-0 overflow-hidden bg-muted">
               {item.url ? (
                 <ImageWithFallback
                   src={item.url}
@@ -167,7 +180,7 @@ export function DashboardEmojisPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -251,7 +264,6 @@ export function DashboardEmojisPage() {
         action={
           <Button
             variant="primary"
-            className="rounded-full"
             onClick={() => setCreatingItem(true)}
           >
             <Plus size={16} className="mr-1" />
@@ -269,24 +281,36 @@ export function DashboardEmojisPage() {
             },
           });
 
-          const data = response?.data?.data;
-          const items: EmojiItem[] = (data?.list || []).flatMap((item) => item.id ? [{
-            id: item.id,
-            name: item.name || "",
-            url: item.url?.origin || "",
-            code: item.code,
-            type: item.type === "system" ? "system" : "user",
-            category: item.category,
-            tags: item.tags,
-            isPublic: item.is_public ?? false,
-            useCount: item.use_count,
-            updatedAt: item.updated_at,
-          }] : []);
+          const data = (response as { data?: { data?: unknown } })?.data?.data as
+            | { groups?: Array<{ items?: EmojiGroupItem[] }>; total?: number }
+            | undefined;
+          // 线上返回 { groups: [{ name, count, items }], groupCount, total }
+          const groups = data?.groups || [];
+          const items: EmojiItem[] = groups
+            .flatMap((group) => group.items || [])
+            .flatMap((item) =>
+              item.id
+                ? [
+                    {
+                      id: String(item.id),
+                      name: item.name || "",
+                      url: item.url || "",
+                      code: item.code || "",
+                      type: item.type === "system" ? "system" : "user",
+                      category: item.category || "",
+                      tags: item.tags || "",
+                      isPublic: item.isPublic ?? false,
+                      useCount: item.useCount ?? 0,
+                      updatedAt: item.updatedAt,
+                    },
+                  ]
+                : [],
+            );
 
           return {
             data: items,
-            total: data?.meta?.total || 0,
-            totalPages: data?.meta?.total_pages || 1,
+            total: data?.total || items.length,
+            totalPages: 1,
           };
         }}
         getRowKey={(item) => item.id}
@@ -371,7 +395,7 @@ function EmojiEditDialog({
         <div className="space-y-4 px-6 py-4">
           {item?.url && (
             <div className="flex items-center justify-center">
-              <div className="relative size-20 overflow-hidden rounded-lg bg-muted">
+              <div className="relative size-20 overflow-hidden bg-muted">
                 <ImageWithFallback
                   src={item.url}
                   alt={item.name}
@@ -425,7 +449,6 @@ function EmojiEditDialog({
         <DialogFooter className="px-4 pb-4 gap-4!">
           <Button
             variant="outline"
-            className="rounded-full"
             onClick={() => onOpenChange(null)}
             disabled={loading}
           >
@@ -433,7 +456,6 @@ function EmojiEditDialog({
           </Button>
           <Button
             variant="primary"
-            className="rounded-full"
             onClick={handleSubmit}
             loading={loading}
           >
@@ -532,7 +554,7 @@ function EmojiCreateDialog({
             </label>
             <div className="flex flex-col items-center gap-3">
               {previewUrl ? (
-                <div className="relative size-20 overflow-hidden rounded-lg bg-muted">
+                <div className="relative size-20 overflow-hidden bg-muted">
                   <ImageWithFallback
                     src={previewUrl}
                     alt="Preview"
@@ -541,11 +563,11 @@ function EmojiCreateDialog({
                   />
                 </div>
               ) : (
-                <div className="flex size-20 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                <div className="flex size-20 items-center justify-center bg-muted text-muted-foreground">
                   <span className="text-xs">未选择</span>
                 </div>
               )}
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-primary px-4 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white">
+              <label className="inline-flex cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white">
                 <span>{file ? "更换图片" : "选择图片"}</span>
                 <input
                   type="file"
@@ -604,7 +626,6 @@ function EmojiCreateDialog({
         <DialogFooter className="gap-4! px-4 pb-4">
           <Button
             variant="outline"
-            className="rounded-full"
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
@@ -612,7 +633,6 @@ function EmojiCreateDialog({
           </Button>
           <Button
             variant="primary"
-            className="rounded-full"
             onClick={handleSubmit}
             loading={loading}
             disabled={!file || !name}

@@ -1,8 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { useLocale } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getDashboardCopy } from "./copy";
@@ -14,6 +11,7 @@ import {
   type ExpandableConfig,
 } from "./DashboardTable";
 import { DashboardTableToolbar } from "./DashboardTableToolbar.client";
+import { Button, Input, Select } from "./ui";
 
 type DashboardProTableRequestParams = {
   current: number;
@@ -275,7 +273,7 @@ export function DashboardProTable<T>({
                     label: item.text,
                   }))}
                   placeholder={column.searchPlaceholder || column.header}
-                  className="h-9"
+                  className="h-9 bg-muted"
                 />
               );
             }
@@ -292,7 +290,7 @@ export function DashboardProTable<T>({
                   }))
                 }
                 placeholder={column.searchPlaceholder || column.header}
-                className="h-9 flex-1"
+                className="h-9 flex-1 bg-muted"
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
                     setPage(1);
@@ -308,7 +306,7 @@ export function DashboardProTable<T>({
           <Button
             type="button"
             variant="ghost"
-            className="h-7 rounded-full border border-border/70 px-4 text-sm text-muted-foreground hover:text-foreground"
+            className="h-7 px-4 text-sm text-muted-foreground hover:text-foreground"
             onClick={() => {
               setDraftQueryValues(initialQueryValues);
               setQueryValues(initialQueryValues);
@@ -320,7 +318,7 @@ export function DashboardProTable<T>({
           <Button
             type="button"
             variant="primary"
-            className="h-7 rounded-full px-4 text-sm"
+            className="h-7 px-4 text-sm"
             onClick={() => {
               setPage(1);
               setQueryValues(draftQueryValues);
@@ -332,7 +330,7 @@ export function DashboardProTable<T>({
             <Button
               type="button"
               variant="ghost"
-              className="h-7 rounded-full px-4 text-sm text-primary hover:bg-primary/10"
+              className="h-7 px-4 text-sm text-primary hover:bg-primary/10"
               onClick={() => setQueryExpanded((value) => !value)}
               aria-expanded={queryExpanded}
             >
@@ -376,7 +374,7 @@ export function DashboardProTable<T>({
       }
     >
       {error ? (
-        <div className="flex min-h-40 items-center justify-center rounded-xl border border-dashed border-border/70 px-4">
+        <div className="flex min-h-40 items-center justify-center px-4">
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="text-sm text-muted-foreground">
               {copy.common.noPermission}
@@ -384,7 +382,7 @@ export function DashboardProTable<T>({
             <Button
               type="button"
               variant="ghost"
-              className="h-7 rounded-full border border-border/70 px-4 text-sm text-muted-foreground hover:text-foreground"
+              className="h-7 px-4 text-sm text-muted-foreground hover:text-foreground"
               onClick={() => setReloadKey((current) => current + 1)}
             >
               {copy.common.retry}

@@ -9,10 +9,8 @@ import {
     roleControllerUpdate,
 } from "@/api";
 import { DropdownMenu, type MenuItem } from "@/components/shared";
-import { Button } from "@/components/ui/Button";
 import {
     Dialog,
-    DialogContent,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -30,7 +28,8 @@ import type { DashboardTableColumn } from "./DashboardTable";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
 import type { DashboardPermissionItem, DashboardRoleItem } from "./types";
 import { useDashboardGuard } from "./useDashboardGuard";
-import { formatDashboardDate } from "./utils";
+import { formatDashboardDate, unwrapList, unwrapPageMeta } from "./utils";
+import { Button, DialogContent } from "./ui";
 
 export function DashboardRolesPage() {
   const locale = useLocale();
@@ -72,7 +71,7 @@ export function DashboardRolesPage() {
     setPermissionsLoading(true);
     try {
       const response = await permissionControllerFindAll();
-      const data = response?.data?.data || [];
+      const data = unwrapList<typeof response, DashboardPermissionItem>(response);
       setPermissions(data);
     } catch (error) {
       console.error("Failed to load permissions:", error);
@@ -212,7 +211,7 @@ export function DashboardRolesPage() {
               trigger={
                 <button
                   type="button"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <MoreHorizontal size={16} />
                 </button>
@@ -277,7 +276,7 @@ export function DashboardRolesPage() {
         action={
           <Button
             variant="primary"
-            className="h-7 rounded-full px-2"
+            className="h-7 px-2"
             onClick={() => setCreating(true)}
           >
             <Plus className="mr-2 size-4" />
@@ -297,9 +296,9 @@ export function DashboardRolesPage() {
           });
 
           return {
-            data: response?.data?.data?.list || [],
-            total: response?.data?.data?.meta?.total || 0,
-            totalPages: Number(response?.data?.data?.meta?.total_pages || 1),
+            data: unwrapList<typeof response, DashboardRoleItem>(response),
+            total: unwrapPageMeta(response).total || 0,
+            totalPages: unwrapPageMeta(response).totalPages,
           };
         }}
         getRowKey={(item) => item.id ?? item.name ?? ""}
@@ -378,7 +377,7 @@ export function DashboardRolesPage() {
         }}
       >
         <DialogContent className="max-w-2xl max-h-[80vh] p-0! overflow-hidden">
-          <DialogHeader className="px-6 py-4 mb-0! border-b border-border">
+          <DialogHeader className="mb-0! bg-muted/40 px-6 py-4">
             <DialogTitle className="flex items-center gap-2 text-base">
               <Shield className="size-5 text-primary" />
               {copy.pages.permissions.title} ·{" "}
@@ -399,14 +398,14 @@ export function DashboardRolesPage() {
                 {permissions.map((permission) => (
                   <div
                     key={permission.id}
-                    className="flex items-start gap-3 p-3 rounded-lg border border-border/70 hover:border-primary/30 hover:bg-primary/5 transition-colors cursor-pointer"
+                    className="flex items-start gap-3 p-3 hover:bg-primary/5 transition-colors cursor-pointer"
                     onClick={() => permission.id && handleTogglePermission(permission.id)}
                   >
                     <input
                       type="checkbox"
                       checked={Boolean(permission.id && selectedPermissions.includes(permission.id))}
                       onChange={() => {}}
-                      className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                      className="mt-0.5 h-4 w-4 text-primary focus:ring-primary"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-foreground truncate">
@@ -423,10 +422,10 @@ export function DashboardRolesPage() {
               </div>
             )}
           </div>
-          <DialogFooter className="gap-3 pb-4 px-6 border-t border-border pt-4">
+          <DialogFooter className="gap-3 pb-4 px-6 pt-4">
             <Button
               variant="outline"
-              className="h-7 rounded-full px-2"
+              className="h-7 px-2"
               onClick={() => setEditingPermissionsItem(null)}
               disabled={permissionsSubmitting}
             >
@@ -434,7 +433,7 @@ export function DashboardRolesPage() {
             </Button>
             <Button
               variant="primary"
-              className="h-7 rounded-full px-2"
+              className="h-7 px-2"
               loading={permissionsSubmitting}
               onClick={handleSavePermissions}
             >

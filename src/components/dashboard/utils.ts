@@ -14,6 +14,94 @@ export function getApiErrorStatus(error: unknown) {
   return value.status || value.response?.status || value.error?.status || null;
 }
 
+/**
+ * 解包后端分页响应。
+ *
+ * SDK（@hey-api/client-fetch）返回的是 `{ data, response }` 包装，
+ * 其中 `data` 才是后端响应体 `{ code, message, data }`，
+ * 列表数据实际落在 `body.data.data`（分页）或 `body.data`（纯数组）。
+ *
+ * 仓库里生成的 openapi 类型写的是 `data.list`，与线上不一致，
+ * 因此这里逐层向下试探，兼容多种形态，避免列表恒为空。
+ */
+export function unwrapList<TResponse, TItem = unknown>(
+  response: TResponse,
+): TItem[] {
+  const body = (response as { data?: unknown } | null | undefined)?.data;
+
+  if (!body) {
+    return [];
+  }
+
+  // body 本身就是数组（部分接口直接返回数组）
+  if (Array.isArray(body)) {
+    return body as TItem[];
+  }
+
+  if (typeof body !== "object") {
+    return [];
+  }
+
+  const payload = (body as Record<string, unknown>).data;
+
+  // body.data 是数组：{ code, message, data: T[] }
+  if (Array.isArray(payload)) {
+    return payload as TItem[];
+  }
+
+  if (payload && typeof payload === "object") {
+    const record = payload as Record<string, unknown>;
+
+    // body.data.data 是数组：{ code, message, data: { data: T[], meta } }
+    if (Array.isArray(record.data)) {
+      return record.data as TItem[];
+    }
+
+    // body.data.list 是数组：openapi 声明的形态
+    if (Array.isArray(record.list)) {
+      return record.list as TItem[];
+    }
+
+    // body.data.items 是数组：认证申请等接口
+    if (Array.isArray(record.items)) {
+      return record.items as TItem[];
+    }
+  }
+
+  return [];
+}
+
+/**
+ * 解包分页元信息。
+ *
+ * 元信息可能位于 `body.data.meta`（分页接口）或 `body` 本身
+ * （认证接口返回 `{ items, total, page, limit }`），
+ * 字段名同时兼容 snake_case 与 camelCase。
+ */
+export function unwrapPageMeta(response: unknown) {
+  const body = (response as { data?: unknown })?.data as
+    | Record<string, unknown>
+    | undefined;
+
+  const payload = body?.data;
+  const meta =
+    payload && typeof payload === "object" && !Array.isArray(payload)
+      ? ((payload as Record<string, unknown>).meta as
+          | Record<string, unknown>
+          | undefined)
+      : undefined;
+
+  const source = meta && typeof meta === "object" ? meta : (body ?? {});
+  const total = Number(source.total);
+  const totalPages = Number(source.totalPages ?? source.total_pages);
+
+  return {
+    total: Number.isFinite(total) ? total : 0,
+    totalPages: Number.isFinite(totalPages) && totalPages > 0 ? totalPages : 1,
+  };
+}
+
+
 export function formatDashboardDate(value?: string | null) {
   if (!value) {
     return "-";
@@ -34,7 +122,14 @@ export function getStatusLabel(
     return "-";
   }
 
-  return dictionary[value] || value;
+  // 后端返回大写枚举（PUBLISHED / INACTIVE），字典里也存了部分小写键（active / public），
+  // 因此大小写两种写法都要尝试，不能命中时再回退原始值。
+  return (
+    dictionary[value] ||
+    dictionary[String(value).toUpperCase()] ||
+    dictionary[String(value).toLowerCase()] ||
+    value
+  );
 }
 
 export function getStatusClassName(value?: string | boolean | null) {
@@ -46,11 +141,11 @@ export function getStatusClassName(value?: string | boolean | null) {
       : String(value || "").toUpperCase();
 
   if (normalized === "PUBLISHED" || normalized === "PAID" || normalized === "ACTIVE") {
-    return "border-success/25 bg-success/10 text-success";
+    return "bg-success/10 text-success";
   }
 
   if (normalized === "PENDING" || normalized === "PROCESSING" || normalized === "DRAFT") {
-    return "border-warning/25 bg-warning/10 text-warning";
+    return "bg-warning/10 text-warning";
   }
 
   if (
@@ -61,26 +156,26 @@ export function getStatusClassName(value?: string | boolean | null) {
     normalized === "INACTIVE" ||
     normalized === "PRIVATE"
   ) {
-    return "border-danger/25 bg-danger/10 text-danger";
+    return "bg-danger/10 text-danger";
   }
 
   if (normalized === "UNDER_REVIEW") {
-    return "border-info/25 bg-info/10 text-info";
+    return "bg-info/10 text-info";
   }
 
   if (normalized === "APPROVED") {
-    return "border-success/25 bg-success/10 text-success";
+    return "bg-success/10 text-success";
   }
 
   if (normalized === "REVOKED") {
-    return "border-border bg-muted text-muted-foreground";
+    return "bg-muted text-muted-foreground";
   }
 
   if (normalized === "RESOLVED" || normalized === "PUBLIC") {
-    return "border-info/25 bg-info/10 text-info";
+    return "bg-info/10 text-info";
   }
 
-  return "border-border bg-muted text-muted-foreground";
+  return "bg-muted text-muted-foreground";
 }
 
 export function getRoleLabels(
@@ -170,7 +265,8 @@ export function normalizePendingOrderNos(value: unknown) {
       }
 
       if (isRecord(item)) {
-        const orderNo = item.orderNo;
+        // 后端 DtoOrderDto 返回 snake_case 的 order_no
+        const orderNo = item.order_no ?? item.orderNo;
         if (typeof orderNo === "string" && orderNo) {
           return orderNo;
         }

@@ -76,7 +76,7 @@ export function DashboardTableToolbar<T>({
   ];
 
   const toolButtonClass =
-    "inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground";
+    "inline-flex h-7 w-7 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 
   return (
     <div className="flex items-center justify-between gap-3 px-2.5 py-2">
@@ -108,13 +108,13 @@ export function DashboardTableToolbar<T>({
           </button>
 
           {densityOpen ? (
-            <div className="absolute right-0 top-full z-20 mt-1 w-28 rounded-lg border border-border bg-card p-1 shadow-sm">
+            <div className="absolute top-full right-0 z-20 mt-1 w-28 bg-card p-1 shadow-lg">
               {densityOptions.map((option) => (
                 <button
                   key={option.value}
                   type="button"
                   className={cn(
-                    "flex w-full items-center rounded-md px-2 py-1.5 text-xs text-left transition-colors hover:bg-foreground/[0.04]",
+                    "flex w-full items-center px-2 py-1.5 text-xs text-left transition-colors hover:bg-muted",
                     density === option.value && "text-primary",
                   )}
                   onClick={() => {
@@ -143,14 +143,14 @@ export function DashboardTableToolbar<T>({
           </button>
 
           {columnOpen ? (
-            <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-lg border border-border bg-card p-1 shadow-sm">
+            <div className="absolute top-full right-0 z-20 mt-1 w-40 bg-card p-1 shadow-lg">
               {columns.map((column) => {
                 const hidden = hiddenColumnKeys.includes(column.key);
                 return (
                   <button
                     key={column.key}
                     type="button"
-                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-left transition-colors hover:bg-foreground/[0.04]"
+                    className="flex w-full items-center gap-2 px-2 py-1.5 text-xs text-left transition-colors hover:bg-muted"
                     onClick={() => onToggleColumn(column.key)}
                   >
                     <Columns3 className={cn("size-3.5", hidden && "opacity-40")} />
