@@ -1,7 +1,8 @@
-diff --git a/dist/viewer.common.js b/dist/viewer.common.js
---- a/dist/viewer.common.js
-+++ b/dist/viewer.common.js
-@@ -953,10 +953,19 @@ var render = {
+diff --git a/node_modules/viewerjs/dist/viewer.common.js b/node_modules/viewerjs/dist/viewer.common.js
+index f4f804a..2d56fd7 100644
+--- a/node_modules/viewerjs/dist/viewer.common.js
++++ b/node_modules/viewerjs/dist/viewer.common.js
+@@ -1084,10 +1084,19 @@ var render = {
      this.initialBodyComputedPaddingRight = window.getComputedStyle(body).paddingRight;
    },
    initContainer: function initContainer() {
@@ -25,10 +26,11 @@ diff --git a/dist/viewer.common.js b/dist/viewer.common.js
    },
    initViewer: function initViewer() {
      var options = this.options,
-diff --git a/dist/viewer.esm.js b/dist/viewer.esm.js
---- a/dist/viewer.esm.js
-+++ b/dist/viewer.esm.js
-@@ -951,10 +951,19 @@ var render = {
+diff --git a/node_modules/viewerjs/dist/viewer.esm.js b/node_modules/viewerjs/dist/viewer.esm.js
+index ee299e6..5f52a00 100644
+--- a/node_modules/viewerjs/dist/viewer.esm.js
++++ b/node_modules/viewerjs/dist/viewer.esm.js
+@@ -1082,10 +1082,19 @@ var render = {
      this.initialBodyComputedPaddingRight = window.getComputedStyle(body).paddingRight;
    },
    initContainer: function initContainer() {
@@ -52,10 +54,11 @@ diff --git a/dist/viewer.esm.js b/dist/viewer.esm.js
    },
    initViewer: function initViewer() {
      var options = this.options,
-diff --git a/dist/viewer.js b/dist/viewer.js
---- a/dist/viewer.js
-+++ b/dist/viewer.js
-@@ -957,10 +957,19 @@
+diff --git a/node_modules/viewerjs/dist/viewer.js b/node_modules/viewerjs/dist/viewer.js
+index 392c69f..1bdfa91 100644
+--- a/node_modules/viewerjs/dist/viewer.js
++++ b/node_modules/viewerjs/dist/viewer.js
+@@ -1088,10 +1088,19 @@
        this.initialBodyComputedPaddingRight = window.getComputedStyle(body).paddingRight;
      },
      initContainer: function initContainer() {
