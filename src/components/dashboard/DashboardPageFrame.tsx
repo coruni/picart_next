@@ -18,7 +18,7 @@ export function DashboardPageFrame({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-4 md:px-5",
+        "mx-auto flex w-full max-w-[1800px] flex-col gap-4 px-2 py-3 md:px-3",
         className,
       )}
     >

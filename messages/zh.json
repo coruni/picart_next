@@ -98,7 +98,11 @@
     "passwordError": "用户名或者密码错误",
     "orLoginWith": "或使用以下方式登录",
     "githubLogin": "使用 GitHub 登录",
-    "githubNotConfigured": "GitHub 登录未配置"
+    "githubNotConfigured": "GitHub 登录未配置",
+    "qqLogin": "使用 QQ 登录",
+    "qqNotConfigured": "QQ 登录未配置",
+    "wechatLogin": "使用微信登录",
+    "wechatNotConfigured": "微信登录未配置"
   },
   "oauth": {
     "title": "GitHub 登录",

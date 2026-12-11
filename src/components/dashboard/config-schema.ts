@@ -966,6 +966,9 @@ export function inferConfigType(key: string): ConfigValueType {
   if (
     lowerKey.endsWith("_mode") ||
     lowerKey.endsWith("_provider") ||
+    lowerKey.endsWith("_driver") ||
+    lowerKey.endsWith("_storage") ||
+    lowerKey.endsWith("_disk") ||
     (lowerKey.endsWith("_type") && !lowerKey.includes("_biz")) ||
     lowerKey.endsWith("_method") ||
     lowerKey.endsWith("_strategy") ||
@@ -1071,6 +1074,19 @@ export function inferConfigOptions(key: string): ConfigOption[] | undefined {
     ];
   }
 
+  // 存储驱动（storage_driver）：local 本地磁盘 / s3 对象存储
+  if (lowerKey === "storage_driver" || lowerKey.endsWith("_storage_driver")) {
+    return [
+      { value: "local", label: "本地存储（local）" },
+      { value: "s3", label: "对象存储 S3（s3）" },
+    ];
+  }
+
+  // 上传/存储目录归属
+  if (lowerKey.endsWith("_storage_dir") || lowerKey.endsWith("_upload_dir")) {
+    return undefined;
+  }
+
   // 广告位置
   if (lowerKey.includes("ad_") && lowerKey.includes("_position")) {
     return [
@@ -1106,6 +1122,9 @@ export function inferConfigGroup(key: string): string {
   if (lowerKey.startsWith("invite_")) return "invite";
   if (lowerKey.startsWith("commission_")) return "commission";
   if (lowerKey.startsWith("favorite_")) return "favorite";
+  if (lowerKey.startsWith("storage_")) return "storage";
+  if (lowerKey.startsWith("upload_")) return "storage";
+  if (lowerKey.startsWith("s3_")) return "storage";
   if (lowerKey.startsWith("maintenance")) return "system";
 
   return "other";
@@ -2264,7 +2283,187 @@ export const CONFIG_SCHEMA_MAP: Record<string, ConfigSchema> = {
     sort: 3,
     ui: { min: 0, max: 1, step: 0.01 },
   },
+
+  // ==================== 存储配置 ====================
+  "storage_driver": {
+    key: "storage_driver",
+    label: "存储驱动",
+    description: "上传文件的存储后端，local 存本机磁盘，s3 存对象存储",
+    type: "select",
+    defaultValue: "local",
+    public: false,
+    group: "storage",
+    sort: 1,
+    ui: {
+      options: [
+        { value: "local", label: "本地存储（local）" },
+        { value: "s3", label: "对象存储 S3（s3）" },
+      ],
+      width: "half",
+    },
+  },
+  "storage_local_dir": {
+    key: "storage_local_dir",
+    label: "本地存储根目录",
+    description: "local 驱动下上传文件写入的磁盘目录",
+    type: "string",
+    defaultValue: "/uploads",
+    public: false,
+    group: "storage",
+    sort: 2,
+    ui: {
+      placeholder: "/uploads",
+      prefix: "/",
+      width: "half",
+    },
+    // 仅 local 驱动需要填写
+    when: { key: "storage_driver", operator: "eq", value: "local" },
+  },
+
+  // ==================== S3 对象存储（启动期配置，只读） ====================
+  // 后端把 s3_* 列入 ConfigStartupOnlyKeys：minio client 在启动期按这些值创建，
+  // 改库不生效，四个写入口（POST/PATCH/批量/业务直写）一律拒绝。
+  // 因此这里全部 readOnly —— 运维只能在环境变量 / config.yaml 里改，改完重启。
+  "s3_endpoint": {
+    key: "s3_endpoint",
+    label: "S3 Endpoint",
+    description:
+      "对象存储服务端点，不带协议前缀（如 minio.example.com:9000）。启动期配置：改环境变量 S3_ENDPOINT 后重启服务生效",
+    type: "string",
+    defaultValue: "",
+    public: false,
+    group: "storage",
+    sort: 10,
+    ui: {
+      placeholder: "minio.example.com:9000",
+      readOnly: true,
+      width: "half",
+    },
+  },
+  "s3_bucket": {
+    key: "s3_bucket",
+    label: "S3 Bucket",
+    description:
+      "存放上传文件的存储桶名称。启动期配置：改环境变量 S3_BUCKET 后重启服务生效",
+    type: "string",
+    defaultValue: "",
+    public: false,
+    group: "storage",
+    sort: 11,
+    ui: {
+      placeholder: "picart",
+      readOnly: true,
+      width: "half",
+    },
+  },
+  "s3_region": {
+    key: "s3_region",
+    label: "S3 Region",
+    description:
+      "存储桶所在地域，MinIO 可随意填（未配置时默认 us-east-1）。启动期配置：改环境变量 S3_REGION 后重启服务生效",
+    type: "string",
+    defaultValue: "",
+    public: false,
+    group: "storage",
+    sort: 12,
+    ui: {
+      placeholder: "us-east-1",
+      readOnly: true,
+      width: "half",
+    },
+  },
+  "s3_access_key": {
+    key: "s3_access_key",
+    label: "S3 Access Key",
+    description:
+      "对象存储访问密钥 ID（敏感项，服务端恒返回打码值）。启动期配置：改环境变量 S3_ACCESS_KEY 后重启服务生效",
+    type: "password",
+    defaultValue: "",
+    public: false,
+    group: "storage",
+    sort: 13,
+    ui: {
+      readOnly: true,
+      width: "half",
+    },
+  },
+  "s3_secret_key": {
+    key: "s3_secret_key",
+    label: "S3 Secret Key",
+    description:
+      "对象存储访问密钥（敏感项，服务端恒返回打码值）。启动期配置：改环境变量 S3_SECRET_KEY 后重启服务生效",
+    type: "password",
+    defaultValue: "",
+    public: false,
+    group: "storage",
+    sort: 14,
+    ui: {
+      readOnly: true,
+      width: "half",
+    },
+  },
+  "s3_use_ssl": {
+    key: "s3_use_ssl",
+    label: "S3 使用 SSL",
+    description:
+      "是否以 HTTPS 访问 Endpoint（未配置时默认 false）。启动期配置：改环境变量 S3_USE_SSL 后重启服务生效",
+    type: "boolean",
+    defaultValue: "",
+    public: false,
+    group: "storage",
+    sort: 15,
+    ui: { readOnly: true, width: "half" },
+  },
+  "s3_force_path_style": {
+    key: "s3_force_path_style",
+    label: "S3 强制 Path Style",
+    description:
+      "强制使用 path-style 寻址，MinIO 等自建对象存储通常需要开启（未配置时默认 true）。启动期配置：改环境变量 S3_FORCE_PATH_STYLE 后重启服务生效",
+    type: "boolean",
+    defaultValue: "",
+    public: false,
+    group: "storage",
+    sort: 16,
+    ui: { readOnly: true, width: "half" },
+  },
+
+  "upload_url": {
+    key: "upload_url",
+    label: "上传产物的对外域名",
+    description:
+      "用于拼接可访问的图片地址。最终地址 = upload_url + 本地目录 + / + 相对路径，local 与 s3 通用",
+    type: "url",
+    defaultValue: "",
+    public: true,
+    group: "storage",
+    sort: 3,
+    ui: {
+      placeholder: "https://cdn.example.com",
+      width: "full",
+    },
+    validation: {
+      pattern: "^(https?:\\/\\/[^\\s]+)?$",
+      patternMessage: "请填写以 http:// 或 https:// 开头的完整域名",
+    },
+  },
 };
+
+/**
+ * 启动期（startup-only）配置项：只在服务启动时读取，改库不生效，后端四个写入口一律拒绝。
+ *
+ * 后端 `model.ConfigStartupOnlyKeys` 里的 s3_* 七项属于此类，且**不写 DB 种子**，
+ * 因此 `GET /config` 列表里根本没有这些行 —— 前端要展示它们只能在这里补录。
+ * 这些项一律 readOnly，仅作「当前该配哪些环境变量」的说明性展示。
+ */
+export const STARTUP_ONLY_SCHEMAS: ConfigSchema[] = [
+  "s3_endpoint",
+  "s3_bucket",
+  "s3_region",
+  "s3_access_key",
+  "s3_secret_key",
+  "s3_use_ssl",
+  "s3_force_path_style",
+].flatMap((key) => (CONFIG_SCHEMA_MAP[key] ? [CONFIG_SCHEMA_MAP[key]] : []));
 
 /**
  * 通过 key 获取配置 Schema

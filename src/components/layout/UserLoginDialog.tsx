@@ -3,11 +3,13 @@
 import { getDeviceFingerprint } from "@/lib/fingerprint";
 
 import {
+  qqOAuthControllerWebUrl,
   userControllerGetGithubOAuthUrl,
   userControllerLogin,
   userControllerRegisterUser,
   userControllerResetPassword,
   userControllerSendVerificationCode,
+  wechatOAuthControllerWebUrl,
 } from "@/api";
 import loginLogoPng from "@/assets/images/placeholder/loginLogo.png";
 import { useForm } from "@/hooks/useForm";
@@ -75,6 +77,39 @@ function GithubIcon({ className }: { className?: string }) {
       aria-hidden="true"
     >
       <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+    </svg>
+  );
+}
+
+/**
+ * QQ 官方 mark 图标（lucide 已移除品牌图标）
+ */
+function QqIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12.003 1.5c-3.86 0-6.32 2.77-6.32 6.53 0 .87.05 1.55-.06 2.3-.68 1.9-1.87 3.62-2.5 5.53-.42 1.27-.1 2.06.42 2.2.44.12.86-.35 1.4-1.18.36 1.24 1.09 2.33 2.05 3.06-.86.28-1.44.73-1.44 1.26 0 .86 1.62 1.55 3.62 1.55 1.04 0 1.98-.2 2.65-.53.67.33 1.61.53 2.65.53 2 0 3.62-.69 3.62-1.55 0-.53-.58-.98-1.44-1.26.96-.73 1.69-1.82 2.05-3.06.54.83.96 1.3 1.4 1.18.52-.14.84-.93.42-2.2-.63-1.91-1.82-3.63-2.5-5.53-.11-.75-.06-1.43-.06-2.3 0-3.76-2.46-6.53-6.32-6.53Zm-2.2 8.2c-.66 0-1.2-.72-1.2-1.6s.54-1.6 1.2-1.6 1.2.72 1.2 1.6-.54 1.6-1.2 1.6Zm4.4 0c-.66 0-1.2-.72-1.2-1.6s.54-1.6 1.2-1.6 1.2.72 1.2 1.6-.54 1.6-1.2 1.6Z" />
+    </svg>
+  );
+}
+
+/**
+ * 微信官方 mark 图标（lucide 已移除品牌图标）
+ */
+function WechatIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M9.01 2.5C4.62 2.5 1.06 5.55 1.06 9.31c0 2.12 1.17 3.98 3 5.22l-.75 2.25 2.63-1.31c.93.26 1.93.4 2.97.4h.5a5.6 5.6 0 0 1-.2-1.52c0-3.4 3.13-6.11 7.02-6.11.25 0 .5.01.74.04-.6-3.2-3.73-5.78-7.96-5.78ZM6.7 6.87a1.06 1.06 0 1 1 0 2.12 1.06 1.06 0 0 1 0-2.12Zm4.62 0a1.06 1.06 0 1 1 0 2.12 1.06 1.06 0 0 1 0-2.12Z" />
+      <path d="M23.06 14.24c0-3.12-2.97-5.65-6.63-5.65s-6.63 2.53-6.63 5.65 2.97 5.65 6.63 5.65c.85 0 1.67-.14 2.42-.38l2.1 1.06-.6-1.87c1.07-1.03 1.71-2.4 1.71-3.96Zm-8.76-.9a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Zm4.3 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z" />
     </svg>
   );
 }
@@ -404,22 +439,47 @@ export function UserLoginDialog() {
     setError("");
   };
 
-  // GitHub OAuth：获取授权链接并跳转
-  const handleGithubLogin = async () => {
+  // OAuth2 授权码流程：各 provider 统一取授权链接后整页跳转，
+  // 平台回调到前端 /oauth/callback?code=&state=，再由回调页换本站 token。
+  const oauthProviders = {
+    github: {
+      fetchUrl: userControllerGetGithubOAuthUrl,
+      notConfigured: t("githubNotConfigured"),
+    },
+    qq: {
+      fetchUrl: qqOAuthControllerWebUrl,
+      notConfigured: t("qqNotConfigured"),
+    },
+    wechat: {
+      fetchUrl: wechatOAuthControllerWebUrl,
+      notConfigured: t("wechatNotConfigured"),
+    },
+  } as const;
+
+  const handleOAuthLogin = async (provider: keyof typeof oauthProviders) => {
     setIsSubmitting(true);
     setError("");
     try {
-      const { data } = await userControllerGetGithubOAuthUrl({ headers: { did: await getDeviceFingerprint() } });
+      const { fetchUrl, notConfigured } = oauthProviders[provider];
+      const { data } = await fetchUrl({
+        headers: { did: await getDeviceFingerprint() },
+      });
       const url = (data as { data?: { url?: string } } | undefined)?.data?.url;
       if (!url) {
-        setError(t("githubNotConfigured"));
+        setError(notConfigured);
         return;
       }
-      // 跳转 GitHub 授权页，完成后回调前端域名 /oauth/callback?code=xxx&state=xxx
+      // 回调页通过 sessionStorage 识别来源平台（state 由后端签发，不能自加字段）
+      try {
+        sessionStorage.setItem("oauth-provider", provider);
+      } catch {
+        // 隐私模式等场景写入失败时，回调页退化为 GitHub
+      }
       window.location.href = url;
     } catch (error) {
       const message = getLoginErrorMessage(error as { message: string });
-      setError(message ?? t("githubNotConfigured"));
+      const { notConfigured } = oauthProviders[provider];
+      setError(message ?? notConfigured);
     } finally {
       setIsSubmitting(false);
     }
@@ -521,7 +581,7 @@ export function UserLoginDialog() {
                 </div>
               </Form>
 
-              {/* GitHub OAuth 登录 */}
+              {/* 第三方 OAuth 登录（QQ / 微信 / GitHub） */}
               <div className="mt-5">
                 <div className="flex items-center gap-3">
                   <div className="h-px flex-1 bg-border" />
@@ -530,17 +590,38 @@ export function UserLoginDialog() {
                   </span>
                   <div className="h-px flex-1 bg-border" />
                 </div>
-                <Button
-                  type="button"
-                  fullWidth
-                  className="mt-4 rounded-lg py-5 bg-black text-white hover:bg-black/80!"
-                  onClick={handleGithubLogin}
-                  loading={isSubmitting}
-                  disabled={isSubmitting}
-                >
-                  <GithubIcon className="size-4 " />
-                  {t("githubLogin")}
-                </Button>
+                <div className="mt-4 flex items-center justify-center gap-4">
+                  <button
+                    type="button"
+                    aria-label={t("qqLogin")}
+                    title={t("qqLogin")}
+                    className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-muted text-foreground/80 transition-colors hover:bg-muted-foreground/20 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => handleOAuthLogin("qq")}
+                    disabled={isSubmitting}
+                  >
+                    <QqIcon className="size-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("wechatLogin")}
+                    title={t("wechatLogin")}
+                    className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-muted text-foreground/80 transition-colors hover:bg-muted-foreground/20 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => handleOAuthLogin("wechat")}
+                    disabled={isSubmitting}
+                  >
+                    <WechatIcon className="size-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("githubLogin")}
+                    title={t("githubLogin")}
+                    className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-muted text-foreground/80 transition-colors hover:bg-muted-foreground/20 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => handleOAuthLogin("github")}
+                    disabled={isSubmitting}
+                  >
+                    <GithubIcon className="size-5" />
+                  </button>
+                </div>
               </div>
             </>
           )}

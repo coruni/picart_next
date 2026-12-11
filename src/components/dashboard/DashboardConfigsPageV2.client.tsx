@@ -20,6 +20,7 @@ import type { ConfigItem, ConfigSchema, ConfigValueType } from "./config-schema"
 import {
   getConfigDefaultValue,
   getConfigSchemaByKey,
+  STARTUP_ONLY_SCHEMAS,
   validateConfigValue,
 } from "./config-schema";
 import { getDashboardCopy } from "./copy";
@@ -52,6 +53,7 @@ const GROUP_ORDER = [
   "seo",
   "theme",
   "user",
+  "storage",
   "system",
   "other",
 ];
@@ -126,6 +128,8 @@ function PasswordField({ schema, value, onChange }: EditorProps) {
       onChange={(event) => onChange(event.target.value)}
       placeholder={schema.ui?.placeholder}
       autoComplete="new-password"
+      disabled={schema.ui?.disabled}
+      readOnly={schema.ui?.readOnly}
       className="h-9 font-mono text-xs"
     />
   );
@@ -160,20 +164,27 @@ function NumberField({ schema, value, onChange }: EditorProps) {
 
 function BooleanField({ schema, value, text, onChange }: EditorProps) {
   const checked = value === "true";
+  // 空值代表「未知/未配置」（如由环境变量控制的启动期配置），不能显示成「已关闭」
+  const unset = value === "";
   return (
     <div className="flex items-center gap-2.5">
       <Switch
         aria-label={schema.label}
         checked={checked}
         onCheckedChange={(next) => onChange(next ? "true" : "false")}
+        disabled={unset || schema.ui?.disabled || schema.ui?.readOnly}
       />
       <span
         className={cn(
           "text-xs",
-          checked ? "text-success" : "text-muted-foreground",
+          unset
+            ? "text-muted-foreground"
+            : checked
+              ? "text-success"
+              : "text-muted-foreground",
         )}
       >
-        {checked ? text.booleanOn : text.booleanOff}
+        {unset ? text.booleanUnset : checked ? text.booleanOn : text.booleanOff}
       </span>
     </div>
   );
@@ -253,6 +264,7 @@ function SelectField({ schema, value, onChange }: EditorProps) {
         onChange={onChange}
         options={schema.ui?.options || []}
         placeholder={schema.ui?.placeholder || "请选择..."}
+        disabled={schema.ui?.disabled || schema.ui?.readOnly}
         className="h-9"
       />
     </div>
@@ -567,12 +579,20 @@ export function DashboardConfigsPageV2() {
         getConfigSchemaByKey(item),
       );
 
-      setSchemas(mappedSchemas);
+      // 启动期配置（s3_*）后端不返回，本地补录后一并展示
+      const startupSchemas = STARTUP_ONLY_SCHEMAS.filter(
+        (schema) => !filteredItems.some((item) => item.key === schema.key),
+      );
+
+      setSchemas([...mappedSchemas, ...startupSchemas]);
       setConfigs(filteredItems);
 
       const initialDrafts: Record<string, string> = {};
       filteredItems.forEach((item) => {
         initialDrafts[item.key] = item.value ?? "";
+      });
+      startupSchemas.forEach((schema) => {
+        initialDrafts[schema.key] = getConfigDefaultValue(schema);
       });
       setDrafts(initialDrafts);
       setError(false);

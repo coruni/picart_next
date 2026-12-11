@@ -105,7 +105,11 @@
     "passwordError": "Incorrect account or password",
     "orLoginWith": "or continue with",
     "githubLogin": "Continue with GitHub",
-    "githubNotConfigured": "GitHub login is not configured"
+    "githubNotConfigured": "GitHub login is not configured",
+    "qqLogin": "Continue with QQ",
+    "qqNotConfigured": "QQ login is not configured",
+    "wechatLogin": "Continue with WeChat",
+    "wechatNotConfigured": "WeChat login is not configured"
   },
   "oauth": {
     "title": "GitHub Login",
