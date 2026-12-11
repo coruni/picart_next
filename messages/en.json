@@ -678,9 +678,6 @@
   },
   "imageViewer": {
     "panelTitle": "Image Details",
-    "loadOriginal": "View original image",
-    "loadingOriginal": "Loading original…",
-    "retryOriginal": "Failed to load. Retry",
     "collapsePanel": "Collapse panel",
     "expandPanel": "Expand panel",
     "currentImage": "Current image",

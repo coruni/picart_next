@@ -1,8 +1,8 @@
 diff --git a/dist/viewer.common.js b/dist/viewer.common.js
-index d24bdee3895ddcf92d685a26d4e99ec18d107084..b1fa14e9b447c9008b7761f241d89dbbe0575ecc 100644
+index f4f804a..2d56fd7 100644
 --- a/dist/viewer.common.js
 +++ b/dist/viewer.common.js
-@@ -953,10 +953,18 @@ var render = {
+@@ -1084,10 +1084,19 @@ var render = {
      this.initialBodyComputedPaddingRight = window.getComputedStyle(body).paddingRight;
    },
    initContainer: function initContainer() {
@@ -10,7 +10,8 @@ index d24bdee3895ddcf92d685a26d4e99ec18d107084..b1fa14e9b447c9008b7761f241d89dbb
 -      width: window.innerWidth,
 -      height: window.innerHeight
 -    };
-+    // Use canvas dimensions if available (for proper centering with CSS offsets like left: 130px; right: 130px)
++    // Use canvas dimensions if available (so the image centers correctly inside
++    // the CSS-offset canvas, e.g. a canvas with left/right offsets for the side panel)
 +    if (this.canvas && this.canvas.offsetWidth > 0) {
 +      this.containerData = {
 +        width: this.canvas.offsetWidth,
@@ -26,10 +27,10 @@ index d24bdee3895ddcf92d685a26d4e99ec18d107084..b1fa14e9b447c9008b7761f241d89dbb
    initViewer: function initViewer() {
      var options = this.options,
 diff --git a/dist/viewer.esm.js b/dist/viewer.esm.js
-index 7a2ef14b7d07dd96bc524cac45c31195109262c1..76ef36e0b23d89894eba81b47a272abc7b9d3507 100644
+index ee299e6..5f52a00 100644
 --- a/dist/viewer.esm.js
 +++ b/dist/viewer.esm.js
-@@ -951,10 +951,18 @@ var render = {
+@@ -1082,10 +1082,19 @@ var render = {
      this.initialBodyComputedPaddingRight = window.getComputedStyle(body).paddingRight;
    },
    initContainer: function initContainer() {
@@ -37,7 +38,8 @@ index 7a2ef14b7d07dd96bc524cac45c31195109262c1..76ef36e0b23d89894eba81b47a272abc
 -      width: window.innerWidth,
 -      height: window.innerHeight
 -    };
-+    // Use canvas dimensions if available (for proper centering with CSS offsets like left: 130px; right: 130px)
++    // Use canvas dimensions if available (so the image centers correctly inside
++    // the CSS-offset canvas, e.g. a canvas with left/right offsets for the side panel)
 +    if (this.canvas && this.canvas.offsetWidth > 0) {
 +      this.containerData = {
 +        width: this.canvas.offsetWidth,
@@ -53,10 +55,10 @@ index 7a2ef14b7d07dd96bc524cac45c31195109262c1..76ef36e0b23d89894eba81b47a272abc
    initViewer: function initViewer() {
      var options = this.options,
 diff --git a/dist/viewer.js b/dist/viewer.js
-index 78f2765c52d550c180a65b9f2c44d477baf6507c..e3f6eed15da17abfb08ac469333f5d3e5b89c448 100644
+index 392c69f..1bdfa91 100644
 --- a/dist/viewer.js
 +++ b/dist/viewer.js
-@@ -957,10 +957,18 @@
+@@ -1088,10 +1088,19 @@
        this.initialBodyComputedPaddingRight = window.getComputedStyle(body).paddingRight;
      },
      initContainer: function initContainer() {
@@ -64,7 +66,8 @@ index 78f2765c52d550c180a65b9f2c44d477baf6507c..e3f6eed15da17abfb08ac469333f5d3e
 -        width: window.innerWidth,
 -        height: window.innerHeight
 -      };
-+      // Use canvas dimensions if available (for proper centering with CSS offsets like left: 130px; right: 130px)
++      // Use canvas dimensions if available (so the image centers correctly inside
++      // the CSS-offset canvas, e.g. a canvas with left/right offsets for the side panel)
 +      if (this.canvas && this.canvas.offsetWidth > 0) {
 +        this.containerData = {
 +          width: this.canvas.offsetWidth,
