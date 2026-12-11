@@ -1,8 +1,8 @@
 import {
   articleControllerGetPublishedArticleIds,
   categoryControllerFindAll,
+  searchControllerSearchUsers,
   tagControllerFindAll,
-  userControllerFindAll,
 } from "@/api";
 import { routing } from "@/i18n/routing";
 import { getLocalizedPath, getPublicConfig } from "@/lib/seo";
@@ -38,7 +38,17 @@ async function collectPagedItems<T>(
   const items: T[] = [];
 
   for (let page = 1; page <= MAX_PAGES; page += 1) {
-    const response = (await fetchPage(page, PAGE_SIZE)) as PagedApiResponse<T>;
+    let response: PagedApiResponse<T>;
+
+    try {
+      response = (await fetchPage(page, PAGE_SIZE)) as PagedApiResponse<T>;
+    } catch (error) {
+      // 单个数据源失败不应导致整张 sitemap 构建失败。
+      // 已取到的分页保留，后续分页放弃。
+      console.error("[sitemap] 列表数据获取失败，跳过剩余分页:", error);
+      break;
+    }
+
     const pageItems = response.data?.data?.list ?? [];
 
     if (!Array.isArray(pageItems) || pageItems.length === 0) {
@@ -70,9 +80,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     articleControllerGetPublishedArticleIds({
       next: { revalidate: 3600 },
-    }).then((response) => response.data?.data ?? []),
+    })
+      .then((response) => response.data?.data ?? [])
+      .catch((error) => {
+        console.error("[sitemap] 已发布文章 ID 获取失败:", error);
+        return [];
+      }),
     collectPagedItems<SitemapItem>((page, limit) =>
-      userControllerFindAll({ query: { page, limit } }),
+      searchControllerSearchUsers({ query: { page, limit } }),
     ),
   ]);
 
