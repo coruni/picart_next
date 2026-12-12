@@ -14,6 +14,7 @@ import {
 import { Avatar } from "@/components/ui/Avatar";
 import { Link } from "@/i18n/routing";
 import { prepareCommentHtmlForDisplay } from "@/lib";
+import { flattenPublicConfig } from "@/lib/public-config";
 import {
   FileCog,
   FileText,
@@ -167,7 +168,8 @@ export function DashboardClientPage() {
         comments: unwrapList<typeof commentsResponse, DashboardCommentItem>(commentsResponse),
         orders: unwrapList<typeof ordersResponse, DashboardOrderItem>(ordersResponse),
         configs: unwrapList<typeof configsResponse, DashboardConfigItem>(configsResponse).slice(0, 6),
-        publicConfig: publicConfigResponse?.data?.data || null,
+        publicConfig:
+          flattenPublicConfig(publicConfigResponse?.data?.data) || null,
         advertisementConfig: advertisementConfigResponse?.data?.data || null,
         pendingOrderNos: unwrapList<typeof pendingOrdersResponse, DashboardOrderItem>(pendingOrdersResponse)
           .map((item) => item.order_no || "")

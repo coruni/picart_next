@@ -606,7 +606,16 @@
       "allowReprintEnabledTitle": "Standard Reposting Allowed",
       "allowReprintEnabledDescription": "You may copy and repost this work, but must credit the author and source.",
       "allowReprintDisabledTitle": "Reposting Prohibited",
-      "allowReprintDisabledDescription": "This work may not be copied or reposted."
+      "allowReprintDisabledDescription": "This work may not be copied or reposted.",
+      "require_login": "Require Login",
+      "require_follow": "Require Follow",
+      "require_payment": "Require Payment",
+      "require_membership": "Require Membership",
+      "allow_reprint": "Allow Reprint",
+      "allow_reprintEnabledTitle": "Standard Reposting Allowed",
+      "allow_reprintEnabledDescription": "You may copy and repost this work, but must credit the author and source.",
+      "allow_reprintDisabledTitle": "Reposting Prohibited",
+      "allow_reprintDisabledDescription": "This work may not be copied or reposted."
     },
     "actions": {
       "preview": "Preview",
@@ -1091,7 +1100,7 @@
     "editBackground": "Change Background",
     "certification": "User Certification",
     "creatorBadge": "Certified Creator",
-    "officialBage":"Certified Official",
+    "officialBage": "Certified Official",
     "menuTitle": "More Actions",
     "startMessage": "Send Message",
     "followToMessage": "Follow to Message",

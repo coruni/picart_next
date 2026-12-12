@@ -599,7 +599,16 @@
       "allowReprintEnabledTitle": "允许规范转载作品",
       "allowReprintEnabledDescription": "可对作品内容进行复制和转载，但需要注明作品作者和出处",
       "allowReprintDisabledTitle": "禁止转载作品",
-      "allowReprintDisabledDescription": "不得对作品进行复制和转载"
+      "allowReprintDisabledDescription": "不得对作品进行复制和转载",
+      "require_login": "需要登录",
+      "require_follow": "需要关注",
+      "require_payment": "需要付费",
+      "require_membership": "需要会员",
+      "allow_reprint": "允许转载",
+      "allow_reprintEnabledTitle": "允许规范转载作品",
+      "allow_reprintEnabledDescription": "可对作品内容进行复制和转载，但需要注明作品作者和出处",
+      "allow_reprintDisabledTitle": "禁止转载作品",
+      "allow_reprintDisabledDescription": "不得对作品进行复制和转载"
     },
     "actions": {
       "preview": "预览",
@@ -796,9 +805,9 @@
     "notRepostable": "不允许转载",
     "translatedBy": "使用<icon>微软</icon>翻译",
     "viewOriginal": "查看原文",
-    "viewTranslation": "\u67e5\u770b\u8bd1\u6587",
-    "tocTitle": "\u76ee\u5f55",
-    "tocOpen": "\u6253\u5f00\u76ee\u5f55"
+    "viewTranslation": "查看译文",
+    "tocTitle": "目录",
+    "tocOpen": "打开目录"
   },
   "articleCard": {
     "dislikeContent": "我不喜欢这类内容",
@@ -1091,7 +1100,7 @@
     "editBackground": "更换背景",
     "certification": "用户认证",
     "creatorBadge": "认证创作者",
-    "officialBage":"官方认证",
+    "officialBage": "官方认证",
     "menuTitle": "更多操作",
     "startMessage": "发起私信",
     "followToMessage": "关注后可私信"

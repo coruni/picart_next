@@ -1,6 +1,7 @@
 import { configControllerGetPublicConfigs } from "@/api";
 import { categoryControllerFindAll } from "@/api";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { flattenPublicConfig } from "@/lib/public-config";
 import { APP_NAME } from "@/constants";
 import { routing } from "@/i18n/routing";
 import { ArticleDetail, CollectionDetail, TagDetail, UserDetail } from "@/types";
@@ -43,12 +44,17 @@ function splitKeywords(values: Array<string | null | undefined>) {
 
 /**
  * Get public SEO config.
+ *
+ * 后端 `GET /config/public` 返回的是**按业务域分组的两层嵌套**结构
+ * （`{ site: { site_name: ... }, advertisement: {...}, oauth: {...} }`，
+ * 见 `DtoPublicConfigsDto`），而调用方一律按扁平 key（`config.site_name`）读取。
+ * 用 `flattenPublicConfig` 统一展平，避免所有消费方都拿不到值。
  */
 async function fetchPublicConfig() {
   try {
     const response = await configControllerGetPublicConfigs();
-    const values: unknown = response.data?.data;
-    if (!values || typeof values !== "object") return null;
+    const values = flattenPublicConfig(response.data?.data);
+    if (!values) return null;
     const config: Partial<Record<
       | "site_name" | "site_subtitle" | "site_description" | "site_keywords"
       | "site_logo" | "site_favicon" | "site_mail" | "seo_home_keywords"

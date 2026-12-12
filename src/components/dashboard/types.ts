@@ -1,6 +1,5 @@
 import type {
   ConfigControllerGetAdvertisementConfigResponse,
-  ConfigControllerGetPublicConfigsResponse,
   DtoAchievementDto,
   DtoCategoryDto,
   DtoCommentDto,
@@ -35,9 +34,8 @@ export type DashboardReportItem = Record<string, unknown>;
 export type DashboardAchievementItem = DtoAchievementDto;
 export type DashboardPointsActivityItem = DtoPointsActivityDto;
 export type DashboardDecorationActivityItem = DtoDecorationActivityDto;
-export type DashboardPublicConfig = NonNullable<
-  ConfigControllerGetPublicConfigsResponse["data"]
->;
+// 后端返回按业务域分组的两层嵌套，`flattenPublicConfig` 展平后就是扁平 record
+export type DashboardPublicConfig = Record<string, unknown>;
 export type DashboardAdvertisementConfig = NonNullable<
   ConfigControllerGetAdvertisementConfigResponse["data"]
 >;

@@ -61,6 +61,65 @@ function parseInlineStyleToReactObject(styleValue: string): CSSProperties {
   return styleObject as CSSProperties;
 }
 
+// SVG 属性在 React 里必须用 camelCase（viewBox / strokeWidth ...），
+// node-html-parser 解析出来的是全小写，直接透传会被 React 丢弃，
+// 结果就是内联卡片里的图标（浏览量、封面占位、默认头像）全部渲染成空标签。
+const SVG_ATTRIBUTE_NAMES: Record<string, string> = {
+  viewbox: "viewBox",
+  preserveaspectratio: "preserveAspectRatio",
+  "stroke-width": "strokeWidth",
+  "stroke-linecap": "strokeLinecap",
+  "stroke-linejoin": "strokeLinejoin",
+  "stroke-dasharray": "strokeDasharray",
+  "stroke-dashoffset": "strokeDashoffset",
+  "stroke-opacity": "strokeOpacity",
+  "fill-rule": "fillRule",
+  "fill-opacity": "fillOpacity",
+  "clip-rule": "clipRule",
+  "clip-path": "clipPath",
+  "font-size": "fontSize",
+  "text-anchor": "textAnchor",
+};
+
+const SVG_PLAIN_ATTRIBUTES = new Set([
+  "fill",
+  "stroke",
+  "d",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "x",
+  "y",
+  "x1",
+  "y1",
+  "x2",
+  "y2",
+  "points",
+  "width",
+  "height",
+  "opacity",
+  "xmlns",
+]);
+
+const SVG_TAGS = new Set([
+  "svg",
+  "path",
+  "circle",
+  "rect",
+  "polyline",
+  "line",
+  "polygon",
+  "g",
+]);
+
+function toSvgPropName(name: string): string | null {
+  if (SVG_ATTRIBUTE_NAMES[name]) return SVG_ATTRIBUTE_NAMES[name];
+  if (SVG_PLAIN_ATTRIBUTES.has(name)) return name;
+  return null;
+}
+
 // 将HTML字符串转换为React元素，将img.ql-image替换为ImageWithFallback
 function parseHtmlToReact(html: string, metadata: (string | ImageInfo)[] = []): ParseResult {
   const root = parse(html);
@@ -111,6 +170,12 @@ function parseHtmlToReact(html: string, metadata: (string | ImageInfo)[] = []): 
       ) {
         // 直链视频需要保留播放器控制属性
         props[key] = key === "controls" || key === "playsinline" ? true : value;
+      } else if (SVG_TAGS.has(tagName)) {
+        // 内联卡片等处的图标是内联 SVG，属性丢了就只剩空标签
+        const svgPropName = toSvgPropName(key.toLowerCase());
+        if (svgPropName) {
+          props[svgPropName] = value;
+        }
       }
     }
 
