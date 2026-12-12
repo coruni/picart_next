@@ -203,8 +203,11 @@ button {
 
 
 /*  Viewer 自定义样式 */
-.viewer-canvas {
-  @apply md:left-32.5! md:right-32.5!
+/* 桌面端画布左右留白，仅作首帧兜底：真正的值由 applyCanvasLayout 用 inline style 写入。
+   这里不能加 !important，否则会压掉 inline style，侧栏展开/收起后图片就不再居中。
+   用后代选择器提高特异性，保证能覆盖 viewerjs 自带的 .viewer-canvas { left: 0 }。 */
+.viewer-container .viewer-canvas {
+  @apply md:left-32.5 md:right-32.5
 }
 
 .viewer-container{

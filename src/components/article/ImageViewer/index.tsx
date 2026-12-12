@@ -253,20 +253,39 @@ export function ImageViewer({
     ) as HTMLElement | null;
     if (!canvas) return;
 
+    // 画布左右留白必须对称，否则图片会偏离可视区中心。
+    // 注意：侧栏是 flex 兄弟节点，已经占掉了自身的宽度，不能在这里再按面板宽度
+    // 加大 right 偏移，否则会重复扣减导致图片被挤到左边。
     const isMobile = isMobileViewport();
-    const leftOffset = isMobile ? 0 : 130;
-    const rightOffset = isMobile
-      ? 0
-      : enableSidePanel && panelExpandedRef.current
-        ? 486
-        : 96;
+    const offset = isMobile ? 0 : 130;
 
     Object.assign(canvas.style, {
-      left: `${leftOffset}px`,
-      right: `${rightOffset}px`,
+      left: `${offset}px`,
+      right: `${offset}px`,
       width: "auto",
     });
-  }, [enableSidePanel]);
+
+    // canvas 尺寸变化后（侧栏展开/收起、窗口缩放），viewerjs 内部的 viewerData
+    // 仍是旧尺寸，图片会按旧宽度定位 → 溢出画布且不居中，需要让它按新尺寸重算。
+    const viewer = viewerRef.current as
+      | (Viewer & {
+          viewerData?: { width: number; height: number };
+          resize?: () => void;
+        })
+      | null;
+    const viewerData = viewer?.viewerData;
+    if (
+      !viewer ||
+      !viewerData ||
+      typeof viewer.resize !== "function" ||
+      (Math.abs(viewerData.width - canvas.offsetWidth) <= 1 &&
+        Math.abs(viewerData.height - canvas.offsetHeight) <= 1)
+    ) {
+      return;
+    }
+
+    viewer.resize();
+  }, []);
 
   const applyNavigationButtonLayout = useCallback(() => {
     const container = viewerContainerRef.current;
