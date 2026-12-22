@@ -22,7 +22,7 @@ export const UserInfoWidget = ({ author }: UserInfoWidgetProps) => {
   const [currentPlan, setCurrentPlan] = useState<"1m" | "3m" | "6m" | "12m" | "lifetime">("1m");
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'alipay' | 'wechat' | 'usdt' | null>(null);
   const [loading, setLoading] = useState(false);
-  const userId = author?.id ?? t("unknownValue");
+  const userId = author?.nick_id_str || t("unknownValue");
   const userLevel = author?.level ?? 0;
   const userBalance = author?.wallet ?? 0;
   const userPoints = author?.points ?? 0;
