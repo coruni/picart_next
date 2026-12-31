@@ -77,6 +77,7 @@
   --color-border: #f2f4f9;
   /* 如果需要添加次要色 */
   --color-secondary: #00000073;
+  --color-secondary-background: #f9fafb;
   --color-muted: #f1f4f9;
   --color-muted-foreground: #6b7280;
   /* Card 背景颜色 */
@@ -112,6 +113,7 @@
   --foreground: #ededed;
   --color-card: #1b1d2a;
   --color-secondary: #ffffffa6;
+  --color-secondary-background: #151827;
   --color-muted: #252938;
   --color-muted-foreground: #9ca3af;
   --color-border:#0c0f1d;

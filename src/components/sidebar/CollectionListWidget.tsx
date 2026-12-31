@@ -131,7 +131,7 @@ export const CollectionListWidget = ({
               </div>
 
               {/* Thumbnail */}
-              <div className="relative w-24 h-14 rounded-md overflow-hidden bg-muted shrink-0">
+              <div className="relative w-24 h-14 rounded-md overflow-hidden bg-secondary-background shrink-0">
                 <ImageWithFallback
                   src={getCoverUrl(
                     item.article?.cover,

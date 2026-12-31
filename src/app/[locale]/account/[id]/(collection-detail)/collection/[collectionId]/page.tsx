@@ -99,7 +99,7 @@ export default async function CollectionDetailPage({
       </div>
       <section className="overflow-hidden bg-card mb-2">
         {hasImage(collection.cover) && (
-          <div className="relative h-42 w-full bg-muted">
+          <div className="relative h-42 w-full bg-secondary-background">
             <ImageWithFallback
               fill
               quality={95}
@@ -134,7 +134,7 @@ export default async function CollectionDetailPage({
                   className="object-cover"
                 />
               ) : (
-                <div className="flex size-full items-center justify-center bg-muted text-primary">
+                <div className="flex size-full items-center justify-center bg-secondary-background text-primary">
                   <span className="text-xl font-semibold">
                     {(collection.name || "").slice(0, 1)}
                   </span>

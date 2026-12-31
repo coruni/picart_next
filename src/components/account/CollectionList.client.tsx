@@ -268,7 +268,7 @@ export function CollectionListClient({
                 }
                 className="group flex items-center space-x-4 rounded-xl p-4 hover:bg-primary/15"
               >
-                <div className="relative size-16.5 shrink-0 overflow-hidden rounded-lg">
+                <div className="relative size-16.5 shrink-0 overflow-hidden rounded-lg bg-secondary-background">
                   {collection.cover || collection.avatar ? (
                     <ImageWithFallback
                       fill
@@ -279,7 +279,7 @@ export function CollectionListClient({
                       className="rounded-lg object-cover"
                     />
                   ) : (
-                    <div className="flex size-full items-center justify-center rounded-lg bg-muted text-primary">
+                    <div className="flex size-full items-center justify-center rounded-lg text-primary">
                       <FolderClosed size={26} strokeWidth={1.8} />
                     </div>
                   )}

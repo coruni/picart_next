@@ -179,6 +179,22 @@ function parseHtmlToReact(html: string, metadata: (string | ImageInfo)[] = []): 
       }
     }
 
+    if (node.classList?.contains("inline-article-cover")) {
+      const src = node.querySelector("img")?.getAttribute("src")?.trim() || "";
+      return createElement(
+        "div",
+        { key: props.key as string, className: "inline-article-cover" },
+        createElement(ImageWithFallback, {
+          key: src,
+          src,
+          alt: "",
+          fill: true,
+          sizes: "80px",
+          className: "object-cover",
+        }),
+      );
+    }
+
     // 处理图片：将img.ql-image替换为ImageWithFallback
     if (
       tagName === "img" &&

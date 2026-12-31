@@ -1,9 +1,10 @@
 "use client";
 
 import ImageBlock from "@/assets/images/placeholder/image_blocked.webp";
-import imageError from "@/assets/images/placeholder/image_error.webp";
+import imageError from "@/assets/images/placeholder/photo-error.png";
+import imageLoading from "@/assets/images/placeholder/photo-loading.png";
 import ImagePending from "@/assets/images/placeholder/image_pending.webp";
-import imagePlaceholder from "@/assets/images/placeholder/image_placeholder.webp";
+import imagePlaceholder from "@/assets/images/placeholder/photo-default.png";
 import { cn } from "@/lib";
 import { getImageUrl, type ImageInfo, type ImageSize } from "@/types/image";
 import type { StaticImageData } from "next/image";
@@ -180,12 +181,23 @@ export function ImageWithFallback({
   );
 
   // ── Derived values ────────────────────────────────────────────────────────
-  const isLoaded = status === "loaded";
-  const fallbackUrl = status === "error" ? errorUrl : placeholderUrl;
 
   // 空 src 不渲染 <Image>：Next.js 会把 "" 当作「重新拉取当前页面」，
   // 既浪费带宽又会在控制台告警。此时仅保留占位层即可。
   const hasSrc = srcString.trim().length > 0;
+  const isLoaded = hasSrc && status === "loaded";
+  const useError = hasSrc && status === "error";
+  const fallbackUrl = useError
+    ? errorUrl
+    : hasSrc && status === "loading" && placeholderSrc === DEFAULT_PLACEHOLDER
+      ? imageLoading.src
+      : placeholderUrl;
+  const useDefault = useError
+    ? errorSrc === DEFAULT_ERROR
+    : placeholderSrc === DEFAULT_PLACEHOLDER;
+  const fallbackClass = useDefault
+    ? "h-full w-full object-contain"
+    : "h-full w-full object-cover";
 
   const widthNum = typeof width === "number" ? width : Number(width) || 0;
   const heightNum = typeof height === "number" ? height : Number(height) || 0;
@@ -208,7 +220,7 @@ export function ImageWithFallback({
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={fallbackUrl} alt="" className="h-full w-full object-cover" />
+      <img src={fallbackUrl} alt="" className={fallbackClass} />
     </span>
   );
 
@@ -295,7 +307,7 @@ export function ImageWithFallback({
         )}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={fallbackUrl} alt="" className="h-full w-full object-cover" />
+        <img src={fallbackUrl} alt="" className={fallbackClass} />
       </span>
 
       {/* Invisible spacer that keeps 16:9 aspect until the real image loads */}

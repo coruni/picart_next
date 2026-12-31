@@ -382,7 +382,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
           )}
           {/* 合集占位 */}
           {collection && (
-            <div className="mt-2 flex items-center gap-3 p-2 rounded-md bg-muted text-sm">
+            <div className="mt-2 flex items-center gap-3 p-2 rounded-md bg-secondary-background text-sm">
               <Link
                 className={cn(
                   "rounded-full text-white p-1 ",
