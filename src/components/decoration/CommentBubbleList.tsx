@@ -74,9 +74,12 @@ export function CommentBubbleList() {
     <div className="flex h-full flex-col">
       <div className="mb-4">
         <div
-          className="flex h-20 w-full items-center justify-between gap-4 rounded-xl bg-cover bg-center bg-no-repeat px-4 cursor-pointer"
+          className="flex h-20 w-full items-center justify-between gap-4 rounded-xl bg-no-repeat px-4 cursor-pointer"
           style={{
-            backgroundImage: `url(${CommentBubble.src})`,
+            backgroundColor: "#E1FAF6",
+            backgroundImage: `linear-gradient(to left, transparent min(125px, 38%), #E1FAF6 min(270px, 62%)), url(${CommentBubble.src})`,
+            backgroundSize: "100% 100%, auto 100%",
+            backgroundPosition: "center, right -112px center",
           }}
           onClick={handleBannerClick}
           role="button"
@@ -88,10 +91,10 @@ export function CommentBubbleList() {
           }}
         >
           <div className="flex flex-col">
-            <span className="text-xl font-bold text-[#3db8f5]">
+            <span className="text-xl font-bold text-slate-800">
               {t("types.commentBubble")}
             </span>
-            <span className="text-xs text-secondary">
+            <span className="text-xs text-slate-600">
               {t("ownedHint", { count: decorations.length })}
             </span>
           </div>

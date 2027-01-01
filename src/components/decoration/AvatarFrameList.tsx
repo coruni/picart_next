@@ -71,16 +71,19 @@ export function AvatarFrameList() {
         }}
       >
         <div
-          className="flex h-20 w-full items-center justify-between gap-4 rounded-xl bg-cover bg-center bg-no-repeat px-4 cursor-pointer"
+          className="flex h-20 w-full items-center justify-between gap-4 rounded-xl bg-no-repeat px-4 cursor-pointer"
           style={{
-            backgroundImage: `url(${AvatarBanner.src})`,
+            backgroundColor: "#E6F5FF",
+            backgroundImage: `linear-gradient(to left, transparent min(125px, 38%), #E6F5FF min(270px, 62%)), url(${AvatarBanner.src})`,
+            backgroundSize: "100% 100%, auto 100%",
+            backgroundPosition: "center, right -112px center",
           }}
         >
           <div className="flex flex-col">
-            <span className="text-xl font-bold text-[#3db8f5]">
+            <span className="text-xl font-bold text-slate-800">
               {t("types.avatarFrame")}
             </span>
-            <span className="text-xs text-secondary">
+            <span className="text-xs text-slate-600">
               {t("ownedHint", { count: decorations.length })}
             </span>
           </div>

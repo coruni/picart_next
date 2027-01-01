@@ -82,16 +82,19 @@ export function AchievementBadgeList() {
       {/* Banner */}
       <div className="mb-4">
         <div
-          className="flex h-20 w-full items-center justify-between gap-4 rounded-xl bg-cover bg-center bg-no-repeat px-4"
+          className="flex h-20 w-full items-center justify-between gap-4 rounded-xl bg-no-repeat px-4"
           style={{
-            backgroundImage: `url(${AchievementBanner.src})`,
+            backgroundColor: "#F5EDFF",
+            backgroundImage: `linear-gradient(to left, transparent min(125px, 38%), #F5EDFF min(270px, 62%)), url(${AchievementBanner.src})`,
+            backgroundSize: "100% 100%, auto 100%",
+            backgroundPosition: "center, right -112px center",
           }}
         >
           <div className="flex flex-col">
-            <span className="text-xl font-bold text-[#3db8f5]">
+            <span className="text-xl font-bold text-slate-800">
               {t("types.achievement")}
             </span>
-            <span className="text-xs text-secondary">
+            <span className="text-xs text-slate-600">
               {t("ownedHint", { count: items.length })}
             </span>
           </div>

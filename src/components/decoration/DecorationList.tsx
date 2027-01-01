@@ -39,14 +39,6 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
     return t("types.commentBubble");
   };
 
-  const getRarityName = (rarity?: string) => {
-    if (rarity === "COMMON") return t("rarity.common");
-    if (rarity === "RARE") return t("rarity.rare");
-    if (rarity === "EPIC") return t("rarity.epic");
-    if (rarity === "LEGENDARY") return t("rarity.legendary");
-    return t("rarity.common");
-  };
-
   useEffect(() => {
     const fetchDecorations = async () => {
       setLoading(true);
@@ -192,9 +184,6 @@ export function DecorationList({ type, showBanner = false }: DecorationListProps
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-base mb-1 truncate">
                   {decoration.decoration?.name}
-                </div>
-                <div className="text-xs text-secondary mb-2">
-                  {getRarityName(decoration.decoration?.rarity)} {t("series")}
                 </div>
                 <div className="flex items-center gap-1 text-xs text-secondary">
                   <svg
