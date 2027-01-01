@@ -145,6 +145,25 @@ const getArticleDetail = cache(async (id: string) => {
   return data?.data ?? null;
 });
 
+async function getOptionalCollection(articleId: string) {
+  try {
+    const info = await serverApi.collectionControllerArticleCollectionInfo({
+      path: { article_id: articleId },
+    });
+    const id = info.data?.data?.collections?.[0]?.id;
+    if (!id) return undefined;
+
+    const { data } = await serverApi.collectionControllerFindOne({ path: { id } });
+    return data?.data;
+  } catch (error) {
+    // 游客可能有权阅读文章，但无权查看所属合集。
+    if ((error as { status_code?: number } | null)?.status_code !== 20001) {
+      console.warn("[article] Failed to load collection", articleId, error);
+    }
+    return undefined;
+  }
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -163,13 +182,7 @@ export default async function ArticleDetailPage(props: ArticleDetailPageProps) {
     notFound();
   }
 
-  const collectionInfo = await serverApi.collectionControllerArticleCollectionInfo({
-    path: { article_id: id },
-  });
-  const firstCollection = collectionInfo.data?.data?.collections?.[0];
-  const collection = firstCollection?.id
-    ? (await serverApi.collectionControllerFindOne({ path: { id: firstCollection.id } })).data?.data
-    : undefined;
+  const collection = await getOptionalCollection(id);
   const collectionItems = collection?.items ?? [];
   const collectionIndex = collectionItems.findIndex((item) => item.article_id === id);
   const previousArticleId = collectionItems[collectionIndex - 1]?.article_id;

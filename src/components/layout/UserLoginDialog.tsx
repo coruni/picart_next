@@ -493,7 +493,7 @@ export function UserLoginDialog() {
     <Dialog open={loginDialogOpen} onOpenChange={handleDialogClose}>
       <DialogOverlay className="z-499!" />
       <DialogContent className="max-w-110 rounded-2xl max-h-[95vh] bg-card! border border-border! z-500! flex flex-col">
-        <div className="flex flex-col overflow-y-scroll flex-1" style={{ scrollbarWidth: "none" }}>
+        <div className="-mx-1 flex flex-1 flex-col overflow-y-auto px-1" style={{ scrollbarWidth: "none" }}>
           {/* logo */}
           <div className="mt-2">
             <div
