@@ -187,7 +187,7 @@ export async function generateSiteMetadata(locale: string = "zh"): Promise<Metad
 
   return {
     title: {
-      default: `${config.site_name || APP_NAME} | ${config.site_subtitle || APP_NAME}`,
+      default: [config.site_name || APP_NAME, config.site_subtitle?.trim()].filter(Boolean).join(" | "),
       template: `%s | ${config.site_name || APP_NAME}`,
     },
     description:
