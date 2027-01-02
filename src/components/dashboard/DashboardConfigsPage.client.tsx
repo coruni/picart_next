@@ -3,7 +3,7 @@
 import {
   configControllerFindAll,
   configControllerUpdateAll,
-  uploadControllerUploadFile,
+  uploadControllerUploadAvatar,
 } from "@/api";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { Button, Input } from "./ui";
@@ -415,8 +415,8 @@ export function DashboardConfigsPage() {
         const compressedResult = await compressImage(file);
         const compressedFile = compressedResult.file;
 
-        const { data } = await uploadControllerUploadFile({
-          body: { file: compressedFile, scene: "other" },
+        const { data } = await uploadControllerUploadAvatar({
+          body: { file: compressedFile },
         });
         const uploadedUrl = data?.data?.[0]?.url || "";
         if (!uploadedUrl) {

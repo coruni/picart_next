@@ -3,7 +3,7 @@
 import {
   configControllerFindAll,
   configControllerUpdateAll,
-  uploadControllerUploadFile,
+  uploadControllerUploadAvatar,
 } from "@/api";
 import type { DtoConfigDto } from "@/api/types.gen";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
@@ -698,8 +698,8 @@ export function DashboardConfigsPageV2() {
       try {
         const compressedResult = await compressImage(file);
 
-        const { data } = await uploadControllerUploadFile({
-          body: { file: compressedResult.file, scene: "other" },
+        const { data } = await uploadControllerUploadAvatar({
+          body: { file: compressedResult.file },
         });
 
         const uploadedUrl = data?.data?.[0]?.url || "";

@@ -1,6 +1,6 @@
 "use client";
 
-import { uploadControllerUploadFile } from "@/api";
+import { uploadControllerUploadAvatar } from "@/api";
 import { ImageWithFallback } from "@/components/shared/ImageWithFallback";
 import { CategorySelect } from "@/components/ui/CategorySelect";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -355,11 +355,8 @@ export function DashboardEditDialog({
           const compressedResult = await compressImage(file);
           const compressedFile = compressedResult.file;
 
-          const { data } = await uploadControllerUploadFile({
-            body: {
-              file: compressedFile,
-              scene: "other",
-            },
+          const { data } = await uploadControllerUploadAvatar({
+            body: { file: compressedFile },
           });
 
           const uploadedUrl = data?.data?.[0]?.url;
@@ -413,11 +410,8 @@ export function DashboardEditDialog({
       const compressedResult = await compressImage(croppedFile);
       const compressedFile = compressedResult.file;
 
-      const { data } = await uploadControllerUploadFile({
-        body: {
-          file: compressedFile,
-          scene: "other",
-        },
+      const { data } = await uploadControllerUploadAvatar({
+        body: { file: compressedFile },
       });
 
       const uploadedUrl = data?.data?.[0]?.url;
