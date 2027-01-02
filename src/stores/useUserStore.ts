@@ -193,7 +193,7 @@ const baseStore = create<UserState>()(
               "Content-Type": "application/json",
               ...(deviceId ? { "Device-Id": deviceId } : {}),
             },
-            body: JSON.stringify({ refreshToken: currentRefreshToken }),
+            body: JSON.stringify({ refresh_token: currentRefreshToken }),
           });
 
           if (response.status === 401) {

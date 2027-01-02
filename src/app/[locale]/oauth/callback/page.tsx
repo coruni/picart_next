@@ -6,7 +6,6 @@ import {
   wechatOAuthControllerWebCallback,
 } from "@/api";
 import { useUserStore } from "@/stores";
-import type { UserProfile } from "@/types";
 import { useEffect, useRef } from "react";
 
 /**
@@ -53,15 +52,21 @@ export default function OAuthCallbackPage() {
     const code = params.get("code");
     const state = params.get("state");
     const errorParam = params.get("error");
-    const providerParam =
-      params.get("provider") ||
-      (() => {
-        try {
-          return sessionStorage.getItem("oauth-provider");
-        } catch {
-          return null;
-        }
-      })();
+    let providerParam = params.get("provider");
+    try {
+      if (state && localStorage.getItem("qq-oauth-state") === state) {
+        providerParam ||= "qq";
+        localStorage.removeItem("qq-oauth-state");
+      }
+    } catch {
+      // 隐私模式下仍可尝试读取当前标签页的来源。
+    }
+    try {
+      providerParam ||= sessionStorage.getItem("oauth-provider");
+      sessionStorage.removeItem("oauth-provider");
+    } catch {
+      // 存储不可用时使用已识别的来源。
+    }
 
     // 未显式带 provider 时按 GitHub 处理，兼容旧的授权跳转链接
     const provider: OAuthProvider = PROVIDERS.includes(
@@ -69,12 +74,6 @@ export default function OAuthCallbackPage() {
     )
       ? (providerParam as OAuthProvider)
       : "github";
-
-    try {
-      sessionStorage.removeItem("oauth-provider");
-    } catch {
-      // 忽略：清理失败不影响登录
-    }
 
     // 用户拒绝授权或缺少 code，直接回首页
     if (errorParam || !code || !state) {
@@ -86,19 +85,9 @@ export default function OAuthCallbackPage() {
       try {
         const { data } = await exchangeToken(provider, code, state);
 
-        const payload = (
-          data as {
-            data?: {
-              token?: string;
-              refreshToken?: string;
-              [key: string]: unknown;
-            };
-          } | undefined
-        )?.data;
-
-        if (payload?.token) {
-          const { token, refreshToken, ...userData } = payload;
-          login(userData as unknown as UserProfile, token, refreshToken || "");
+        if (data?.data?.token) {
+          const { token, refresh_token, ...userData } = data.data;
+          login(userData, token, refresh_token || "");
         }
       } catch {
         // 静默失败，回首页后可再次发起登录

@@ -1,7 +1,5 @@
 "use client";
 
-import { getDeviceFingerprint } from "@/lib/fingerprint";
-
 import {
   qqOAuthControllerWebUrl,
   userControllerGetGithubOAuthUrl,
@@ -461,19 +459,25 @@ export function UserLoginDialog() {
     setError("");
     try {
       const { fetchUrl, notConfigured } = oauthProviders[provider];
-      const { data } = await fetchUrl({
-        headers: { did: await getDeviceFingerprint() },
-      });
-      const url = (data as { data?: { url?: string } } | undefined)?.data?.url;
+      const { data } = await fetchUrl({ cache: "no-store" });
+      const url = data?.data?.url;
       if (!url) {
         setError(notConfigured);
         return;
       }
-      // 回调页通过 sessionStorage 识别来源平台（state 由后端签发，不能自加字段）
+      // QQ 可能在新标签页回跳，用本次授权的 state 识别来源。
+      if (provider === "qq") {
+        const state = data?.data?.state || new URL(url).searchParams.get("state");
+        try {
+          if (state) localStorage.setItem("qq-oauth-state", state);
+        } catch {
+          // 仍可通过同一标签页的 sessionStorage 识别。
+        }
+      }
       try {
         sessionStorage.setItem("oauth-provider", provider);
       } catch {
-        // 隐私模式等场景写入失败时，回调页退化为 GitHub
+        // 存储不可用时依赖回调参数。
       }
       window.location.href = url;
     } catch (error) {
