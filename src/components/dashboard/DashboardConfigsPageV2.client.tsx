@@ -61,7 +61,7 @@ const GROUP_ORDER = [
 const GROUP_RANK = new Map(GROUP_ORDER.map((group, index) => [group, index]));
 
 const TEXTAREA_CLASS =
-  "w-full resize-y bg-muted/60 px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-muted focus:bg-muted";
+  "w-full resize-y rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-primary focus:border-primary";
 
 // ==================== 字段编辑器 ====================
 
@@ -362,7 +362,7 @@ function ImageField({
         }}
       />
 
-      <div className="relative size-16 shrink-0 overflow-hidden bg-muted">
+      <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
         {value ? (
           <ImageWithFallback
             src={value}
@@ -789,7 +789,7 @@ export function DashboardConfigsPageV2() {
   return (
     <DashboardPageFrame className="flex h-full min-h-0 flex-col">
       {/* 工具栏 */}
-      <div className="bg-card">
+      <div className="rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2.5 px-2 py-2.5">
           <div className="min-w-0">
             <h1 className="text-base font-semibold text-foreground">
@@ -858,7 +858,7 @@ export function DashboardConfigsPageV2() {
                 onClick={() => setActiveGroup(item.value)}
                 aria-pressed={active}
                 className={cn(
-                  "shrink-0 px-2.5 py-1 text-xs font-medium transition-colors",
+                  "shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
                   active
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -881,7 +881,7 @@ export function DashboardConfigsPageV2() {
       </div>
 
       {/* 配置列表 */}
-      <div className="min-h-0 flex-1 overflow-y-auto bg-card">
+      <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-border bg-card">
         {sections.length > 0 ? (
           sections.map(({ group, items }) => (
             <section key={group}>

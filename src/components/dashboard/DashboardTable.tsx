@@ -271,7 +271,7 @@ export function DashboardTable<T>({
           className="absolute inset-x-0 z-30 flex items-center justify-center bg-card/72 backdrop-blur-[2px]"
           style={{ top: headerHeight, bottom: footerHeight }}
         >
-          <div className="bg-muted px-4 py-2 text-sm text-muted-foreground">
+          <div className="rounded-lg bg-muted px-4 py-2 text-sm text-muted-foreground">
             {loadingText || emptyText}
           </div>
         </div>
@@ -291,7 +291,7 @@ export function DashboardTable<T>({
             <thead ref={theadRef} className="sticky top-0 z-10">
               <tr>
                 {expandable && (
-                  <th className="w-12 bg-muted px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  <th className="w-12 bg-secondary-background px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">
                     {/* 展开列 */}
                   </th>
                 )}
@@ -302,7 +302,7 @@ export function DashboardTable<T>({
                         key={column.key}
                         style={getColumnWidth(column)}
                         className={cn(
-                          "bg-muted text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground",
+                          "bg-secondary-background text-left text-xs font-medium text-muted-foreground",
                           cellPadding,
                           isActionColumn(column) && "text-right",
                           column.className,
@@ -324,9 +324,9 @@ export function DashboardTable<T>({
 
                 return (
                   <React.Fragment key={rowKey}>
-                    <tr className="align-top transition-colors hover:bg-foreground/[0.025]">
+                    <tr className="align-top transition-colors hover:bg-muted/40">
                       {expandable && (
-                        <td className="border-b border-border/60 px-3 py-3">
+                        <td className="px-3 py-3">
                           {expandable.expandIcon ? (
                             expandable.expandIcon({
                               expanded: isExpanded,
@@ -391,7 +391,7 @@ export function DashboardTable<T>({
       {pagination && paginationLabels ? (
         <div
           ref={footerRef}
-          className="shrink-0 bg-card px-2.5 py-2"
+          className="shrink-0 border-t border-border bg-card px-2.5 py-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -405,7 +405,7 @@ export function DashboardTable<T>({
                     pagination.onPageSizeChange(Number(value))
                   }
                   options={pagination.pageSizeOptions}
-                  className="h-8 bg-muted"
+                  className="h-8"
                   dropdownPlacement="top"
                 />
               </div>
@@ -414,7 +414,7 @@ export function DashboardTable<T>({
               <Button
                 type="button"
                 variant="ghost"
-                className="h-7 shrink-0 bg-muted px-3 text-xs"
+                className="h-7 shrink-0 px-3 text-xs"
                 disabled={pagination.previousDisabled}
                 onClick={pagination.onPrevious}
               >
@@ -429,7 +429,7 @@ export function DashboardTable<T>({
               <Button
                 type="button"
                 variant="ghost"
-                className="h-7 shrink-0 bg-muted px-3 text-xs"
+                className="h-7 shrink-0 px-3 text-xs"
                 disabled={pagination.nextDisabled}
                 onClick={pagination.onNext}
               >

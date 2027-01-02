@@ -7,5 +7,5 @@ type DashboardTableSearchProps = {
 export function DashboardTableSearch({
   children,
 }: DashboardTableSearchProps) {
-  return <div className="bg-muted/40 px-3 py-3">{children}</div>;
+  return <div className="border-b border-border bg-card px-3 py-3">{children}</div>;
 }

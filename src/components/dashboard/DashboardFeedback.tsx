@@ -8,7 +8,7 @@ type DashboardLoadingViewProps = {
 export function DashboardLoadingView({ text }: DashboardLoadingViewProps) {
   return (
     <div className="flex min-h-[50vh] items-center justify-center px-4">
-      <div className="flex items-center gap-3 bg-card px-5 py-4 text-sm text-muted-foreground">
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
         <LoaderCircle className="size-4 animate-spin" />
         <span>{text}</span>
       </div>
@@ -31,7 +31,7 @@ export function DashboardErrorView({
 }: DashboardErrorViewProps) {
   return (
     <div className="flex min-h-[50vh] items-center justify-center px-4">
-      <div className="w-full max-w-md bg-card p-8 text-center">
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center">
         <div className="mx-auto flex size-12 items-center justify-center bg-danger/10 text-danger">
           <AlertCircle className="size-5" />
         </div>

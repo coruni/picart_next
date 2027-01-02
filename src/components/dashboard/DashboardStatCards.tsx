@@ -44,7 +44,7 @@ const StatCard = memo(function StatCard({
     <article
       key={item.key}
       className={cn(
-        "group relative flex flex-col justify-between gap-6 bg-card p-4",
+        "group relative flex flex-col justify-between gap-6 rounded-xl border border-border bg-card p-4",
         "transition-colors duration-150 hover:bg-muted/40",
         "focus-within:ring-1 focus-within:ring-primary",
       )}
@@ -69,10 +69,10 @@ const StatCard = memo(function StatCard({
         {item.trend && (
           <span
             className={cn(
-              "inline-flex shrink-0 items-center px-1.5 py-0.5 text-[10px] font-medium tabular-nums",
+              "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums",
               item.trend.positive
-                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
-                : "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400",
+                ? "bg-success/10 text-success"
+                : "bg-danger/10 text-danger",
             )}
           >
             {item.trend.positive ? "+" : ""}

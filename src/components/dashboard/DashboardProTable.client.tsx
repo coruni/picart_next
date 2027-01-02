@@ -273,7 +273,7 @@ export function DashboardProTable<T>({
                     label: item.text,
                   }))}
                   placeholder={column.searchPlaceholder || column.header}
-                  className="h-9 bg-muted"
+                  className="h-9"
                 />
               );
             }
@@ -290,7 +290,7 @@ export function DashboardProTable<T>({
                   }))
                 }
                 placeholder={column.searchPlaceholder || column.header}
-                className="h-9 flex-1 bg-muted"
+                className="h-9 flex-1"
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
                     setPage(1);

@@ -134,9 +134,9 @@ function DashboardSearchSelectField({
     <div ref={containerRef} className="relative">
       <div
         className={cn(
-          "relative min-h-10 h-full min-w-0 bg-muted px-3 py-2",
+          "relative min-h-10 h-full min-w-0 rounded-lg border border-border bg-card px-3 py-2",
           "flex items-center justify-between gap-2 overflow-hidden",
-          "transition-colors hover:bg-muted/70",
+          "transition-colors hover:border-primary",
           "focus-within:ring-1 focus-within:ring-primary",
         )}
         onClick={() => setIsOpen(true)}
@@ -185,7 +185,7 @@ function DashboardSearchSelectField({
 
       <div
         className={cn(
-          "absolute left-0 right-0 z-30 mt-1 min-w-0 origin-top overflow-hidden bg-card shadow-lg transition-[opacity,transform] duration-160 ease-out",
+          "absolute left-0 right-0 z-30 mt-1 min-w-0 origin-top overflow-hidden rounded-lg border border-border bg-card shadow-lg transition-[opacity,transform] duration-160 ease-out",
           isOpen
             ? "translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-1 opacity-0",
@@ -194,7 +194,7 @@ function DashboardSearchSelectField({
         <div className="px-2 py-2">
           <div
             className={cn(
-              "relative min-h-10 h-full min-w-0 bg-muted px-3 py-2",
+              "relative min-h-10 h-full min-w-0 rounded-lg border border-border bg-card px-3 py-2",
               "flex items-center justify-between gap-2 overflow-hidden",
               "transition-colors",
             )}
@@ -608,7 +608,7 @@ export function DashboardEditDialog({
                       }
                       placeholder={field.placeholder}
                       className={cn(
-                        "flex min-h-28 w-full bg-card px-3 py-2 text-sm outline-none transition-colors",
+                        "flex min-h-28 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none transition-colors",
                         "placeholder:text-muted-foreground focus:ring-primary",
                       )}
                     />
@@ -674,7 +674,7 @@ export function DashboardEditDialog({
                       {typeof value === "string" && value ? (
                         <div
                           className={cn(
-                            "relative h-36 overflow-hidden bg-muted/40",
+                            "relative h-36 overflow-hidden rounded-lg bg-muted/40",
                             getImagePreviewClassName(field),
                           )}
                         >

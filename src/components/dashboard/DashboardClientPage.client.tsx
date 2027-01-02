@@ -258,7 +258,7 @@ export function DashboardClientPage() {
       description={copy.pages.overview.description}
     >
       {permissionWarning ? (
-        <div className="bg-warning/10 px-4 py-3 text-sm text-warning">
+        <div className="rounded-lg bg-warning/10 px-4 py-3 text-sm text-warning">
           {permissionWarning}
         </div>
       ) : null}
@@ -292,10 +292,10 @@ export function DashboardClientPage() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="group flex flex-col gap-2 bg-muted/50 p-4 transition-colors hover:bg-primary/10"
+                    className="group flex flex-col gap-2 rounded-lg bg-muted/50 p-4 transition-colors hover:bg-primary/10"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="flex size-8 items-center justify-center bg-primary/10 text-primary">
+                      <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <Icon className="size-4" />
                       </div>
                       <span className="font-medium text-foreground">{item.label}</span>
@@ -444,7 +444,7 @@ export function DashboardClientPage() {
                 data.comments.slice(0, 5).map((item) => (
                   <article
                     key={item.id}
-                    className="bg-muted/50 p-3 transition-colors hover:bg-muted"
+                    className="rounded-lg bg-muted/50 p-3 transition-colors hover:bg-muted"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-medium text-foreground">
@@ -468,7 +468,7 @@ export function DashboardClientPage() {
                   </article>
                 ))
               ) : (
-                <div className="bg-muted/40 py-8 text-center text-sm text-muted-foreground">
+                <div className="rounded-lg bg-muted/40 py-8 text-center text-sm text-muted-foreground">
                   {copy.empty.comments}
                 </div>
               )}
@@ -492,7 +492,7 @@ export function DashboardClientPage() {
                 data.orders.slice(0, 5).map((item) => (
                   <article
                     key={item.id}
-                    className="flex items-center justify-between gap-3 bg-muted/50 p-3 transition-colors hover:bg-muted"
+                    className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 p-3 transition-colors hover:bg-muted"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium text-foreground">
@@ -511,7 +511,7 @@ export function DashboardClientPage() {
                   </article>
                 ))
               ) : (
-                <div className="bg-muted/40 py-8 text-center text-sm text-muted-foreground">
+                <div className="rounded-lg bg-muted/40 py-8 text-center text-sm text-muted-foreground">
                   {copy.empty.orders}
                 </div>
               )}
@@ -526,7 +526,7 @@ export function DashboardClientPage() {
           >
             <div className="space-y-3">
               {data.publicConfig ? (
-                <article className="bg-muted/50 p-3">
+                <article className="rounded-lg bg-muted/50 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium text-foreground">
                       {overviewText.publicConfig}
@@ -550,7 +550,7 @@ export function DashboardClientPage() {
               ) : null}
 
               {data.advertisementConfig ? (
-                <article className="bg-muted/50 p-3">
+                <article className="rounded-lg bg-muted/50 p-3">
                   <div className="text-sm font-medium text-foreground">
                     {overviewText.advertisement}
                   </div>
@@ -577,7 +577,7 @@ export function DashboardClientPage() {
               ) : null}
 
               {data.pendingOrderNos.length > 0 && (
-                <article className="bg-muted/50 p-3">
+                <article className="rounded-lg bg-muted/50 p-3">
                   <div className="text-sm font-medium text-foreground">
                     {overviewText.pendingQueue}
                   </div>
@@ -585,7 +585,7 @@ export function DashboardClientPage() {
                     {data.pendingOrderNos.slice(0, 3).map((orderNo) => (
                       <div
                         key={orderNo}
-                        className="truncate bg-muted/50 px-2 py-1 text-xs text-muted-foreground font-mono"
+                        className="truncate rounded-lg bg-muted/50 px-2 py-1 text-xs text-muted-foreground font-mono"
                       >
                         {orderNo}
                       </div>
@@ -602,7 +602,7 @@ export function DashboardClientPage() {
               {data.configs.slice(0, 3).map((item) => (
                 <article
                   key={item.id}
-                  className="bg-muted/50 p-3"
+                  className="rounded-lg bg-muted/50 p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium text-foreground">

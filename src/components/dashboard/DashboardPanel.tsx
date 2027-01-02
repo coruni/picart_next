@@ -34,13 +34,13 @@ export function DashboardPanel({
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
 
   return (
-    <section className={cn("overflow-hidden bg-card", className)}>
+    <section className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>
       {headerExtra ? (
         <div className={cn("bg-card", headerClassName)}>{headerExtra}</div>
       ) : (
         <div
           className={cn(
-            "flex items-center justify-between gap-4 bg-card px-4 py-3.5",
+            "flex items-center justify-between gap-4 border-b border-border bg-card px-4 py-3.5",
             collapsible && "cursor-pointer hover:bg-muted/40",
             headerClassName,
           )}
@@ -80,9 +80,9 @@ export function DashboardPanel({
         <div className={cn("px-4 py-4", contentClassName)}>
           {loading ? (
             <div className="space-y-3">
-              <div className="h-4 w-1/3 animate-pulse bg-muted" />
-              <div className="h-4 w-1/2 animate-pulse bg-muted" />
-              <div className="h-4 w-2/3 animate-pulse bg-muted" />
+              <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+              <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+              <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
             </div>
           ) : (
             children

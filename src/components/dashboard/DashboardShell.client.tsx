@@ -95,7 +95,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           {group.labelKey ? (
             isCollapsed ? (
               <div
-                className="mx-2 my-3 h-px bg-foreground/[0.06]"
+                className="mx-2 my-3 h-px bg-border"
                 aria-hidden="true"
               />
             ) : (
@@ -114,26 +114,20 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group relative flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors",
+                  "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   active
                     ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-muted-foreground hover:bg-primary/10 hover:text-primary",
                 )}
                 title={isCollapsed ? label : undefined}
                 aria-current={active ? "page" : undefined}
               >
-                {active && (
-                  <span
-                    className="absolute inset-y-1 left-0 w-0.5 bg-primary"
-                    aria-hidden="true"
-                  />
-                )}
                 <Icon
                   className={cn(
                     "size-5 shrink-0 transition-colors",
                     active
                       ? "text-primary"
-                      : "text-muted-foreground group-hover:text-foreground",
+                      : "text-muted-foreground group-hover:text-primary",
                   )}
                 />
                 <span
@@ -157,7 +151,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
       {/* 桌面端侧边栏 */}
       <aside
         className={cn(
-          "hidden h-full shrink-0 flex-col bg-card",
+          "hidden h-full shrink-0 flex-col border-r border-border bg-card",
           "transition-all duration-300 ease-in-out",
           "xl:flex",
           sidebarCollapsed ? "w-16" : "w-60",
@@ -166,7 +160,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         {/* Logo/Title 区域 */}
         <div
           className={cn(
-            "flex h-14 shrink-0 items-center gap-2",
+            "flex h-[var(--header-height)] border-b border-border shrink-0 items-center gap-2",
             sidebarCollapsed ? "justify-center px-2" : "px-3",
           )}
         >
@@ -176,7 +170,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
               onClick={() => setSidebarCollapsed(false)}
               aria-label={copy.common.expand}
               aria-expanded={false}
-              className="group flex size-9 items-center justify-center bg-primary text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
+              className="group flex size-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
             >
               <span className="group-hover:hidden">A</span>
               <ChevronRight
@@ -190,7 +184,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
                 href="/dashboard"
                 className="flex min-w-0 items-center gap-3"
               >
-                <span className="flex size-8 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
                   A
                 </span>
                 <span className="truncate font-semibold text-foreground">
@@ -223,7 +217,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           <Link
             href={user?.id ? `/account/${user.id}` : "/"}
             className={cn(
-              "flex items-center gap-3 p-2 transition-colors hover:bg-muted",
+              "flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-muted",
               sidebarCollapsed && "justify-center",
             )}
             title={user?.nickname || user?.username}
@@ -257,10 +251,10 @@ export function DashboardShell({ children }: DashboardShellProps) {
             className="fixed inset-0 z-40 animate-in bg-black/50 backdrop-blur-sm duration-200 fade-in-0 xl:hidden"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col bg-card animate-in duration-200 slide-in-from-left-full xl:hidden">
-            <div className="flex h-14 items-center justify-between px-4">
+          <aside className="fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col border-r border-border bg-card animate-in duration-200 slide-in-from-left-full xl:hidden">
+            <div className="flex h-[var(--header-height)] border-b border-border items-center justify-between px-4">
               <div className="flex items-center gap-3">
-                <span className="flex size-8 items-center justify-center bg-primary text-sm font-bold text-primary-foreground">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
                   A
                 </span>
                 <span className="font-semibold text-foreground">
@@ -307,12 +301,12 @@ export function DashboardShell({ children }: DashboardShellProps) {
       {/* 主内容区域 */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Header */}
-        <header className="flex h-14 shrink-0 items-center gap-3 bg-card px-4">
+        <header className="flex h-[var(--header-height)] border-b border-border shrink-0 items-center gap-3 bg-card px-4">
           <button
             type="button"
             aria-label={copy.common.expand}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex size-9 shrink-0 items-center justify-center bg-muted text-muted-foreground transition-colors hover:text-foreground xl:hidden"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors hover:text-foreground xl:hidden"
             onClick={() => setMobileMenuOpen(true)}
           >
             <Menu className="size-5" />
@@ -325,7 +319,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
               href={user?.id ? `/account/${user.id}` : "/"}
               aria-label={copy.shell.accountEntry}
               title={copy.shell.accountEntry}
-              className="inline-flex size-9 shrink-0 items-center justify-center bg-muted text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors hover:text-foreground"
             >
               <ExternalLink className="size-4" aria-hidden="true" />
             </Link>
@@ -333,7 +327,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
               <span
                 key={role}
                 className={cn(
-                  "hidden px-2.5 py-1 text-xs font-medium sm:inline-flex",
+                  "hidden rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex",
                   idx === 0 && looksLikeAdminRole(user?.roles)
                     ? "bg-success/10 text-success"
                     : "bg-muted text-muted-foreground",
