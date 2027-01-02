@@ -438,7 +438,7 @@ export function UserLoginDialog() {
   };
 
   // OAuth2 授权码流程：各 provider 统一取授权链接后整页跳转，
-  // 平台回调到前端 /oauth/callback?code=&state=，再由回调页换本站 token。
+  // 平台回调到前端 /oauth/callback/{provider}?code=&state=，再由回调页换本站 token。
   const oauthProviders = {
     github: {
       fetchUrl: userControllerGetGithubOAuthUrl,
@@ -464,20 +464,6 @@ export function UserLoginDialog() {
       if (!url) {
         setError(notConfigured);
         return;
-      }
-      // QQ 可能在新标签页回跳，用本次授权的 state 识别来源。
-      if (provider === "qq") {
-        const state = data?.data?.state || new URL(url).searchParams.get("state");
-        try {
-          if (state) localStorage.setItem("qq-oauth-state", state);
-        } catch {
-          // 仍可通过同一标签页的 sessionStorage 识别。
-        }
-      }
-      try {
-        sessionStorage.setItem("oauth-provider", provider);
-      } catch {
-        // 存储不可用时依赖回调参数。
       }
       window.location.href = url;
     } catch (error) {

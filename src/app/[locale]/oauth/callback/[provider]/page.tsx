@@ -6,6 +6,7 @@ import {
   wechatOAuthControllerWebCallback,
 } from "@/api";
 import { useUserStore } from "@/stores";
+import { useParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 /**
@@ -13,7 +14,7 @@ import { useEffect, useRef } from "react";
  *
  * 统一采用 OAuth2 授权码流程（SPA 模式）：
  * 1. 前端调 /user/oauth/{provider}/web/url 取授权链接，整页跳转到平台
- * 2. 平台授权后回调前端 /oauth/callback?code=&state=，并通过 ?provider= 标明来源
+ * 2. 平台授权后回调前端 /oauth/callback/{provider}?code=&state=
  * 3. 本页静默用 code + state 换本站 token，写入登录态后跳首页
  *
  * 注意：QQ / 微信的 GET 重定向模式（302 回前端带 token）已于 2026-11-28 废弃，
@@ -22,6 +23,10 @@ import { useEffect, useRef } from "react";
 type OAuthProvider = "github" | "qq" | "wechat";
 
 const PROVIDERS: OAuthProvider[] = ["github", "qq", "wechat"];
+
+function isOAuthProvider(value: string): value is OAuthProvider {
+  return PROVIDERS.includes(value as OAuthProvider);
+}
 
 /** 根据 provider 选择对应的 code 换 token 接口 */
 function exchangeToken(provider: OAuthProvider, code: string, state: string) {
@@ -38,6 +43,7 @@ function exchangeToken(provider: OAuthProvider, code: string, state: string) {
 }
 
 export default function OAuthCallbackPage() {
+  const params = useParams<{ provider: string }>();
   const login = useUserStore((state) => state.login);
   const handledRef = useRef(false);
 
@@ -48,32 +54,16 @@ export default function OAuthCallbackPage() {
 
     const backHome = () => window.location.replace("/");
 
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get("code");
-    const state = params.get("state");
-    const errorParam = params.get("error");
-    let providerParam = params.get("provider");
-    try {
-      if (state && localStorage.getItem("qq-oauth-state") === state) {
-        providerParam ||= "qq";
-        localStorage.removeItem("qq-oauth-state");
-      }
-    } catch {
-      // 隐私模式下仍可尝试读取当前标签页的来源。
-    }
-    try {
-      providerParam ||= sessionStorage.getItem("oauth-provider");
-      sessionStorage.removeItem("oauth-provider");
-    } catch {
-      // 存储不可用时使用已识别的来源。
+    const provider = params?.provider;
+    if (!provider || !isOAuthProvider(provider)) {
+      backHome();
+      return;
     }
 
-    // 未显式带 provider 时按 GitHub 处理，兼容旧的授权跳转链接
-    const provider: OAuthProvider = PROVIDERS.includes(
-      providerParam as OAuthProvider,
-    )
-      ? (providerParam as OAuthProvider)
-      : "github";
+    const search = new URLSearchParams(window.location.search);
+    const code = search.get("code");
+    const state = search.get("state");
+    const errorParam = search.get("error");
 
     // 用户拒绝授权或缺少 code，直接回首页
     if (errorParam || !code || !state) {
@@ -95,7 +85,7 @@ export default function OAuthCallbackPage() {
         backHome();
       }
     })();
-  }, [login]);
+  }, [login, params]);
 
   // 无页面内容
   return null;
