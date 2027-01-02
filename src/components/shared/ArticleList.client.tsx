@@ -51,6 +51,14 @@ export const ArticleListClient = ({
   const t = useTranslations("articleList");
   const pathname = usePathname();
 
+  const filterArticles = useCallback(
+    (items: ArticleList) =>
+      fetchParams.query?.status === "PUBLISHED"
+        ? items.filter((item) => item.status === "PUBLISHED")
+        : items,
+    [fetchParams.query?.status],
+  );
+
   // 生成唯一的缓存 key
   const storageKey = cacheKey || `article-list-${pathname}`;
   const scrollKey = `${storageKey}-scroll`;
@@ -84,7 +92,7 @@ export const ArticleListClient = ({
       const cached = sessionStorage.getItem(storageKey);
       if (cached) {
         const { articles, page } = JSON.parse(cached);
-        return { articles, page };
+        return { articles: filterArticles(articles), page };
       }
     } catch (e) {
       console.error("Failed to restore cache:", e);
@@ -248,7 +256,7 @@ export const ArticleListClient = ({
         if (newArticles.length === 0) {
           setHasMore(false);
         } else {
-          setArticles((prev) => [...prev, ...newArticles]);
+          setArticles((prev) => [...prev, ...filterArticles(newArticles)]);
           setPage(page + 1);
 
           // Check if we've loaded all articles based on total from response
@@ -274,6 +282,7 @@ export const ArticleListClient = ({
     articles.length,
     initTotal,
     fetchArticles,
+    filterArticles,
     fetchParams,
     pageSize,
     t,

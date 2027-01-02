@@ -817,6 +817,7 @@
     "tocOpen": "Open contents"
   },
   "articleCard": {
+    "pendingReview": "Pending review",
     "dislikeContent": "I dislike this content",
     "more": "More",
     "featured": "Featured",

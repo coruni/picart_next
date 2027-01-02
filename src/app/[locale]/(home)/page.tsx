@@ -5,7 +5,8 @@ export default async function HomePage() {
   const query = {
     page: 1,
     limit: 20,
-    type: "popular" as const,
+    sort: "popular" as const,
+    status: "PUBLISHED",
   };
 
   const initialData = await serverApi.articleControllerFindAll({
@@ -14,7 +15,9 @@ export default async function HomePage() {
     next: { revalidate: 0 },
   });
 
-  const articles = initialData?.data?.data?.list || [];
+  const articles = (initialData?.data?.data?.list || []).filter(
+    (article) => article.status === "PUBLISHED",
+  );
   const total = initialData?.data?.data?.meta?.total || 0;
 
   return (

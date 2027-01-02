@@ -21,10 +21,11 @@ export const ArticleListClient = (props: ArticleListClientProps) => {
       fetchArticles={articleControllerFindAll}
       fetchParams={{
         query: {
-          type: "popular",
+          sort: "popular",
+          status: "PUBLISHED",
         },
       }}
-      cacheKey="home-articles"
+      cacheKey="home-articles-published"
     />
   );
 };

@@ -23,7 +23,6 @@ import {
   GalleryHorizontalEnd,
   Hash,
   MessageCircleMore,
-  Play,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
@@ -45,6 +44,49 @@ type ArticleCardProps = {
   /** 首屏前几张卡片才需要抢占高优先级，默认懒加载 */
   priority?: boolean;
 };
+
+function VideoCover({ src, alt, ratio, priority }: {
+  src: string;
+  alt: string;
+  ratio?: number;
+  priority: boolean;
+}) {
+  const [naturalRatio, setNaturalRatio] = useState<number>();
+  const aspectRatio = naturalRatio || ratio || 16 / 9;
+  return (
+    <div
+      className="relative mt-3 w-full overflow-hidden rounded-xl bg-neutral-800 md:w-62/100"
+      style={{
+        aspectRatio,
+        maxWidth: aspectRatio < 1 ? 280 * aspectRatio : undefined,
+        maxHeight: aspectRatio < 1 ? 280 : undefined,
+      }}
+    >
+      {src && (
+        <ImageWithFallback
+          src={src}
+          alt={alt}
+          fill
+          quality={75}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          className="object-contain"
+          onLoad={({ currentTarget: img }) => {
+            if (img.naturalHeight) setNaturalRatio(img.naturalWidth / img.naturalHeight);
+          }}
+        />
+      )}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
+        <div className="grid size-12 place-items-center rounded-full bg-black/42 backdrop-blur-md">
+          <svg width="28" height="28" viewBox="0 0 40 40" fill="white">
+            <path fillRule="evenodd" d="M4.5 18 C4.5 14 4 8 5.2 4.8 Q6 2.5 8.4 3.8 L16 9 Q20 8 24 9 L31.6 3.8 Q34 2.5 34.8 4.8 C36 8 35.5 14 35.5 18 Q37 21 36.5 24.5 C35.5 32 29 36 20 36 C11 36 4.5 32 3.5 24.5 Q3 21 4.5 18 Z M15 16.1 Q15 13.7 17.2 15 L27.4 21 Q29.4 22.2 27.4 23.4 L17.2 29.4 Q15 30.7 15 28.3 Z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export const ArticleCard = memo(function ArticleCard({
   article,
@@ -108,10 +150,24 @@ export const ArticleCard = memo(function ArticleCard({
   );
 
   const renderMediaElement = () => {
+    if (article.type === "video") {
+      const cover = hasImage(article.cover) ? article.cover : previewImages[0];
+      const src = getImageUrl(cover, "medium");
+      const image = typeof cover === "string" ? undefined : cover as ImageInfo | undefined;
+      return (
+        <VideoCover
+          key={src}
+          src={src}
+          alt={article.title || "cover"}
+          ratio={image?.width && image.height ? image.width / image.height : undefined}
+          priority={priority}
+        />
+      );
+    }
+
     // 封面字段恒是对象（没图也下发全空串），必须看解析结果
     if (hasImage(article.cover)) {
       const coverUrl = getImageUrl(article.cover, "small");
-      const isVideo = article.type === "video";
 
       return (
         <div
@@ -128,17 +184,9 @@ export const ArticleCard = memo(function ArticleCard({
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover"
           />
-          {isVideo ? (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 bg-black/50 rounded-full flex items-center justify-center text-white backdrop-blur-sm!">
-                <Play size={24} fill="white" />
-              </div>
-            </div>
-          ) : (
-            <div className="absolute bottom-2 right-2 w-6 h-4 bg-[#00000099] rounded-full flex items-center justify-center text-white">
-              <FileImage size={12} strokeWidth={3} />
-            </div>
-          )}
+          <div className="absolute bottom-2 right-2 w-6 h-4 bg-[#00000099] rounded-full flex items-center justify-center text-white">
+            <FileImage size={12} strokeWidth={3} />
+          </div>
         </div>
       );
     }
@@ -374,6 +422,9 @@ export const ArticleCard = memo(function ArticleCard({
               <span className="text-xs text-secondary ">
                 {formatRelativeTime(article.created_at!, t, locale)} {" - "}
                 {article?.category?.name}
+                {isOwner && article.status === "PENDING" && (
+                  <span className="ml-2 text-amber-600">{tArticleCard("pendingReview")}</span>
+                )}
               </span>
             </div>
           </div>

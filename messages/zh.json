@@ -810,6 +810,7 @@
     "tocOpen": "打开目录"
   },
   "articleCard": {
+    "pendingReview": "审核中",
     "dislikeContent": "我不喜欢这类内容",
     "more": "更多",
     "featured": "精华",
